@@ -1,37 +1,198 @@
 {% extends "layouts/base.njk" %}
+{% import "partials/macros.njk" as m %}
 
 {% block title %}{{ t.nav.catalog }} — {{ t.siteName }}{% endblock %}
-{% block meta_description %}{{ t.home.tourLead }}{% endblock %}
+{% block meta_description %}{{ t.catalog.metaDescription }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/css/catalog.css?v={{ assetV }}">{% endblock %}
+
+{% macro houseName(slug, fallback) %}{{ t.houses[slug].name if t.houses[slug] else fallback }}{% endmacro %}
+{% macro seatBadge(left) %}
+  {% if left <= 0 %}<span class="seat-badge full">{{ t.catalog.full }}</span>
+  {% elif left <= 2 %}<span class="seat-badge low">{{ t.catalog.seatsLow | replace('{left}', left) }}</span>
+  {% else %}<span class="seat-badge ok">{{ t.catalog.seatsOk | replace('{left}', left) }}</span>{% endif %}
+{% endmacro %}
 
 {% block content %}
-<section class="container page-head">
-  <h1>{{ t.nav.catalog }}</h1>
-  <form method="get" action="/{{ lang }}/masterclasses" class="pill-group" style="margin-top:16px; align-items:center;">
-    <label for="age-filter" class="visually-hidden">{{ t.card.ageLabel }}</label>
-    <select id="age-filter" name="age" class="pill" data-auto-submit style="padding-right:30px;">
-      <option value="">{{ t.detail.sessionPicker }}: {{ t.card.ageLabel }}</option>
-      {% for age in range(3, 13) %}
-      <option value="{{ age }}" {{ 'selected' if ageFilter == age else '' }}>{{ age }} {{ t.card.ageLabel }}</option>
-      {% endfor %}
-    </select>
-    <button type="submit" class="pill">OK</button>
-  </form>
+{% set wa = 'https://wa.me/994558199901' %}
+{% set q = '?' + ('yas=' + filters.age + '&' if filters.age else '') + ('tarix=' + filters.date + '&' if filters.date else '') %}
 
-  {% if list.length == 0 %}
-    <p style="margin-top:24px;">{{ t.home.noUpcoming }}</p>
-  {% else %}
-  <div class="card-grid cols-3" style="margin-top:24px;">
-    {% for item in list %}
-    <a href="/{{ lang }}/m/{{ item.slug }}" class="trust-card" style="text-decoration:none; display:block;">
-      <span class="chip-solid" style="background:{{ item.house_color }};">{{ item.house_name }}</span>
-      <h3 style="margin:10px 0 4px; font-size:1.15rem;">{{ item.title }}</h3>
-      <div class="trust-sub">{{ item.age_min }}–{{ item.age_max }} {{ t.card.ageLabel }}</div>
-      {% if item.next_session_id %}
-      <div class="trust-sub" style="margin-top:6px;">{{ item.next_starts_at | formatDateAz }} · {{ item.next_price_azn | formatMoney }}</div>
-      {% endif %}
+<section class="cat-head">
+  <div class="container">
+    <nav class="crumbs" aria-label="breadcrumb"><a href="/{{ lang }}/">{{ t.catalog.crumbHome }}</a> <span aria-hidden="true">/</span> <span aria-current="page">{{ t.nav.catalog }}</span></nav>
+    <div class="cat-title-row">
+      <h1>{{ t.catalog.title }}</h1>
+      {% if sessions.length %}<span class="open-note"><span class="dot" aria-hidden="true"></span>{{ t.catalog.openNote }}</span>{% endif %}
+    </div>
+
+    <form class="searchbar" method="get" action="/{{ lang }}/masterclasses" data-filter-form role="search">
+      {% if filters.house %}<input type="hidden" name="ev" value="{{ filters.house }}">{% endif %}
+      <label class="seg">
+        <span class="seg-label">{{ t.catalog.ageLabel }}</span>
+        <select name="yas" data-filter="age">
+          <option value="">{{ t.catalog.ageAll }}</option>
+          {% for b in t.catalog.ageBuckets %}<option value="{{ b.v }}"{% if filters.age == b.v %} selected{% endif %}>{{ b.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <span class="seg-sep" aria-hidden="true"></span>
+      <label class="seg">
+        <span class="seg-label">{{ t.catalog.dateLabel }}</span>
+        <select name="tarix" data-filter="date">
+          <option value="">{{ t.catalog.dateAll }}</option>
+          <option value="week"{% if filters.date == 'week' %} selected{% endif %}>{{ t.catalog.dateWeek }}</option>
+          <option value="weekend"{% if filters.date == 'weekend' %} selected{% endif %}>{{ t.catalog.dateWeekend }}</option>
+          <option value="month"{% if filters.date == 'month' %} selected{% endif %}>{{ t.catalog.dateMonth }}</option>
+        </select>
+      </label>
+      <button class="search-btn press" type="submit" aria-label="{{ t.catalog.search }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      </button>
+    </form>
+  </div>
+</section>
+
+<div class="container">
+  <nav class="cat-tabs" aria-label="{{ t.nav.catalog }}">
+    <a class="cat-tab" href="/{{ lang }}/masterclasses{{ q | replace(r/[?&]$/, '') }}" data-house-tab=""{% if not filters.house %} aria-current="true"{% endif %}>
+      <span class="cat-thumb cat-thumb-all" aria-hidden="true"><img src="/img/maket/ic-palitra.webp" alt=""></span>
+      <span class="cat-label">{{ t.catalog.catAll }}<span class="cat-count">{{ total }}</span></span>
     </a>
+    {% for h in houses %}{% if houseCounts[h.slug] %}
+    <a class="cat-tab" href="/{{ lang }}/masterclasses{{ q }}ev={{ h.slug }}" data-house-tab="{{ h.slug }}"{% if filters.house == h.slug %} aria-current="true"{% endif %}>
+      <span class="cat-thumb" aria-hidden="true"><img src="/img/maket/{{ m.houseImg(h.slug) | trim }}.webp" alt=""></span>
+      <span class="cat-label">{{ houseName(h.slug, h.name) }}<span class="cat-count">{{ houseCounts[h.slug] }}</span></span>
+    </a>
+    {% endif %}{% endfor %}
+  </nav>
+
+  <div class="cat-bar">
+    <p class="cat-count-text" aria-live="polite" data-count data-tpl="{{ t.catalog.found }}" data-none="{{ t.catalog.noneFound }}">{{ t.catalog.found | replace('{n}', shown) if shown else t.catalog.noneFound }}</p>
+    <div class="view-toggle" role="group" aria-label="{{ t.catalog.viewLabel }}" data-js-only hidden>
+      <button type="button" data-view="cards" aria-pressed="true">{{ t.catalog.viewCards }}</button>
+      <button type="button" data-view="calendar" aria-pressed="false">{{ t.catalog.viewCalendar }}</button>
+    </div>
+  </div>
+
+  <div class="cat-empty" data-empty{% if shown %} hidden{% endif %}>
+    <h2>{{ t.catalog.emptyTitle }}</h2>
+    <p>{{ t.catalog.emptyText }}</p>
+    <div class="cat-empty-ctas">
+      <a class="btn-primary press" href="/{{ lang }}/masterclasses" data-reset>{{ t.catalog.reset }}</a>
+      <a class="btn-secondary press" href="{{ wa }}" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+  </div>
+
+  {# ===== Kartlar ===== #}
+  <div class="mc-grid" data-view-panel="cards">
+    {% for s in sessions %}
+    {% set left = s.capacity - s.booked %}
+    {% set hname = houseName(s.house_slug, s.house_name) | trim %}
+    {% set when = m.whenText(s.starts_at, t) | trim %}
+    <article class="mc-card" data-card data-house="{{ s.house_slug }}" data-agemin="{{ s.age_min }}" data-agemax="{{ s.age_max }}" data-day="{{ s.dayKey }}"{% if not s.match %} hidden{% endif %}>
+      <a class="mc-link lift" href="/{{ lang }}/m/{{ s.masterclass_slug }}" data-open="d-{{ s.id }}">
+        <span class="mc-img{% if left <= 0 %} is-full{% endif %}">
+          <img src="/img/maket/{{ m.houseImg(s.house_slug) | trim }}.webp" alt="" loading="lazy" width="300" height="270">
+          <span class="photo-tag">{{ t.home.sampleTag }}</span>
+          {{ seatBadge(left) }}
+        </span>
+        <span class="mc-row"><span class="mc-title">{{ s.masterclass_title }}</span><span class="mc-age">{{ s.age_min }}–{{ s.age_max }} {{ t.card.ageLabel }}</span></span>
+        <span class="mc-when">{{ when }}</span>
+        <span class="mc-price"><b>{{ s.price_azn | formatMoney }}</b> {{ t.catalog.perChild }}</span>
+      </a>
+      <template id="d-{{ s.id }}">
+        <div class="md-photo"><img src="/img/maket/{{ m.houseImg(s.house_slug) | trim }}.webp" alt=""><span class="photo-tag">{{ t.home.sampleTag }}</span></div>
+        <div class="md-body">
+          <p class="md-kicker">{{ hname }}, {{ s.age_min }}–{{ s.age_max }} {{ t.card.ageLabel }}</p>
+          <h2 id="md-title">{{ s.masterclass_title }}</h2>
+          {% if s.masterclass_description %}<p class="md-desc">{{ s.masterclass_description }}</p>{% endif %}
+          <ul class="md-chips">{% for c in t.catalog.chips %}<li>{{ c }}</li>{% endfor %}</ul>
+          <div class="md-ticket">
+            <span class="md-ticket-label">{{ t.catalog.modalSession }}</span>
+            <span class="md-when">{{ when }}</span>
+            <span class="md-seats">{{ t.catalog.seatsOf | replace('{cap}', s.capacity) | replace('{left}', (left if left > 0 else 0)) }}</span>
+            <span class="md-dots" aria-hidden="true">{% for i in range(0, (s.capacity if s.capacity <= 20 else 20)) %}<span class="{{ 'on' if i < s.booked else '' }}"></span>{% endfor %}</span>
+            <span class="md-cut" aria-hidden="true"></span>
+            <div class="md-foot">
+              <span class="md-total">{{ t.catalog.total }} <b>{{ s.price_azn | formatMoney }}</b></span>
+              {% if left > 0 %}
+              <a class="btn-primary press" href="/{{ lang }}/kassa/{{ s.id }}">{{ t.catalog.book }}</a>
+              {% else %}
+              <a class="btn-dark press" href="{{ wa }}?text={{ t.catalog.waText | replace('{title}', s.masterclass_title) | replace('{when}', when) | urlencode }}" target="_blank" rel="noopener">{{ t.catalog.waitlist }}</a>
+              {% endif %}
+            </div>
+          </div>
+          <a class="link-all" href="/{{ lang }}/m/{{ s.masterclass_slug }}">{{ t.catalog.details }} <svg class="ico-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </template>
+    </article>
+    {% endfor %}
+
+    {% for mc in withoutSession %}
+    <article class="mc-card is-soon" data-card data-house="{{ mc.house_slug }}" data-agemin="{{ mc.age_min }}" data-agemax="{{ mc.age_max }}" data-day=""{% if not mc.match %} hidden{% endif %}>
+      <a class="mc-link lift" href="/{{ lang }}/m/{{ mc.slug }}">
+        <span class="mc-img">
+          <img src="/img/maket/{{ m.houseImg(mc.house_slug) | trim }}.webp" alt="" loading="lazy" width="300" height="270">
+          <span class="photo-tag">{{ t.home.sampleTag }}</span>
+          <span class="seat-badge soon">{{ t.catalog.dateSoon }}</span>
+        </span>
+        <span class="mc-row"><span class="mc-title">{{ mc.title }}</span><span class="mc-age">{{ mc.age_min }}–{{ mc.age_max }} {{ t.card.ageLabel }}</span></span>
+        <span class="mc-when">{{ t.catalog.soonText }}</span>
+      </a>
+    </article>
     {% endfor %}
   </div>
-  {% endif %}
-</section>
+
+  {# ===== Təqvim görünüşü ===== #}
+  {% set anyWeekday = (weeks | selectattr('hasWeekday') | length) > 0 %}
+  <div class="cal" data-view-panel="calendar" hidden>
+    <div class="cal-head{% if anyWeekday %} has-wd{% endif %}" aria-hidden="true">
+      <span></span>{% if anyWeekday %}<span>{{ t.catalog.calWeekday }}</span>{% endif %}<span>{{ t.catalog.calSat }}</span><span>{{ t.catalog.calSun }}</span>
+    </div>
+    {% for w in weeks %}
+    <div class="cal-row{% if anyWeekday %} has-wd{% endif %}">
+      <span class="cal-week">{{ w.label }}</span>
+      {% set cols = ([w.weekday] if anyWeekday else []).concat([w.sat, w.sun]) %}
+      {% set colNames = ([t.catalog.calWeekday] if anyWeekday else []).concat([t.catalog.calSat, t.catalog.calSun]) %}
+      {% for col in cols %}
+      <ul class="cal-col" aria-label="{{ colNames[loop.index0] }}, {{ w.label }}">
+        {% for s in col %}
+        {% set left = s.capacity - s.booked %}
+        <li data-cal-item data-house="{{ s.house_slug }}" data-agemin="{{ s.age_min }}" data-agemax="{{ s.age_max }}" data-day="{{ s.dayKey }}"{% if not s.match %} hidden{% endif %}>
+          <a href="/{{ lang }}/m/{{ s.masterclass_slug }}" data-open="d-{{ s.id }}">
+            <img src="/img/maket/{{ m.houseImg(s.house_slug) | trim }}.webp" alt="" loading="lazy" width="44" height="44">
+            <span><b>{{ s.starts_at | formatTimeAz }} {{ s.masterclass_title }}</b><span>{{ s.starts_at | formatDayMonthAz }} · {{ s.age_min }}–{{ s.age_max }} {{ t.card.ageLabel }}, {% if left <= 0 %}{{ t.catalog.full }}{% else %}{{ t.catalog.seatsOk | replace('{left}', left) }}{% endif %}</span></span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <p class="cat-note">{{ t.catalog.note }}</p>
+
+  <div class="cat-help">
+    <div class="help-card help-peach">
+      <h2>{{ t.catalog.groupTitle }}</h2>
+      <p>{{ t.catalog.groupText }}</p>
+      <a class="btn-primary press" href="/{{ lang }}/ad-gunu">{{ t.catalog.groupCta }}</a>
+    </div>
+    <div class="help-card help-dark">
+      <h2>{{ t.catalog.helpTitle }}</h2>
+      <p>{{ t.catalog.helpText }}</p>
+      <a class="btn-primary press help-wa" href="{{ wa }}" target="_blank" rel="noopener">{{ t.catalog.helpCta }}</a>
+    </div>
+  </div>
+</div>
+
+<dialog class="md" data-modal aria-labelledby="md-title">
+  <div class="md-card">
+    <button type="button" class="md-close" data-modal-close aria-label="{{ t.catalog.modalClose }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="md-content" data-modal-content></div>
+  </div>
+</dialog>
 {% endblock %}
+
+{% block extra_js %}<script src="/js/catalog.js?v={{ assetV }}" defer></script>{% endblock %}

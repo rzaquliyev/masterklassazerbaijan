@@ -30,24 +30,44 @@ export function createPublicRouter(db) {
   router.get('/', async (req, res) => {
     const list = await listPublishedMasterclassesWithNextSession(db);
     const houses = await listHouses(db);
-    const featured = [];
-    const seenHouse = new Set();
-    for (const m of list) {
-      if (m.house_id && !seenHouse.has(m.house_id)) { seenHouse.add(m.house_id); featured.push(m); }
-      if (featured.length >= 4) break;
-    }
-    const gallery = await listPublishedGalleryPhotos(db);
-    res.render('home.njk', { featured, houses, gallery: gallery.slice(0, 4) });
+    const sessions = await listAllUpcomingSessions(db);
+    // Ana səhifədəki "Növbəti seans" bileti: boş yeri olan ən yaxın seans.
+    const nextSession = sessions.find((s) => s.booked < s.capacity) || null;
+    // "Bu ay nə düzəldirik" karuseli: yaxın seanslar; seans yoxdursa masterklasslar tarixsiz göstərilir.
+    const upcoming = sessions.slice(0, 8);
+    const ages = list.map((m) => [m.age_min, m.age_max]).flat();
+    const ageRange = ages.length ? { min: Math.min(...ages), max: Math.max(...ages) } : null;
+    const houseCounts = {};
+    for (const m of list) if (m.house_slug) houseCounts[m.house_slug] = (houseCounts[m.house_slug] || 0) + 1;
+    res.render('home.njk', { list, houses, upcoming, nextSession, ageRange, houseCounts });
   });
 
   router.get('/masterclasses', async (req, res) => {
     const list = await listPublishedMasterclassesWithNextSession(db);
     const houses = await listHouses(db);
-    const ageFilter = req.query.age ? Number(req.query.age) : null;
-    const filtered = ageFilter
-      ? list.filter((m) => ageFilter >= m.age_min && ageFilter <= m.age_max)
-      : list;
-    res.render('catalog.njk', { list: filtered, houses, ageFilter });
+    const sessions = await listAllUpcomingSessions(db);
+    // Bütün kartlar səhifədə olur, uyğun gəlməyənlər `hidden` ilə gizlənir — JS filtrləri
+    // yenidən yükləmədən dəyişir, JS olmadan isə eyni nəticə serverdən gəlir.
+    const filters = parseCatalogFilters(req.query, houses);
+    const now = new Date();
+    for (const s of sessions) {
+      s.dayKey = bakuDayKey(s.starts_at);
+      s.match = matchesCatalog(filters, { houseSlug: s.house_slug, ageMin: s.age_min, ageMax: s.age_max, dayKey: s.dayKey }, now);
+    }
+    // Seansı olmayan masterklasslar da göstərilir ("tarix tezliklə"); tarix filtri seçiləndə gizlənir.
+    const withSession = new Set(sessions.map((s) => s.masterclass_id));
+    const withoutSession = list.filter((m) => !withSession.has(m.id));
+    for (const m of withoutSession) {
+      m.match = !filters.date && matchesCatalog(filters, { houseSlug: m.house_slug, ageMin: m.age_min, ageMax: m.age_max }, now);
+    }
+    const houseCounts = {};
+    for (const s of sessions) houseCounts[s.house_slug] = (houseCounts[s.house_slug] || 0) + 1;
+    for (const m of withoutSession) houseCounts[m.house_slug] = (houseCounts[m.house_slug] || 0) + 1;
+    const shown = sessions.filter((s) => s.match).length + withoutSession.filter((m) => m.match).length;
+    res.render('catalog.njk', {
+      sessions, withoutSession, houses, houseCounts, filters, shown,
+      total: sessions.length + withoutSession.length, weeks: groupByWeek(sessions),
+    });
   });
 
   router.get('/m/:slug', async (req, res) => {
@@ -292,3 +312,71 @@ export function createPublicRouter(db) {
     return rows[0] ?? null;
   }
 }
+
+// ---------- Masterklasslar səhifəsi: filtr köməkçiləri ----------
+const AGE_BUCKETS = { '4-6': [4, 6], '7-9': [7, 9], '10-12': [10, 12] };
+const DATE_FILTERS = new Set(['week', 'weekend', 'month']);
+const bakuDayFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baku', year: 'numeric', month: '2-digit', day: '2-digit' });
+
+export function bakuDayKey(value) {
+  return bakuDayFormatter.format(new Date(value)); // "2026-12-19"
+}
+
+function dayKeyToUtc(key) {
+  return Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, Number(key.slice(8, 10)));
+}
+
+export function parseCatalogFilters(query, houses) {
+  let age = AGE_BUCKETS[query.yas] ? query.yas : null;
+  // Köhnə ?age=7 linkləri: uyğun yaş qrupuna çevrilir.
+  if (!age && query.age) {
+    const n = Number(query.age);
+    age = Object.keys(AGE_BUCKETS).find((k) => n >= AGE_BUCKETS[k][0] && n <= AGE_BUCKETS[k][1]) || null;
+  }
+  return {
+    age,
+    date: DATE_FILTERS.has(query.tarix) ? query.tarix : null,
+    house: houses.some((h) => h.slug === query.ev) ? query.ev : null,
+  };
+}
+
+export function matchesCatalog(filters, item, now = new Date()) {
+  if (filters.house && item.houseSlug !== filters.house) return false;
+  if (filters.age) {
+    const [lo, hi] = AGE_BUCKETS[filters.age];
+    if (item.ageMax < lo || item.ageMin > hi) return false;
+  }
+  if (filters.date) {
+    if (!item.dayKey) return false;
+    const today = dayKeyToUtc(bakuDayKey(now));
+    const day = dayKeyToUtc(item.dayKey);
+    const diff = Math.round((day - today) / 86400000);
+    if (filters.date === 'week' && (diff < 0 || diff > 6)) return false;
+    if (filters.date === 'month' && item.dayKey.slice(0, 7) !== bakuDayKey(now).slice(0, 7)) return false;
+    if (filters.date === 'weekend') {
+      const wd = new Date(today).getUTCDay(); // Bakı tarixinin həftə günü
+      const toSat = wd === 0 ? -1 : 6 - wd; // bazar günü: dünənki şənbə + bu gün
+      if (diff < toSat || diff > toSat + 1) return false;
+    }
+  }
+  return true;
+}
+
+// Təqvim görünüşü: həftələr (bazar ertəsindən), hər həftədə həftəiçi / şənbə / bazar sütunları.
+export function groupByWeek(sessions) {
+  const weeks = new Map();
+  for (const s of sessions) {
+    const key = s.dayKey || bakuDayKey(s.starts_at);
+    const day = dayKeyToUtc(key);
+    const wd = new Date(day).getUTCDay();
+    const monday = day - ((wd + 6) % 7) * 86400000;
+    if (!weeks.has(monday)) weeks.set(monday, { monday, weekday: [], sat: [], sun: [] });
+    const w = weeks.get(monday);
+    (wd === 6 ? w.sat : wd === 0 ? w.sun : w.weekday).push(s);
+  }
+  return [...weeks.values()].sort((a, b) => a.monday - b.monday).map((w) => {
+    const fmt = (ms) => { const d = new Date(ms); return `${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`; };
+    return { ...w, label: `${fmt(w.monday)}–${fmt(w.monday + 6 * 86400000)}`, hasWeekday: w.weekday.length > 0 };
+  });
+}
+
