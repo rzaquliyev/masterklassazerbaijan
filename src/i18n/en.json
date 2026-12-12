@@ -7,31 +7,141 @@
     "teqvim": "Schedule",
     "about": "About",
     "register": "Register",
-    "menuTitle": "City map",
+    "menuTitle": "Menu",
     "menuClose": "Close",
     "skip": "Skip to content",
     "mainNav": "Main navigation",
-    "langSwitch": "Language switch"
+    "langSwitch": "Language switch",
+    "home": "Home",
+    "gallery": "Gallery",
+    "contact": "Contact",
+    "homeAria": "Back to home",
+    "langNames": {
+      "az": "Azərbaycanca",
+      "ru": "Русский",
+      "en": "English"
+    },
+    "more": [
+      {
+        "href": "/{lang}/ad-gunu",
+        "label": "Birthdays"
+      },
+      {
+        "href": "/{lang}/oyun-parki",
+        "label": "Game park"
+      },
+      {
+        "href": "/{lang}/kampaniyalar",
+        "label": "Offers"
+      },
+      {
+        "href": "/{lang}/tapsiriq",
+        "label": "Task of the week"
+      },
+      {
+        "href": "/{lang}/suallar",
+        "label": "FAQ"
+      }
+    ]
   },
   "places": [
-    { "href": "/{lang}/teqvim", "place": "Bus stop", "what": "Schedule", "color": "#5BA4E8" },
-    { "href": "/{lang}/oyun-parki", "place": "Playground", "what": "Games", "color": "#52B788" },
-    { "href": "/{lang}/kampaniyalar", "place": "Market square", "what": "Promotions", "color": "#FFB830" },
-    { "href": "/{lang}/ad-gunu", "place": "Festival square", "what": "Birthday", "color": "#F27A9E" },
-    { "href": "/{lang}/qalereya", "place": "City museum", "what": "Gallery", "color": "#CC4B1A" },
-    { "href": "/{lang}/suallar", "place": "Information desk", "what": "Questions", "color": "#FFE39B" },
-    { "href": "/{lang}/elaqe", "place": "Town post office", "what": "Contact", "color": "#1B2A4A" },
-    { "href": "/{lang}/tapsiriq", "place": "Notice board", "what": "Task of the week", "color": "#8A5A3B" }
+    {
+      "href": "/{lang}/teqvim",
+      "place": "Bus stop",
+      "what": "Schedule",
+      "color": "#5BA4E8"
+    },
+    {
+      "href": "/{lang}/oyun-parki",
+      "place": "Playground",
+      "what": "Games",
+      "color": "#52B788"
+    },
+    {
+      "href": "/{lang}/kampaniyalar",
+      "place": "Market square",
+      "what": "Promotions",
+      "color": "#FFB830"
+    },
+    {
+      "href": "/{lang}/ad-gunu",
+      "place": "Festival square",
+      "what": "Birthday",
+      "color": "#F27A9E"
+    },
+    {
+      "href": "/{lang}/qalereya",
+      "place": "City museum",
+      "what": "Gallery",
+      "color": "#CC4B1A"
+    },
+    {
+      "href": "/{lang}/suallar",
+      "place": "Information desk",
+      "what": "Questions",
+      "color": "#FFE39B"
+    },
+    {
+      "href": "/{lang}/elaqe",
+      "place": "Town post office",
+      "what": "Contact",
+      "color": "#1B2A4A"
+    },
+    {
+      "href": "/{lang}/tapsiriq",
+      "place": "Notice board",
+      "what": "Task of the week",
+      "color": "#8A5A3B"
+    }
   ],
   "footer": {
     "placesTitle": "Around town",
-    "contactTitle": "Town post office",
+    "contactTitle": "Contact",
     "title": "See you in the\ncity on Saturday?",
     "cta": "Book a spot",
     "whatsapp": "Message on WhatsApp",
     "rights": "All rights reserved.",
     "privacy": "Privacy policy",
-    "sampleNotice": "Prices, address and photos on this site are SAMPLE data."
+    "sampleNotice": "Photos, prices and dates are still samples (SAMPLE) and will be replaced with real ones.",
+    "tagline": "A world for kids starts here!",
+    "quickTitle": "Quick links",
+    "socialTitle": "Follow us",
+    "waContact": "Message on WhatsApp",
+    "addressShort": "Baku, Metropark Mall, 7th floor",
+    "links": [
+      {
+        "href": "/{lang}/",
+        "label": "Home"
+      },
+      {
+        "href": "/{lang}/masterclasses",
+        "label": "Masterclasses"
+      },
+      {
+        "href": "/{lang}/#haqqimizda",
+        "label": "About"
+      },
+      {
+        "href": "/{lang}/qalereya",
+        "label": "Gallery"
+      },
+      {
+        "href": "/{lang}/teqvim",
+        "label": "Schedule"
+      },
+      {
+        "href": "/{lang}/elaqe",
+        "label": "Contact"
+      },
+      {
+        "href": "/{lang}/ad-gunu",
+        "label": "Birthdays"
+      },
+      {
+        "href": "/{lang}/suallar",
+        "label": "FAQ"
+      }
+    ]
   },
   "card": {
     "ageLabel": "yrs",
@@ -43,36 +153,136 @@
     "whatWeMake": "What we'll make"
   },
   "home": {
-    "metaDescription": "A kids' masterclass studio in Baku — drawing, pottery, cooking, science. In Playdough City, touch a house and pick a masterclass.",
-    "title": "Welcome to\nPlaydough City!",
-    "lead": "Touch a house, see what's inside. Ages 4–12.",
-    "noUpcoming": "No open sessions right now — new dates coming soon.",
-    "townSceneLabel": "Playdough City — choose a house",
-    "roadmapTitle": "The route",
-    "roadmapLead": "4 stops from home to the workshop",
+    "metaDescription": "Clay, painting, cooking and science masterclasses for kids aged 4–12 in Baku. Small groups, all materials provided, finished work goes home.",
+    "title": "Little hands,",
+    "lead": "Clay, painting and cooking masterclasses. Small groups, all materials provided, finished work goes home.",
+    "noUpcoming": "No open sessions right now. Ask about new dates on WhatsApp.",
+    "townSceneLabel": "",
+    "roadmapTitle": "Four creative directions",
+    "roadmapLead": "Pick the one your child loves.",
     "steps": [
-      { "n": "1", "title": "Choose", "text": "By age and house" },
-      { "n": "2", "title": "Register", "text": "1 minute, by phone" },
-      { "n": "3", "title": "Create", "text": "We provide materials" },
-      { "n": "4", "title": "Go home with it", "text": "Show it off proudly" }
+      {
+        "n": "1",
+        "title": "Pick a session",
+        "text": "Find a day that fits by age and direction."
+      },
+      {
+        "n": "2",
+        "title": "Register",
+        "text": "Your child’s name and age and your phone number are enough."
+      },
+      {
+        "n": "3",
+        "title": "Come and create",
+        "text": "Aprons and materials are on us. Your child goes home with their work."
+      }
     ],
-    "museumTitle": "City museum",
+    "museumTitle": "Gallery",
     "museumAll": "All →",
-    "tourTitle": "Explore the city",
-    "tourLead": "A new adventure on every street",
-    "trustTitle": "Parents' notice\nboard",
+    "tourTitle": "What we are making this month",
+    "tourLead": "Upcoming sessions, free spots and prices.",
+    "trustTitle": "Why parents choose us",
     "trust": [
-      { "title": "Safe materials", "text": "[Certificate info]" },
-      { "title": "Small groups", "text": "Max [N] kids" },
-      { "title": "Easy cancellation", "text": "[Cancellation policy]" }
-    ]
+      {
+        "title": "Fun, useful programmes",
+        "text": "A new theme every week, tasks that fit the age."
+      },
+      {
+        "title": "A safe space",
+        "text": "Child-friendly tools and materials. [Certificate details]"
+      },
+      {
+        "title": "A caring, skilled team",
+        "text": "Sessions are led by experienced hosts. At most [N] children per group."
+      },
+      {
+        "title": "Easy booking",
+        "text": "One minute from your phone, confirmed on WhatsApp. [Cancellation rule]"
+      }
+    ],
+    "titleAccent": "big ideas.",
+    "badge": "For kids aged {min}–{max} in Baku",
+    "ctaSchedule": "See the schedule",
+    "ctaWhatsapp": "WhatsApp",
+    "heroAlt": "Kids at a masterclass (sample photo)",
+    "nextLabel": "Next session",
+    "nextSeats": "last {left} spots",
+    "nextSeatsMany": "{left} spots left",
+    "facts": [
+      {
+        "title": "Ages {min}–{max}",
+        "text": "age groups",
+        "icon": "palitra"
+      },
+      {
+        "title": "[90 minutes]",
+        "text": "per masterclass",
+        "icon": "ulduz"
+      },
+      {
+        "title": "Small groups",
+        "text": "attention for every child",
+        "icon": "qrup"
+      },
+      {
+        "title": "Metropark Mall",
+        "text": "7th floor, Baku",
+        "icon": "qalxan"
+      }
+    ],
+    "tourAll": "Full schedule",
+    "prev": "Previous",
+    "next": "Next",
+    "perChild": "/ child",
+    "dateSoon": "Date coming soon",
+    "directions": [
+      {
+        "slug": "metbex",
+        "title": "Cooking",
+        "text": "Pizza, cookies and little chef secrets.",
+        "tile": "peach"
+      },
+      {
+        "slug": "gil",
+        "title": "Clay",
+        "text": "Cups, plates and figures, made by hand.",
+        "tile": "yellow"
+      },
+      {
+        "slug": "resm",
+        "title": "Painting",
+        "text": "Paint, brushes and bold colours.",
+        "tile": "blue"
+      },
+      {
+        "slug": "ad-gunu",
+        "title": "Birthdays",
+        "text": "A creative party on your theme.",
+        "tile": "green"
+      }
+    ],
+    "stepsTitle": "Booking takes a minute",
+    "instagram": "More photos on Instagram",
+    "sampleTag": "Sample photo",
+    "birthdayTitle": "A creative birthday party",
+    "birthdayText": "You choose the theme, we bring the host and materials. Every guest takes their own work home.",
+    "birthdayCta": "Ask about a date"
   },
   "detail": {
     "whatHappens": "What happens in 90 minutes?",
     "steps": [
-      { "title": "We get ready", "text": "Hand out materials, explain the rules" },
-      { "title": "We create", "text": "Each child at their own pace, their own design" },
-      { "title": "We finish up", "text": "Wrap up the piece, get it ready to take home" }
+      {
+        "title": "We get ready",
+        "text": "Hand out materials, explain the rules"
+      },
+      {
+        "title": "We create",
+        "text": "Each child at their own pace, their own design"
+      },
+      {
+        "title": "We finish up",
+        "text": "Wrap up the piece, get it ready to take home"
+      }
     ],
     "bringNothingTitle": "What to bring? Nothing.",
     "bringNothingText": "Apron and materials included. Just wear clothes you don't mind getting messy. [Clarify]",
@@ -84,10 +294,22 @@
     "materialsIncluded": "Materials included"
   },
   "houses": {
-    "gil": { "name": "Clay house", "role": "Ceramics master" },
-    "resm": { "name": "Art house", "role": "Artist" },
-    "metbex": { "name": "Kitchen", "role": "Chef" },
-    "elm": { "name": "Science house", "role": "Teacher for young scientists" }
+    "gil": {
+      "name": "Clay house",
+      "role": "Ceramics master"
+    },
+    "resm": {
+      "name": "Art house",
+      "role": "Artist"
+    },
+    "metbex": {
+      "name": "Kitchen",
+      "role": "Chef"
+    },
+    "elm": {
+      "name": "Science house",
+      "role": "Teacher for young scientists"
+    }
   },
   "kassa": {
     "step": "Step {n} / 3",
@@ -233,7 +455,12 @@
   "suallar": {
     "title": "Information\ndesk",
     "lead": "Parents' most common questions",
-    "tabs": { "q": "Registration", "o": "Payment", "t": "Safety", "g": "The day itself" },
+    "tabs": {
+      "q": "Registration",
+      "o": "Payment",
+      "t": "Safety",
+      "g": "The day itself"
+    },
     "notFoundTitle": "Didn't find your answer?",
     "notFoundLead": "Send us a message, we'll reply during business hours.",
     "whatsapp": "WhatsApp",
@@ -253,7 +480,7 @@
     "addressLabel": "Address",
     "address": "Narimanov district, Tabriz St., Metropark Mall, 7th floor, Baku",
     "hoursLabel": "Business hours",
-    "hours": "[Sat–Sun 10:00–19:00]",
+    "hours": "[Saturday–Sunday, 10:00–19:00]",
     "phoneLabel": "Phone",
     "mapOpen": "Open in Maps"
   },
@@ -268,9 +495,18 @@
     "packagesTitle": "Pick a package",
     "packagesLead": "All packages include the masterclass and materials",
     "packages": [
-      { "name": "Mini", "desc": "60-minute masterclass · one theme · up to [N] kids" },
-      { "name": "Master", "desc": "90-minute masterclass · choice of theme · cake table · up to [N] kids" },
-      { "name": "Super", "desc": "2 masterclasses · entertainer · decorations · a gift for every child · up to [N] kids" }
+      {
+        "name": "Mini",
+        "desc": "60-minute masterclass · one theme · up to [N] kids"
+      },
+      {
+        "name": "Master",
+        "desc": "90-minute masterclass · choice of theme · cake table · up to [N] kids"
+      },
+      {
+        "name": "Super",
+        "desc": "2 masterclasses · entertainer · decorations · a gift for every child · up to [N] kids"
+      }
     ],
     "guestsTitle": "How many guests?",
     "guestsMax": "kids (max [N])",
@@ -368,11 +604,118 @@
     "title": "Privacy policy",
     "intro": "This is a SAMPLE privacy policy — it should be reviewed by a lawyer before real use.",
     "sections": [
-      { "h": "What we collect", "p": "The parent's name and phone, the child's name and age, an optional allergy note. No data is collected directly from the child." },
-      { "h": "Why we collect it", "p": "Only to make a booking, confirm your spot, and stay in touch via WhatsApp." },
-      { "h": "Who sees it", "p": "Only studio staff. Not shared with third parties (except where legally required)." },
-      { "h": "How long it's kept", "p": "[Retention period] — then deleted or anonymized." },
-      { "h": "Your rights", "p": "You may request deletion of your data at any time — message us on WhatsApp or email." }
+      {
+        "h": "What we collect",
+        "p": "The parent's name and phone, the child's name and age, an optional allergy note. No data is collected directly from the child."
+      },
+      {
+        "h": "Why we collect it",
+        "p": "Only to make a booking, confirm your spot, and stay in touch via WhatsApp."
+      },
+      {
+        "h": "Who sees it",
+        "p": "Only studio staff. Not shared with third parties (except where legally required)."
+      },
+      {
+        "h": "How long it's kept",
+        "p": "[Retention period] — then deleted or anonymized."
+      },
+      {
+        "h": "Your rights",
+        "p": "You may request deletion of your data at any time — message us on WhatsApp or email."
+      }
     ]
+  },
+  "dates": {
+    "weekdays": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "monthsShort": [
+      "JAN",
+      "FEB",
+      "MAR",
+      "APR",
+      "MAY",
+      "JUN",
+      "JUL",
+      "AUG",
+      "SEP",
+      "OCT",
+      "NOV",
+      "DEC"
+    ]
+  },
+  "catalog": {
+    "metaDescription": "Kids masterclasses in Baku: dates, prices and free spots. Choose by age and direction.",
+    "crumbHome": "Home",
+    "title": "Find the right masterclass for your child",
+    "openNote": "The schedule is open",
+    "ageLabel": "Age",
+    "ageAll": "All ages",
+    "ageBuckets": [
+      {
+        "v": "4-6",
+        "label": "Ages 4–6"
+      },
+      {
+        "v": "7-9",
+        "label": "Ages 7–9"
+      },
+      {
+        "v": "10-12",
+        "label": "Ages 10–12"
+      }
+    ],
+    "dateLabel": "Date",
+    "dateAll": "All dates",
+    "dateWeek": "This week",
+    "dateWeekend": "This weekend",
+    "dateMonth": "This month",
+    "search": "Show",
+    "catAll": "All",
+    "found": "{n} masterclasses found",
+    "noneFound": "Nothing found",
+    "viewCards": "Cards",
+    "viewCalendar": "Calendar",
+    "viewLabel": "View",
+    "emptyTitle": "No sessions match this choice",
+    "emptyText": "Change the age or date. If no day suits you, message us on WhatsApp and we will gather a group.",
+    "reset": "Reset filters",
+    "seatsLow": "Last {left} spots",
+    "seatsOk": "{left} spots left",
+    "full": "Full",
+    "perChild": "/ child",
+    "dateSoon": "Date coming soon",
+    "soonText": "Ask about the next date on WhatsApp.",
+    "calSat": "Saturday",
+    "calSun": "Sunday",
+    "calWeekday": "Weekdays",
+    "note": "Dates, prices and free spots are still samples (SAMPLE) and will update with the real schedule.",
+    "groupTitle": "Birthday or school group?",
+    "groupText": "We run a separate masterclass for the whole group.",
+    "groupCta": "Send a request",
+    "helpTitle": "No day that suits you?",
+    "helpText": "Message us and we will gather a new group by age and direction.",
+    "helpCta": "Message on WhatsApp",
+    "modalClose": "Close",
+    "modalSession": "Session",
+    "seatsOf": "{left} of {cap} spots free",
+    "chips": [
+      "Apron provided",
+      "Materials included",
+      "Work goes home",
+      "[90 minutes]"
+    ],
+    "total": "Total",
+    "book": "Book a spot",
+    "waitlist": "Join the waitlist (WhatsApp)",
+    "details": "Details",
+    "waText": "Hello! I am writing about the \"{title}\" masterclass ({when})."
   }
 }

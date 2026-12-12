@@ -12,7 +12,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#FFF4E2">
+<meta name="theme-color" content="#FDF5EE">
 <link rel="stylesheet" href="/css/fonts.css?v={{ assetV }}">
 <link rel="stylesheet" href="/css/tokens.css?v={{ assetV }}">
 <link rel="stylesheet" href="/css/site.css?v={{ assetV }}">
@@ -20,83 +20,100 @@
 {% block extra_css %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
+{% set cp = currentPath or '/' %}
+{% set navItems = [
+  { key: 'home', href: '/', label: t.nav.home, on: cp == '/' },
+  { key: 'catalog', href: '/masterclasses', label: t.nav.catalog, on: cp == '/masterclasses' or cp.indexOf('/m/') == 0 or cp.indexOf('/kassa') == 0 },
+  { key: 'about', href: '/#haqqimizda', label: t.nav.about, on: false },
+  { key: 'gallery', href: '/qalereya', label: t.nav.gallery, on: cp == '/qalereya' },
+  { key: 'teqvim', href: '/teqvim', label: t.nav.teqvim, on: cp == '/teqvim' },
+  { key: 'contact', href: '/elaqe', label: t.nav.contact, on: cp == '/elaqe' }
+] %}
 {% if holidayBanner %}
 <div class="holiday-banner" style="background:var(--{{ holidayBanner.colorToken }});">{{ holidayBanner.text }}</div>
 {% endif %}
 <a class="skip-link" href="#main">{{ t.nav.skip }}</a>
 
-<header class="container topbar">
-  <a class="logo" href="/{{ lang }}/" aria-label="{{ t.siteName }}">
-    <span class="logo-dot clay" aria-hidden="true"></span><span class="logo-text-full" aria-hidden="true">{{ t.siteName }}</span><span class="logo-text-short" aria-hidden="true">{{ t.siteNameShort }}</span>
+<div class="site-top">
+<header class="topbar">
+  <a class="logo" href="/{{ lang }}/" aria-label="{{ t.nav.homeAria }}">
+    <img src="/img/maket/logo.webp" alt="{{ t.siteName }}" width="212" height="54">
   </a>
   <nav class="main-nav" aria-label="{{ t.nav.mainNav }}">
-    <a href="/{{ lang }}/#tour">{{ t.nav.catalog }}</a>
-    <a href="/{{ lang }}/teqvim">{{ t.nav.teqvim }}</a>
-    <a href="/{{ lang }}/suallar">{{ t.nav.about }}</a>
+    {% for item in navItems %}
+    <a href="/{{ lang }}{{ item.href }}"{% if item.on %} aria-current="page"{% endif %}>{{ item.label }}</a>
+    {% endfor %}
   </nav>
   <div class="topbar-right">
-    <div class="lang-switch" aria-label="{{ t.nav.langSwitch }}">
-      {% for l in supportedLangs %}
-      <a href="/{{ l }}{{ currentPath or '' }}" aria-current="{{ 'true' if l == lang else 'false' }}">{{ l | upper }}</a>
-      {% endfor %}
-    </div>
-    <a class="btn-nav" href="/{{ lang }}/teqvim">{{ t.nav.register }}</a>
-    <button id="menu-btn" class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-overlay" aria-label="{{ t.nav.menuTitle }}">≡</button>
+    <details class="lang-menu">
+      <summary aria-label="{{ t.nav.langSwitch }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>{{ lang | upper }}
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <ul>
+        {% for l in supportedLangs %}
+        <li><a href="/{{ l }}{{ currentPath or '' }}" hreflang="{{ l }}" lang="{{ l }}" aria-current="{{ 'true' if l == lang else 'false' }}">{{ t.nav.langNames[l] }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+    <a class="btn-nav" href="/{{ lang }}/masterclasses">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>{{ t.nav.register }}
+    </a>
+    <button id="menu-btn" class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-overlay" aria-label="{{ t.nav.menuTitle }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
   </div>
 </header>
+</div>
 
 <main id="main">
 {% block content %}{% endblock %}
 </main>
 
 <footer class="site-footer">
-  <div class="foot-sky" aria-hidden="true" data-anim>
-    {% for st in [[7,22],[19,58],[31,16],[46,44],[58,14],[71,60],[88,30]] %}<i class="foot-star" style="left:{{ st[0] }}%; top:{{ st[1] }}px; --k:{{ loop.index0 }};"></i>{% endfor %}
-    <span class="foot-moon"></span>
-    <div class="foot-skyline">
-      {% for b in [['orange',30,58,[1,0,0,1]],['blue',38,76,[0,1,0,1,1,0]],['sun',28,50,[1,0]],['green',36,68,[0,1,1,0]],['pink',26,46,[0,1]],['orange',32,60,[0,1,0,0]]] %}
-      <span class="foot-bld" style="--w:{{ b[1] }}px; --h:{{ b[2] }}px; --c:var(--{{ b[0] }});">
-        <span class="foot-roof"></span>
-        <span class="foot-body">{% set bi = loop.index0 %}{% for w in b[3] %}<i class="foot-win {{ 'on' if w == 1 }}" style="--k:{{ bi * 2 + loop.index0 }};"></i>{% endfor %}</span>
-      </span>
-      {% endfor %}
+  <svg class="foot-wave" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 Q300 4 640 20 T1440 12 L1440 40 L0 40 Z"/></svg>
+  <img class="foot-tree" src="/img/maket/agac.webp" alt="" aria-hidden="true" width="72" height="117" loading="lazy">
+  <img class="foot-bush" src="/img/maket/kol.webp" alt="" aria-hidden="true" width="54" height="58" loading="lazy">
+  <div class="foot-cols">
+    <div class="foot-brand">
+      <img src="/img/maket/logo-footer.webp" alt="{{ t.siteName }}" width="220" height="56" loading="lazy">
+      <span class="foot-tagline">{{ t.footer.tagline }} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>
     </div>
-    <span class="foot-street"></span>
-  </div>
-
-  <div class="container foot-cols">
-    <div>
-      <div class="foot-title">{{ t.footer.title }}</div>
-      <div class="foot-cta">
-        <a class="btn-primary" href="/{{ lang }}/teqvim">{{ t.footer.cta }}</a>
-        <a class="btn-primary foot-wa" href="https://wa.me/994558199901" target="_blank" rel="noopener">{{ t.footer.whatsapp }}</a>
-      </div>
-    </div>
-    <nav aria-label="{{ t.footer.placesTitle }}">
-      <div class="foot-col-title">{{ t.footer.placesTitle }}</div>
-      <ul class="foot-places">
-        {% for p in t.places %}
-        <li><a href="{{ p.href | replace('{lang}', lang) }}"><span class="dot" style="background:{{ p.color }};" aria-hidden="true"></span>{{ p.what }} <span class="foot-place">— {{ p.place }}</span></a></li>
+    <nav class="foot-col" aria-label="{{ t.footer.quickTitle }}">
+      <span class="foot-col-title">{{ t.footer.quickTitle }}</span>
+      <ul class="foot-links">
+        {% for p in t.footer.links %}
+        <li><a href="{{ p.href | replace('{lang}', lang) }}">{{ p.label }}</a></li>
         {% endfor %}
       </ul>
     </nav>
-    <div>
-      <div class="foot-col-title">{{ t.footer.contactTitle }}</div>
+    <div class="foot-col">
+      <span class="foot-col-title">{{ t.footer.contactTitle }}</span>
       <address class="foot-contact">
-        <strong>{{ t.elaqe.address }}</strong>
-        <a href="tel:+994558199901">+994 55 819 99 01</a>
-        <span>{{ t.elaqe.hoursLabel }}: {{ t.elaqe.hours }}</span>
-        <span class="foot-contact-links">
-          <a href="https://www.google.com/maps/search/?api=1&query={{ t.elaqe.address | urlencode }}" target="_blank" rel="noopener">{{ t.elaqe.mapOpen }} →</a>
-          <a href="https://instagram.com/masterklassazerbaijan" target="_blank" rel="noopener">Instagram →</a>
-        </span>
+        <a class="row" href="tel:+994558199901"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>+994 55 819 99 01</a>
+        <a class="row" href="https://www.google.com/maps/search/?api=1&query={{ t.elaqe.address | urlencode }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>{{ t.footer.addressShort }}</a>
+        <span class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ t.elaqe.hours }}</span>
       </address>
     </div>
+    <div class="foot-col">
+      <span class="foot-col-title">{{ t.footer.socialTitle }}</span>
+      <div class="foot-social">
+        <a href="https://instagram.com/masterklassazerbaijan" target="_blank" rel="noopener" aria-label="Instagram @masterklassazerbaijan"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a>
+      </div>
+      <span>@masterklassazerbaijan</span>
+    </div>
+    <div class="foot-wa-wrap">
+      <a class="btn-primary foot-wa" href="https://wa.me/994558199901" target="_blank" rel="noopener">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>{{ t.footer.waContact }}
+      </a>
+    </div>
   </div>
-
-  <div class="container foot-legal">
-    <span>© {{ currentYear }} {{ t.siteName }} — {{ t.footer.rights }}</span>
-    <span><a href="/{{ lang }}/mexfilik">{{ t.footer.privacy }}</a> · {{ t.footer.sampleNotice }}</span>
+  <div class="foot-legal-bar">
+    <div class="foot-legal">
+      <span>© {{ currentYear }} {{ t.siteName }}. {{ t.footer.rights }}</span>
+      <span><a href="/{{ lang }}/mexfilik">{{ t.footer.privacy }}</a></span>
+      <span class="foot-sample">{{ t.footer.sampleNotice }}</span>
+    </div>
   </div>
 </footer>
 
@@ -107,10 +124,20 @@
       <button id="menu-close" class="menu-close" type="button" aria-label="{{ t.nav.menuClose }}">×</button>
     </div>
     <ul class="menu-list">
-      {% for p in t.places %}
-      <li><a href="{{ p.href | replace('{lang}', lang) }}"><span class="dot" style="background:{{ p.color }};" aria-hidden="true"></span>{{ p.what }}<span class="place">{{ p.place }}</span></a></li>
+      {% for item in navItems %}
+      <li><a href="/{{ lang }}{{ item.href }}"{% if item.on %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
       {% endfor %}
     </ul>
+    <div class="menu-sep" role="presentation"></div>
+    <ul class="menu-list">
+      {% for p in t.nav.more %}
+      <li><a href="{{ p.href | replace('{lang}', lang) }}">{{ p.label }}</a></li>
+      {% endfor %}
+    </ul>
+    <div class="menu-cta">
+      <a class="btn-primary" href="/{{ lang }}/masterclasses">{{ t.nav.register }}</a>
+      <a class="btn-secondary" href="https://wa.me/994558199901" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
   </div>
 </div>
 

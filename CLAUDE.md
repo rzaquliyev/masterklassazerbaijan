@@ -4,7 +4,7 @@ Bu layihə `BRIEF.md`-də təsvir olunan "Plastilin şəhəri" uşaq masterklass
 
 ## Dəyişməz qaydalar
 
-- **Dizayn mənbəyi:** vizual istiqamət seçilib (`design/*.dc.html` maketləri) — yeni istiqamət təklif etmə, maketləri tətbiq et. Dəyişiklik lazım olsa əvvəlcə `DESIGN.md` yenilənir.
+- **Dizayn mənbəyi:** 2026-12-12-dən Rza-nın narıncı maketləri (`design/Ana-narinci.dc.html`, `design/Masterklasslar-narinci.dc.html`) — yeni istiqamət təklif etmə, maketləri tətbiq et. Köhnə "Plastilin" maketləri (`design/*.dc.html`-in qalanı) yalnız hələ yenilənməmiş səhifələr üçün referansdır. Dəyişiklik lazım olsa əvvəlcə `DESIGN.md` yenilənir.
 - **Dil/format:** bütün ictimai mətn Azərbaycan dilində (+ Rus/İngilis, `/az` `/ru` `/en` prefiksləri ilə). Qiymət AZN (₼). Tarix `DD.MM.YYYY`, saat 24-saatlıq, saat qurşağı `Asia/Baku`.
 - **Kopyalama qadağası (BRIEF §4):** başqa saytın şəklini, illüstrasiyasını, Lottie/JS/CSS kodunu, loqosunu, mətnini köçürmək OLMAZ. Yalnız texnika/ideya öyrənilib öz kodunla yenidən qurulur. Hər xarici resurs `docs/ASSETS.md`-də lisenziyası ilə qeyd olunur.
 - **Instagram:** `@masterklassazerbaijan`-a giriş/scrape etmək OLMAZ. Material yalnız istifadəçidən (fayl, yapışdırılmış mətn) və ya `/assets/raw/`-dan gəlir.

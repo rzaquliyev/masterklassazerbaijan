@@ -14,3 +14,9 @@
 <span class="chip-solid" style="background:{{ houseColor }}; color:{{ houseColor | textOn }};">{{ houseName }}</span>
 {% endmacro %}
 
+
+{# Ev slug-ı -> maketdən kəsilmiş nümunə foto adı (real fotolar gələnə qədər; docs/ASSETS.md). #}
+{% macro houseImg(slug) %}{{ { gil: 'gil', resm: 'resm', metbex: 'pizza', elm: 'boyali-el' }[slug] or 'resm-2' }}{% endmacro %}
+
+{# "Bazar, 06.12, 16:00" — Bakı vaxtı ilə. #}
+{% macro whenText(value, t) %}{{ t.dates.weekdays[value | bakuWeekday] }}, {{ value | formatDayMonthAz }}, {{ value | formatTimeAz }}{% endmacro %}

@@ -65,6 +65,9 @@ export async function createApp(db) {
   // yerli saat qurşağı çevrilməsi gün sürüşməsinə səbəb ola bilər.
   env.addFilter('isoDate', (v) => new Date(v).toISOString().slice(0, 10));
   env.addFilter('formatTimeAz', (v) => formatDateParts(v).time);
+  // Bakı vaxtı ilə həftə günü (0 = bazar ... 6 = şənbə) və ay (1-12) — i18n massivlərindən ad seçmək üçün.
+  env.addFilter('bakuWeekday', (v) => bakuWeekday(v));
+  env.addFilter('bakuMonth', (v) => Number(formatDateParts(v).month));
   env.addFilter('formatMoney', (v) => Number(v).toFixed(2).replace('.', ',') + ' ₼');
   // Ev rəngi kimi dinamik fon üzərində oxunaqlı mətn: ağ yalnız kontrast ≥ 4.5 olanda, əks halda tünd göy.
   env.addFilter('textOn', textOn);
@@ -148,6 +151,12 @@ const bakuFormatter = new Intl.DateTimeFormat('az-AZ', {
   minute: '2-digit',
   hourCycle: 'h23',
 });
+
+const bakuWeekdayFormatter = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Baku', weekday: 'short' });
+const WEEKDAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+function bakuWeekday(value) {
+  return WEEKDAY_INDEX[bakuWeekdayFormatter.format(new Date(value))];
+}
 
 function formatDateParts(value) {
   const parts = bakuFormatter.formatToParts(new Date(value));

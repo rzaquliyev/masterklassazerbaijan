@@ -7,31 +7,141 @@
     "teqvim": "Təqvim",
     "about": "Haqqımızda",
     "register": "Qeydiyyat",
-    "menuTitle": "Şəhər xəritəsi",
+    "menuTitle": "Menyu",
     "menuClose": "Bağla",
     "skip": "Əsas məzmuna keç",
     "mainNav": "Əsas naviqasiya",
-    "langSwitch": "Dil seçimi"
+    "langSwitch": "Dil seçimi",
+    "home": "Ana səhifə",
+    "gallery": "Qalereya",
+    "contact": "Əlaqə",
+    "homeAria": "Ana səhifəyə qayıt",
+    "langNames": {
+      "az": "Azərbaycanca",
+      "ru": "Русский",
+      "en": "English"
+    },
+    "more": [
+      {
+        "href": "/{lang}/ad-gunu",
+        "label": "Ad günü"
+      },
+      {
+        "href": "/{lang}/oyun-parki",
+        "label": "Oyun parkı"
+      },
+      {
+        "href": "/{lang}/kampaniyalar",
+        "label": "Kampaniyalar"
+      },
+      {
+        "href": "/{lang}/tapsiriq",
+        "label": "Həftənin tapşırığı"
+      },
+      {
+        "href": "/{lang}/suallar",
+        "label": "Suallar"
+      }
+    ]
   },
   "places": [
-    { "href": "/{lang}/teqvim", "place": "Avtobus dayanacağı", "what": "Təqvim", "color": "#5BA4E8" },
-    { "href": "/{lang}/oyun-parki", "place": "Oyun parkı", "what": "Oyunlar", "color": "#52B788" },
-    { "href": "/{lang}/kampaniyalar", "place": "Bazar meydanı", "what": "Kampaniyalar", "color": "#FFB830" },
-    { "href": "/{lang}/ad-gunu", "place": "Bayram meydanı", "what": "Ad günü", "color": "#F27A9E" },
-    { "href": "/{lang}/qalereya", "place": "Şəhər muzeyi", "what": "Qalereya", "color": "#CC4B1A" },
-    { "href": "/{lang}/suallar", "place": "Məlumat bürosu", "what": "Suallar", "color": "#FFE39B" },
-    { "href": "/{lang}/elaqe", "place": "Şəhər poçtu", "what": "Əlaqə", "color": "#1B2A4A" },
-    { "href": "/{lang}/tapsiriq", "place": "Elanlar lövhəsi", "what": "Həftənin tapşırığı", "color": "#8A5A3B" }
+    {
+      "href": "/{lang}/teqvim",
+      "place": "Avtobus dayanacağı",
+      "what": "Təqvim",
+      "color": "#5BA4E8"
+    },
+    {
+      "href": "/{lang}/oyun-parki",
+      "place": "Oyun parkı",
+      "what": "Oyunlar",
+      "color": "#52B788"
+    },
+    {
+      "href": "/{lang}/kampaniyalar",
+      "place": "Bazar meydanı",
+      "what": "Kampaniyalar",
+      "color": "#FFB830"
+    },
+    {
+      "href": "/{lang}/ad-gunu",
+      "place": "Bayram meydanı",
+      "what": "Ad günü",
+      "color": "#F27A9E"
+    },
+    {
+      "href": "/{lang}/qalereya",
+      "place": "Şəhər muzeyi",
+      "what": "Qalereya",
+      "color": "#CC4B1A"
+    },
+    {
+      "href": "/{lang}/suallar",
+      "place": "Məlumat bürosu",
+      "what": "Suallar",
+      "color": "#FFE39B"
+    },
+    {
+      "href": "/{lang}/elaqe",
+      "place": "Şəhər poçtu",
+      "what": "Əlaqə",
+      "color": "#1B2A4A"
+    },
+    {
+      "href": "/{lang}/tapsiriq",
+      "place": "Elanlar lövhəsi",
+      "what": "Həftənin tapşırığı",
+      "color": "#8A5A3B"
+    }
   ],
   "footer": {
     "placesTitle": "Şəhərin yerləri",
-    "contactTitle": "Şəhər poçtu",
+    "contactTitle": "Əlaqə",
     "title": "Şənbə şəhərdə\ngörüşürük?",
     "cta": "Yer tut",
     "whatsapp": "WhatsApp-da yaz",
     "rights": "Bütün hüquqlar qorunur.",
     "privacy": "Məxfilik siyasəti",
-    "sampleNotice": "Bu saytdakı qiymət, ünvan və fotolar SAMPLE (nümunə) məlumatdır."
+    "sampleNotice": "Fotolar, qiymətlər və tarixlər hələ nümunədir (SAMPLE), real məlumatla əvəz olunacaq.",
+    "tagline": "Uşaqların dünyası burada başlayır!",
+    "quickTitle": "Sürətli keçidlər",
+    "socialTitle": "Biz sosial şəbəkələrdə",
+    "waContact": "WhatsApp ilə əlaqə",
+    "addressShort": "Bakı, Metropark ƏTM, 7-ci mərtəbə",
+    "links": [
+      {
+        "href": "/{lang}/",
+        "label": "Ana səhifə"
+      },
+      {
+        "href": "/{lang}/masterclasses",
+        "label": "Masterklasslar"
+      },
+      {
+        "href": "/{lang}/#haqqimizda",
+        "label": "Haqqımızda"
+      },
+      {
+        "href": "/{lang}/qalereya",
+        "label": "Qalereya"
+      },
+      {
+        "href": "/{lang}/teqvim",
+        "label": "Təqvim"
+      },
+      {
+        "href": "/{lang}/elaqe",
+        "label": "Əlaqə"
+      },
+      {
+        "href": "/{lang}/ad-gunu",
+        "label": "Ad günü"
+      },
+      {
+        "href": "/{lang}/suallar",
+        "label": "Suallar"
+      }
+    ]
   },
   "card": {
     "ageLabel": "yaş",
@@ -43,36 +153,136 @@
     "whatWeMake": "Nə düzəldəcəyik"
   },
   "home": {
-    "metaDescription": "Bakıda uşaqlar üçün masterklass studiyası — rəsm, gil, mətbəx, elm. Plastilin şəhərində bir evə toxun, masterklass seç.",
-    "title": "Plastilin şəhərinə\nxoş gəldin!",
-    "lead": "Bir evə toxun, içində nə düzəltdiyimizi gör. 4–12 yaş.",
-    "noUpcoming": "Hazırda açıq seans yoxdur — tezliklə yeni tarixlər əlavə olunacaq.",
-    "townSceneLabel": "Plastilin şəhəri — ev seçimi",
-    "roadmapTitle": "Yol xəritəsi",
-    "roadmapLead": "Evdən emalatxanaya 4 dayanacaq",
+    "metaDescription": "Bakıda 4–12 yaş uşaqlar üçün gil, rəsm, kulinariya və elm masterklassları. Kiçik qruplar, bütün materiallar bizdən, hazır iş evə.",
+    "title": "Kiçik əllər,",
+    "lead": "Gil, rəsm və kulinariya masterklassları. Kiçik qruplar, bütün materiallar bizdən, hazır iş evə.",
+    "noUpcoming": "Hazırda açıq seans yoxdur. Yeni tarixləri WhatsApp-da soruşa bilərsiniz.",
+    "townSceneLabel": "",
+    "roadmapTitle": "Dörd yaradıcı istiqamət",
+    "roadmapLead": "Uşağın marağına uyğun olanı seçin.",
     "steps": [
-      { "n": "1", "title": "Seç", "text": "Yaşa və evə görə" },
-      { "n": "2", "title": "Qeydiyyat", "text": "1 dəqiqə, telefondan" },
-      { "n": "3", "title": "Yarat", "text": "Materiallar bizdən" },
-      { "n": "4", "title": "Evə əsərlə", "text": "Qürurla göstər" }
+      {
+        "n": "1",
+        "title": "Seansı seçin",
+        "text": "Yaşa və istiqamətə görə cədvəldən uyğun günü tapın."
+      },
+      {
+        "n": "2",
+        "title": "Qeydiyyatdan keçin",
+        "text": "Uşağın adı, yaşı və telefon nömrəniz kifayətdir."
+      },
+      {
+        "n": "3",
+        "title": "Gəlin, yaradın",
+        "text": "Önlük və materiallar bizdən. Uşaq öz işi ilə evə qayıdır."
+      }
     ],
-    "museumTitle": "Şəhər muzeyi",
+    "museumTitle": "Qalereya",
     "museumAll": "Hamısı →",
-    "tourTitle": "Şəhəri gəz",
-    "tourLead": "Hər küçədə başqa bir macəra",
-    "trustTitle": "Valideynlər üçün\nbələdiyyə lövhəsi",
+    "tourTitle": "Bu ay nə düzəldirik",
+    "tourLead": "Yaxın seanslar, boş yerlər və qiymətlər.",
+    "trustTitle": "Niyə valideynlər bizi seçir",
     "trust": [
-      { "title": "Təhlükəsiz materiallar", "text": "[Sertifikat məlumatı]" },
-      { "title": "Kiçik qruplar", "text": "Ən çox [N] uşaq" },
-      { "title": "Asan ləğv", "text": "[Ləğv qaydası]" }
-    ]
+      {
+        "title": "Maraqlı və faydalı proqramlar",
+        "text": "Hər həftə yeni mövzu, yaşa uyğun tapşırıqlar."
+      },
+      {
+        "title": "Təhlükəsiz məkan",
+        "text": "Uşaq üçün uyğun alətlər və materiallar. [Sertifikat məlumatı]"
+      },
+      {
+        "title": "Peşəkar və qayğıkeş komanda",
+        "text": "Masterklassları təcrübəli aparıcılar keçir. Qrupda ən çox [N] uşaq."
+      },
+      {
+        "title": "Rahat qeydiyyat",
+        "text": "Telefondan bir dəqiqədə, təsdiq WhatsApp-da. [Ləğv qaydası]"
+      }
+    ],
+    "titleAccent": "böyük ideyalar.",
+    "badge": "Bakıda {min}–{max} yaş uşaqlar üçün",
+    "ctaSchedule": "Cədvələ bax",
+    "ctaWhatsapp": "WhatsApp",
+    "heroAlt": "Uşaqlar masterklassda (nümunə foto)",
+    "nextLabel": "Növbəti seans",
+    "nextSeats": "son {left} yer",
+    "nextSeatsMany": "{left} yer var",
+    "facts": [
+      {
+        "title": "{min}–{max} yaş",
+        "text": "yaş qrupları",
+        "icon": "palitra"
+      },
+      {
+        "title": "[90 dəqiqə]",
+        "text": "bir masterklass",
+        "icon": "ulduz"
+      },
+      {
+        "title": "Kiçik qruplar",
+        "text": "hər uşağa diqqət",
+        "icon": "qrup"
+      },
+      {
+        "title": "Metropark ƏTM",
+        "text": "7-ci mərtəbə, Bakı",
+        "icon": "qalxan"
+      }
+    ],
+    "tourAll": "Bütün cədvəl",
+    "prev": "Əvvəlki",
+    "next": "Növbəti",
+    "perChild": "/ uşaq",
+    "dateSoon": "Tarix tezliklə",
+    "directions": [
+      {
+        "slug": "metbex",
+        "title": "Kulinariya",
+        "text": "Pizza, peçenye və kiçik aşpaz sirləri.",
+        "tile": "peach"
+      },
+      {
+        "slug": "gil",
+        "title": "Gil",
+        "text": "Fincan, boşqab və fiqurlar, öz əlləri ilə.",
+        "tile": "yellow"
+      },
+      {
+        "slug": "resm",
+        "title": "Rəsm",
+        "text": "Boya, fırça və cəsarətli rənglər.",
+        "tile": "blue"
+      },
+      {
+        "slug": "ad-gunu",
+        "title": "Ad günü",
+        "text": "Yaradıcı ad günü, sizin mövzunuzla.",
+        "tile": "green"
+      }
+    ],
+    "stepsTitle": "Qeydiyyat bir dəqiqə çəkir",
+    "instagram": "Instagram-da daha çox foto",
+    "sampleTag": "Nümunə foto",
+    "birthdayTitle": "Ad gününü yaradıcı keçirin",
+    "birthdayText": "Mövzunu siz seçirsiniz, aparıcı və materiallar bizdən. Hər qonaq öz əl işini evə aparır.",
+    "birthdayCta": "Tarixi soruş"
   },
   "detail": {
     "whatHappens": "90 dəqiqədə nə olur?",
     "steps": [
-      { "title": "Hazırlaşırıq", "text": "Materialları paylaşırıq, qaydaları izah edirik" },
-      { "title": "Yaradırıq", "text": "Hər uşaq öz tempində, öz dizaynı ilə" },
-      { "title": "Bitiririk", "text": "Əsəri bağlayır, evə aparmağa hazırlayırıq" }
+      {
+        "title": "Hazırlaşırıq",
+        "text": "Materialları paylaşırıq, qaydaları izah edirik"
+      },
+      {
+        "title": "Yaradırıq",
+        "text": "Hər uşaq öz tempində, öz dizaynı ilə"
+      },
+      {
+        "title": "Bitiririk",
+        "text": "Əsəri bağlayır, evə aparmağa hazırlayırıq"
+      }
     ],
     "bringNothingTitle": "Nə gətirməli? Heç nə.",
     "bringNothingText": "Önlük, materiallar bizdən. Sadəcə ləkələnməsindən qorxmadığınız paltar. [Dəqiqləşdirin]",
@@ -84,10 +294,22 @@
     "materialsIncluded": "Materiallar bizdən"
   },
   "houses": {
-    "gil": { "name": "Gil evi", "role": "Keramika ustası" },
-    "resm": { "name": "Rəsm evi", "role": "Rəssam" },
-    "metbex": { "name": "Mətbəx", "role": "Aşpaz" },
-    "elm": { "name": "Elm evi", "role": "Kiçik alimlərin müəllimi" }
+    "gil": {
+      "name": "Gil evi",
+      "role": "Keramika ustası"
+    },
+    "resm": {
+      "name": "Rəsm evi",
+      "role": "Rəssam"
+    },
+    "metbex": {
+      "name": "Mətbəx",
+      "role": "Aşpaz"
+    },
+    "elm": {
+      "name": "Elm evi",
+      "role": "Kiçik alimlərin müəllimi"
+    }
   },
   "kassa": {
     "step": "Addım {n} / 3",
@@ -233,7 +455,12 @@
   "suallar": {
     "title": "Məlumat\nbürosu",
     "lead": "Valideynlərin ən çox soruşduqları",
-    "tabs": { "q": "Qeydiyyat", "o": "Ödəniş", "t": "Təhlükəsizlik", "g": "Gün özü" },
+    "tabs": {
+      "q": "Qeydiyyat",
+      "o": "Ödəniş",
+      "t": "Təhlükəsizlik",
+      "g": "Gün özü"
+    },
     "notFoundTitle": "Cavabı tapmadınız?",
     "notFoundLead": "Bir mesaj yazın, iş saatlarında cavab veririk.",
     "whatsapp": "WhatsApp",
@@ -253,7 +480,7 @@
     "addressLabel": "Ünvan",
     "address": "Nərimanov rayonu, Təbriz küç., Metropark ƏTM, 7-ci mərtəbə, Bakı",
     "hoursLabel": "İş saatları",
-    "hours": "[Şən–Baz 10:00–19:00]",
+    "hours": "[Şənbə–Bazar, 10:00–19:00]",
     "phoneLabel": "Telefon",
     "mapOpen": "Xəritədə aç"
   },
@@ -268,9 +495,18 @@
     "packagesTitle": "Paketini seç",
     "packagesLead": "Bütün paketlərə masterklass və materiallar daxildir",
     "packages": [
-      { "name": "Mini", "desc": "60 dəqiqə masterklass · bir mövzu · [N] uşağa qədər" },
-      { "name": "Usta", "desc": "90 dəqiqə masterklass · mövzu seçimi · tort masası · [N] uşağa qədər" },
-      { "name": "Super", "desc": "2 masterklass · animator · bəzək · hər uşağa hədiyyə · [N] uşağa qədər" }
+      {
+        "name": "Mini",
+        "desc": "60 dəqiqə masterklass · bir mövzu · [N] uşağa qədər"
+      },
+      {
+        "name": "Usta",
+        "desc": "90 dəqiqə masterklass · mövzu seçimi · tort masası · [N] uşağa qədər"
+      },
+      {
+        "name": "Super",
+        "desc": "2 masterklass · animator · bəzək · hər uşağa hədiyyə · [N] uşağa qədər"
+      }
     ],
     "guestsTitle": "Neçə qonaq?",
     "guestsMax": "uşaq (maks. [N])",
@@ -368,11 +604,118 @@
     "title": "Məxfilik siyasəti",
     "intro": "Bu, nümunə (SAMPLE) məxfilik siyasətidir — real istismara keçməzdən əvvəl hüquqşünasla yoxlanılmalıdır.",
     "sections": [
-      { "h": "Nə toplayırıq", "p": "Valideynin adı və telefonu, uşağın adı və yaşı, (ixtiyari) allergiya qeydi. Uşaqdan birbaşa heç bir məlumat toplanmır." },
-      { "h": "Niyə toplayırıq", "p": "Yalnız bron etmək, yerinizi təsdiqləmək və WhatsApp vasitəsilə əlaqə saxlamaq üçün." },
-      { "h": "Kim görür", "p": "Yalnız studiya işçiləri. Üçüncü tərəflə paylaşılmır (qanuni tələb istisna olmaqla)." },
-      { "h": "Nə qədər saxlanılır", "p": "[Saxlama müddəti] — sonra silinir və ya anonimləşdirilir." },
-      { "h": "Hüquqlarınız", "p": "İstənilən vaxt məlumatlarınızın silinməsini tələb edə bilərsiniz — WhatsApp və ya email vasitəsilə bizə yazın." }
+      {
+        "h": "Nə toplayırıq",
+        "p": "Valideynin adı və telefonu, uşağın adı və yaşı, (ixtiyari) allergiya qeydi. Uşaqdan birbaşa heç bir məlumat toplanmır."
+      },
+      {
+        "h": "Niyə toplayırıq",
+        "p": "Yalnız bron etmək, yerinizi təsdiqləmək və WhatsApp vasitəsilə əlaqə saxlamaq üçün."
+      },
+      {
+        "h": "Kim görür",
+        "p": "Yalnız studiya işçiləri. Üçüncü tərəflə paylaşılmır (qanuni tələb istisna olmaqla)."
+      },
+      {
+        "h": "Nə qədər saxlanılır",
+        "p": "[Saxlama müddəti] — sonra silinir və ya anonimləşdirilir."
+      },
+      {
+        "h": "Hüquqlarınız",
+        "p": "İstənilən vaxt məlumatlarınızın silinməsini tələb edə bilərsiniz — WhatsApp və ya email vasitəsilə bizə yazın."
+      }
     ]
+  },
+  "dates": {
+    "weekdays": [
+      "Bazar",
+      "Bazar ertəsi",
+      "Çərşənbə axşamı",
+      "Çərşənbə",
+      "Cümə axşamı",
+      "Cümə",
+      "Şənbə"
+    ],
+    "monthsShort": [
+      "YAN",
+      "FEV",
+      "MAR",
+      "APR",
+      "MAY",
+      "İYN",
+      "İYL",
+      "AVQ",
+      "SEN",
+      "OKT",
+      "NOY",
+      "DEK"
+    ]
+  },
+  "catalog": {
+    "metaDescription": "Bakıda uşaq masterklassları: tarix, qiymət və boş yerlər. Yaşa və istiqamətə görə seçin.",
+    "crumbHome": "Ana səhifə",
+    "title": "Uşağınıza uyğun masterklassı tapın",
+    "openNote": "Cədvəl açıqdır",
+    "ageLabel": "Yaş",
+    "ageAll": "Bütün yaşlar",
+    "ageBuckets": [
+      {
+        "v": "4-6",
+        "label": "4–6 yaş"
+      },
+      {
+        "v": "7-9",
+        "label": "7–9 yaş"
+      },
+      {
+        "v": "10-12",
+        "label": "10–12 yaş"
+      }
+    ],
+    "dateLabel": "Tarix",
+    "dateAll": "Bütün tarixlər",
+    "dateWeek": "Bu həftə",
+    "dateWeekend": "Bu həftəsonu",
+    "dateMonth": "Bu ay",
+    "search": "Göstər",
+    "catAll": "Hamısı",
+    "found": "{n} masterklass tapıldı",
+    "noneFound": "Heç nə tapılmadı",
+    "viewCards": "Kartlar",
+    "viewCalendar": "Təqvim",
+    "viewLabel": "Görünüş",
+    "emptyTitle": "Bu seçimə uyğun seans yoxdur",
+    "emptyText": "Yaşı və ya tarixi dəyişin. Uyğun gün tapmasanız, WhatsApp-da yazın, qrup toplayaq.",
+    "reset": "Filtri sıfırla",
+    "seatsLow": "Son {left} yer",
+    "seatsOk": "{left} yer var",
+    "full": "Dolub",
+    "perChild": "/ uşaq",
+    "dateSoon": "Tarix tezliklə",
+    "soonText": "Yeni tarixi WhatsApp-da soruşun.",
+    "calSat": "Şənbə",
+    "calSun": "Bazar",
+    "calWeekday": "Həftəiçi",
+    "note": "Tarix, qiymət və boş yer sayı hələ nümunədir (SAMPLE). Real cədvəl əlavə olunanda yenilənəcək.",
+    "groupTitle": "Ad günü və ya məktəb qrupu?",
+    "groupText": "Bütün qrup üçün ayrıca masterklass təşkil edirik.",
+    "groupCta": "Sorğu göndər",
+    "helpTitle": "Uyğun gün tapmadınız?",
+    "helpText": "Yazın, yaşa və istiqamətə görə yeni qrup toplayaq.",
+    "helpCta": "WhatsApp-da yaz",
+    "modalClose": "Bağla",
+    "modalSession": "Seans",
+    "seatsOf": "{cap} yerdən {left}-i boşdur",
+    "chips": [
+      "Önlük bizdən",
+      "Materiallar daxil",
+      "Hazır iş evə",
+      "[90 dəqiqə]"
+    ],
+    "total": "Cəmi",
+    "book": "Yer tut",
+    "waitlist": "WhatsApp-da növbəyə yazıl",
+    "details": "Ətraflı",
+    "waText": "Salam! \"{title}\" masterklassı ({when}) haqqında yazıram."
   }
 }

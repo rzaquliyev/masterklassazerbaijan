@@ -1,8 +1,8 @@
 export async function listPublishedMasterclassesWithNextSession(db) {
   const { rows } = await db.query(`
     SELECT
-      m.id, m.slug, m.title, m.description, m.age_min, m.age_max, m.house_id,
-      h.name AS house_name, h.color_hex AS house_color,
+      m.id, m.slug, m.title, m.description, m.age_min, m.age_max, m.house_id, m.is_sample,
+      h.name AS house_name, h.color_hex AS house_color, h.slug AS house_slug,
       s.id AS next_session_id, s.starts_at AS next_starts_at,
       s.capacity AS next_capacity, s.booked AS next_booked, s.price_azn AS next_price_azn,
       s.location AS next_location
@@ -71,6 +71,7 @@ export async function getBookableSessionById(db, sessionId) {
 export async function listAllUpcomingSessions(db) {
   const { rows } = await db.query(`
     SELECT s.*, m.title AS masterclass_title, m.slug AS masterclass_slug, m.age_min, m.age_max,
+           m.description AS masterclass_description, m.is_sample,
            h.name AS house_name, h.color_hex AS house_color, h.slug AS house_slug
     FROM sessions s
     JOIN masterclasses m ON m.id = s.masterclass_id

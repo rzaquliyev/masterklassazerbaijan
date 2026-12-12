@@ -1,13 +1,15 @@
-# design/ — Plastilin şəhəri maketləri
+# design/ — maketlər
 
-Bu fayllar Claude-un dizayn kətanında hazırlanmış telefon ölçülü (390px) maketlərdir.
+**Hazırkı istiqamət (2026-12-12): "Narıncı maket"** — Rza-nın öz maketləri:
+- `Ana-narinci.dc.html` — Ana səhifə ("Kiçik əllər, böyük ideyalar!")
+- `Masterklasslar-narinci.dc.html` — Masterklasslar (filtr, kartlar, təqvim, seans modalı)
+
+Qalan `*.dc.html` faylları köhnə "Plastilin şəhəri" istiqamətidir və yalnız hələ yenilənməmiş səhifələr üçün referansdır.
+
 Format: HTML + şablon sintaksisi (`{{...}}`, `<sc-for>`, `<sc-if>`, `class Component extends DCLogic`).
 Brauzerdə birbaşa açılmır; **vizual və davranış referansıdır**.
 
 Necə istifadə et:
-- Rəng, ölçü, kölgə, künc, şrift dəyərlərini inline `style` atributlarından götür.
-- Animasiyalar `<helmet><style>` içindəki `@keyframes` və `.on .x` siniflərindədir.
-- İnteraktiv davranış (state, filtrlər, oyunlar) `<script type="text/x-dc">` içindəki `renderVals()` funksiyasındadır.
-- Nümunə data (seanslar, qalan yerlər, kodlar) real backend datası ilə əvəz olunmalıdır. Bax: BRIEF.md §5.
-
-Ana səhifə: Plastilin.dc.html. Hər səhifənin şəhərdəki yeri: BRIEF.md §2.
+- Rəng, ölçü, kölgə, künc, şrift dəyərlərini inline `style` atributlarından götür (tokenlər: `DESIGN.md` §1).
+- İnteraktiv davranış `<script type="text/x-dc">` içindəki `renderVals()` funksiyasındadır.
+- Nümunə data (seanslar, qiymətlər, qalan yerlər, "90 dəqiqə") real backend datası və ya `[...]` yer tutucusu ilə əvəz olunur. Heç nə uydurulmur.

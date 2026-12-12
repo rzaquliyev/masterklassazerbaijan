@@ -1,84 +1,55 @@
-# DESIGN.md — "Plastilin şəhəri"
+# DESIGN.md — "Narıncı maket"
 
-> Dizayn **seçilib** (BRIEF §2), maketlər `design/*.dc.html`-də hazırdır. Bu sənəd maketlərdən çıxarılan tək-mənbə dizayn sistemidir — tokenlər, komponentlər və hərəkət qaydaları buradan götürülür, `prototypes/` yox, birbaşa `src/public/css/` və Nunjucks şablonlarına köçürülür. Dəyişiklik lazım olsa əvvəlcə bu fayl yenilənir.
+> Dizayn istiqaməti 2026-12-12-də dəyişdi. Mənbə: Rza-nın öz maketləri — `design/Ana-narinci.dc.html` (Ana səhifə, "Kiçik əllər, böyük ideyalar!") və `design/Masterklasslar-narinci.dc.html`. Əvvəlki "Plastilin şəhəri" sistemi tarixçədədir (git), yeni səhifələr ona görə qurulmur. Qalan səhifələr (Təqvim, Kassa, Oyun parkı və s.) hələ köhnə komponentlərlə işləyir, amma köhnə token adları yeni rənglərə yönləndirildiyi üçün eyni palitranı alır.
 
 ## 0. Design read
 
-Uşaq yaradıcılıq studiyası üçün çoxsəhifəli sayt: sayt kiçik bir **plastilin şəhəridir**, hər səhifə şəhərin bir yeridir (ev, kassa, dayanacaq, bazar, muzey və s.). Valideynlər (qərarverici) üçün hər yerdə aydın qiymət/tarix/yer-sayı, uşaqlar (həvəsləndirilən) üçün toxunulan, "yoğrula bilən" interfeys hissi. Server-rendered vanilla HTML/CSS/JS (React yox), əl-çəkilmiş inline SVG və CSS-"gil" (clay) effekti ilə qurulur.
+Valideyn üçün təmiz, isti, "studiya" görünüşü: krem fon, bir güclü narıncı vurğu, ağ kartlar, yumru künclər, real fotolar (hələlik maketdən kəsilmiş nümunə şəkillər). Uşaq oyuncağı üslubu yox (Rza "Plastilin şəhəri"ni çox uşaqsayağı hesab edib). Qərar verdirən məlumat (tarix, qiymət, yaş, boş yer) hər kartda dərhal görünür.
 
-**Əhval:** "Barmaqla basılanda batan, yumşaq işıq-kölgəli plastilin fiqurları ilə dolu bir oyuncaq şəhər."
+## 1. Rəng tokenləri (`src/public/css/tokens.css`)
 
-## 1. Rəng tokenləri
+| Token | Dəyər | İstifadə |
+|---|---|---|
+| `--brand` | #FF6E20 | Əsas düymə, aktiv menyu, vurğu, tarix bloku |
+| `--brand-hover` | #E85A0C | Düymə hover |
+| `--brand-deep` | #C2410C | Açıq fonda narıncı **mətn** (qiymət, link, kicker) |
+| `--brand-soft` | #FF8A47 | Hero "blob", banner dairəsi, tünd fonda düymə |
+| `--yellow` | #FED069 | Hero günəş dairəsi (opacity .55) |
+| `--ink` / `--ink-2..4` | #1F1E2E / #3A3948 / #5A596A / #6A6878 | Mətn, tünd bölmə (addımlar), ikinci dərəcəli mətn |
+| `--page` / `--peach` | #FEFCFB / #FDF5EE | Səhifə fonu / hero, başlıq zolağı |
+| `--line`, `--line-2`, `--line-3` | #F0DCC6, #F1E6DA, #F3E6D8 | Haşiyələr |
+| `--tile-orange/yellow/blue/green` | #FFE3CF / #FFF1C9 / #E3F0FF / #E6F3D6 | İstiqamət kafelləri (bento) |
+| `--ticket`, `--ticket-line` | #FEEDD7, #F2C38F | Modal "bilet" bloku, kəsik xətt |
+| `--seat-ok/low/full` (+ `-bg`) | #2F6B24/#E8F4E2, #B33A0B/#FFE7D6, #5A596A/#F3EFEA | Boş yer nişanı |
+| `--leaf` | #C8DE83 | Footer (dalğalı üst kənar) |
+| `--focus` | #FFB23F | Fokus halqası |
 
-**Palitra yeniləndi (2026-11-24, istifadəçi istəyi + əlçatanlıq).** Köhnə narıncı (`#E8682A`) üzərində ağ mətn yalnız 3.26:1 idi (norma 4.5:1). Yaşıl/mavi/çəhrayı üzərində ağ mətn isə 2.0–2.5:1 idi. Yeni palitra "plastilin" xarakterini saxlayır, rəngləri bir az dərinləşdirir və harmonizə edir. Köhnə → yeni: narıncı `#E8682A→#CC4B1A`, günəş `#FFC23D→#FFB830`, yaşıl `#7BC67E→#52B788`, mavi `#6FA8DC→#5BA4E8`, çəhrayı `#F28AA6→#F27A9E`, yağ `#FFE08A→#FFE39B`. Bazadakı ev rəngləri `migrations/005_brand_palette.sql` ilə yenilənir (yalnız köhnə defolt dəyərlər).
-
-```css
-:root{
-  --cream:   #FFF4E2; /* səhifə fonu */
-  --night:   #1B2A4A; /* əsas mətn, tünd kartlar */
-  --night-2: #3C4B6B; /* ikinci dərəcəli mətn */
-  --orange:  #CC4B1A; /* əsas vurğu — YALNIZ əsas CTA/aktiv vəziyyət; ağ mətn 4.58:1 */
-  --orange-deep: #93330F;
-  --butter:  #FFE39B; /* isti dekorativ fon (info kartları) */
-  --sun:     #FFB830; --sun-deep: #C98A12;
-  --green:   #52B788; --green-deep: #378A63;
-  --blue:    #5BA4E8; --blue-deep: #3779C4;
-  --pink:    #F27A9E; --pink-deep: #C4527A;
-  --card-shadow: #EAD9BE;
-  --white:   #FFFFFF;
-  /* "Məhəllə torpağı" — hər bölgənin açıq fonu (body sinfi ilə) */
-  --ground-sky:    #E4F1FB; /* Təqvim, Oyun parkı və oyunlar */
-  --ground-mint:   #E6F5E3; /* Suallar */
-  --ground-butter: #FFF1C7; /* Kampaniyalar */
-  --ground-rose:   #FDE6EC; /* Ad günü */
-  --night-sky:     #16223D; /* footer — "Gecə şəhəri" */
-}
-```
-
-**Vurğu qaydası:** `--orange` yalnız əsas hərəkət (Qeydiyyat / Yer tut / aktiv filtr) üçündür. Footer artıq narıncı deyil. `--sun`/`--green`/`--blue`/`--pink` ev/kateqoriya kodlaşdırması və bölmə vurğuları üçündür.
-
-**Kontrast qaydası (məcburi):** ağ mətn yalnız `--orange`, `--night`, `--night-sky` və `*-deep` fonlarda istifadə olunur. `--sun`/`--green`/`--blue`/`--pink`/`--butter` üzərində mətn həmişə `--night` rəngindədir (≥ 4.9:1). Dinamik ev rəngi üzərində mətn rəngini `textOn` Nunjucks filtri seçir (`src/app.js`, WCAG kontrastı ilə).
-
-**Footer — "Gecə şəhəri":** `--night-sky` fonunda ay, ulduzlar (görünəndə 3 dəfə parıldayır), evlərin siluetində pəncərələr bir dəfə ardıcıl yanır. Altında 3 sütun: dəvət + düymələr, şəhərin yerləri (menyu), əlaqə + iş saatları. Nümunə: `design/teklif-reng-footer.html`.
+**Kontrast qeydi:** maketdə narıncı düymə üzərində ağ mətn var (#FF6E20 üzərində ağ = 2.8:1, WCAG AA 4.5:1-dən aşağı; böyük/qalın mətn üçün 3:1-ə də çatmır). Maketə sadiq qalmaq üçün belə saxlanılıb. Daha oxunaqlı variant: düymə fonunu `#CF470A` (4.6:1) və ya `--brand-deep` #C2410C (5.2:1) etmək — sahibin qərarı gözlənilir. Narıncı **mətn** həmişə `--brand-deep`-dir (5.2:1).
 
 ## 2. Şriftlər
 
-| Rol | Şrift | Çəki | AZ dəstək |
-|---|---|---|---|
-| Başlıq (display) | **Baloo 2** | 500–700 | `fonttools` ilə cmap birbaşa yoxlanıldı: ə,ı,ğ,ş,ç,ö,ü,İ hamısı var (latin+latin-ext birlikdə) |
-| Mətn (body) | **Nunito** | 500–800 | eyni üsulla yoxlanıldı |
-| Reys lövhəsi / kod / bilet № | **Space Mono** | 700 | yalnız rəqəm+latın böyük hərf üçün işlədilir (Space Mono-nun latin-ext self-host edilməyib) — **AZ hərfi olan heç bir məzmun bu şriftlə yazılmır**, yalnız saat (`11:00`), bilet kodu (`SAMPLE-0427`), kateqoriya etiketi kimi latın/rəqəm sabit-enli mətnlər |
+Maketdə **Montserrat** işlədilir. Montserrat paketi (`@fontsource/montserrat`) hələ quraşdırılmayıb (sahibin razılığı lazımdır), ona görə başlıq və mətn hələlik artıq self-host olunan, AZ hərfləri yoxlanılmış **Nunito**-dadır (`--font-display` = `--font-body` = Nunito, 500/700/800). Montserrat əlavə olunanda: Fontsource-dan latin + latin-ext, ə ı ğ ş ç ö ü İ qlifləri `fonttools` ilə yoxlanılmalı (bax `docs/ASSETS.md`), sonra yalnız `tokens.css`-də iki dəyişən dəyişir.
 
-**Font dəyişikliyi (2026-10-08, real xəta düzəlişi):** ilkin seçim **Fredoka** idi (maketlərdəki kimi), amma istifadəçi saytda "ə hərfi fərqli görünür" bildirdi. Araşdırma: `fonttools` ilə Fredoka-nın HƏR İKİ faylının (latin, latin-ext) cmap cədvəli birbaşa yoxlanıldı — nəticə göstərdi ki, Fredoka-nın heç bir Fontsource subset-i (statik də, variable paket də) ə/Ə/ş/Ş/İ qlif-lərini daşımır. Bu, subset bölgüsü xətası deyil, Fredoka-nın öz qlif dəstinin (Google Fonts-dakı əsil fayl) məhdudiyyətidir — yalnız unicode-range ədədi hesabla (U+0259 aralıqdadır) yoxlamaq kifayət etmir, glyph-in faktiki mövcudluğu ayrıca yoxlanılmalıdır. Nəticədə bu hərflər səssizcə sistem şriftinə keçib başqa görünürdü. 11 namizəd (Baloo 2, Quicksand, Varela Round, Comfortaa, Mali, Baloo Bhaijaan 2, həmçinin Grandstander/Lilita One/Bagel Fat One/Sniglet/Concert One rədd edildi) eyni üsulla yoxlanıldı — **Baloo 2** seçildi: tam AZ dəstəyi (həm latin, həm latin-ext faylda), Fredoka-ya ən yaxın bold/rounded "clay" xarakteri, tam çəki aralığı (400–800).
+Ölçülər: hero h1 `clamp(42px, 5vw, 64px)` 800 -0.03em; bölmə h2 `clamp(26px, 3vw, 36px)`; mətn 16–18px; etiketlər 12–14px.
 
-Fontsource namizədləri: `@fontsource/baloo-2`, `@fontsource/nunito`, `@fontsource/space-mono`. Hər biri self-host ediləndə Azərbaycan hərfləri canlı render edilib təsdiqləndi.
+## 3. Forma dili
 
-## 3. "Plastilin" effekti — imza CSS utility
+- Düymələr: həb (pill, `--radius-pill`), hündürlük 54px (nav-da 44px), narıncı kölgə `0 8px 20px rgba(255,110,32,.28)`, basanda `scale(.98)`.
+- Kartlar: 18–28px radius, ağ və ya pastel fon, kölgə `0 10–16px 30–40px rgba(120,70,20,.10–.18)`.
+- Hero şəkli: üzvi (organic) radius + 8px ağ çərçivə, arxada `--brand-soft` "blob" (-6° fırlanmış).
+- Hər nümunə fotonun üstündə görünən **"Nümunə foto"** etiketi (`.photo-tag`) — real fotolar gələnə qədər (CLAUDE.md SAMPLE qaydası).
 
-```css
-.clay{ box-shadow: inset -6px -7px 0 rgba(0,0,0,.16), inset 6px 6px 0 rgba(255,255,255,.35); }
-.clay-sm{ box-shadow: inset -4px -5px 0 rgba(0,0,0,.16), inset 4px 4px 0 rgba(255,255,255,.3); }
-.clay-press{ box-shadow: 0 6px 0 var(--orange-deep); }      /* düymə altı sərt kölgə */
-.clay-card{ box-shadow: 0 5px 0 var(--card-shadow); }        /* ağ kart altı yumşaq kölgə */
-```
+## 4. Spacing, konteyner
 
-İki qat: **doldurulmuş formalar** (`.clay`/`.clay-sm`, inset işıq/kölgə — düymələr, evlər, blob-lar) və **düz kartlar** (`.clay-card`/`.clay-press`, alt sərt kölgə — ağ kartlar, CTA-lar). Basılanda (`:active`) `.clay-press`/`.clay-card` elementləri `translateY(4-6px)` + kölgə `0 2px 0`-a düşür (maketin "basma" davranışı).
+Konteyner `--container-max` 1180px, yan boşluq 24px (telefonda 18px). Bölmələr arası 72px (telefonda 56px). Grid aralıqları 18–28px.
 
-## 4. Spacing, radius
+## 5. Komponentlər
 
-- Künclər **böyük və yumşaq**: kiçik etiket/düymə 14–18px, kartlar 20–30px, dairəvi elementlər 50% (ev damı, maskot başı və s. maketdəki kimi sərbəst formalar da var — hər evin öz unikal kontur-radiusu ola bilər, bax `docs/PAGES.md` Ev data nümunələri).
-- Toxunma sahələri ≥ 44px (maketdə ardıcıl ≥48–58px, standart bu saxlanılır).
-- Container: mobil-first 375px bazası (maketlər 390px-də çəkilib, 375-ə uyğunlaşdırılacaq), 960px-dən sonra geniş-ekran tənzimləmələri (maketlərdə yoxdur — Mərhələ 4-də əlavə ediləcək, BRIEF §7 "375px-dən başla" tələbinə görə).
-
-## 5. Komponent kataloqu (maketlərdən, `docs/PAGES.md`-ə istinadla)
-
-Hər səhifənin tam komponent siyahısı `docs/PAGES.md`-dədir. Ortaq/təkrarlanan komponentlər:
-- **Ev/yer kartı** (dam+bədən+etiket, rəng-kodlu) — ana səhifə, qonşu-ev linkləri, təlimçi ev etiketi
-- **Muncuq qabı** (tutum göstəricisi, dairəvi, dolu=rəngli) — hər seans göstərilən yerdə
-- **Flip-kart** (3D `rotateY`, klik/tap) — təlimçi kartları, (BRIEF-ə uyğun olaraq yaddaş-oyunu kartları da konseptual qohum)
-- **Split-flap reys sətri** (Space Mono, qaranlıq lövhə) — yalnız Təqvim
-- **Möhür/stamp** (`scale+rotate` bir-dəfəlik "basma") — bilet təsdiqi, pasport möhürü
-- **Overlay-menyu** (slide/fade, `aria-expanded`) — bütün səhifələrdə ortaq header komponenti
+- **Başlıq:** loqo şəkli, 6 menyu linki (aktiv = narıncı həb, `aria-current`), dil menyusu (`<details>`, qlobus + "AZ"), "Qeydiyyat" düyməsi → `/masterclasses`, telefonda hamburger → menyu paneli (+ digər səhifələr). Ana səhifədə başlıq hero-nun üstündə şəffafdır.
+- **Footer:** yaşıl (`--leaf`) dalğalı zolaq, ağac/kol şəkilləri, sürətli keçidlər (2 sütun), əlaqə, Instagram, WhatsApp düyməsi, hüquqi zolaq + SAMPLE qeydi.
+- **Ana səhifə:** hero (rozet, başlıq, 2 düymə, "Növbəti seans" bileti DB-dən) → fakt zolağı → "Bu ay nə düzəldirik" karuseli (DB seansları; seans yoxdursa masterklasslar "Tarix tezliklə" ilə) → 4 istiqamət bento → tünd "Qeydiyyat bir dəqiqə çəkir" 3 addım → kollaj + "Niyə valideynlər bizi seçir" (`#haqqimizda`, menyudakı "Haqqımızda" bura gəlir) → narıncı ad günü banneri.
+- **Masterklasslar:** başlıq zolağı (breadcrumb, h1), həb axtarış zolağı (Yaş, Tarix seçimləri + narıncı axtarış düyməsi), istiqamət tabları (dairəvi şəkil + say), nəticə sayı (`aria-live`) + Kartlar/Təqvim keçidi, kartlar (şəkil, yer nişanı, ad, yaş, gün/tarix/saat, qiymət / uşaq), təqvim görünüşü (həftələr × həftəiçi/şənbə/bazar), boş nəticə vəziyyəti, 2 kömək kartı, seans modalı (`<dialog>`: foto, çiplər, bilet bloku, yer nöqtələri, "Cəmi" + "Yer tut" → Kassa; dolu seansda WhatsApp gözləmə).
+- Filtrlər server tərəfdə də işləyir (`?yas=4-6&tarix=weekend&ev=gil`), JS yalnız yenidən yükləməni aradan qaldırır.
 
 ## 6. Hərəkət qaydaları (BRIEF §6 ilə uzlaşdırma — mühüm qərar)
 
@@ -101,6 +72,8 @@ Maketlərdə bir neçə dekorativ animasiya (`float`, `sway`, `spin`, `swing`, `
 - `prefers-reduced-motion: reduce`: motion.js heç nə etmir (`.js-motion` sinfi qoyulmur, reveal gizlətməsi yoxdur), bütün keyframe-lər `no-preference` media daxilindədir.
 
 Bu qaydalar Mərhələ 4 tətbiqində `design-motion-principles` (Jhey Tompkins — oynaq — əsas yanaşma) ilə qurulacaq, Mərhələ 6-da Audit rejimi ilə yenidən yoxlanılacaq.
+
+**Narıncı maket (2026-12-12):** yeni səhifələrdə hərəkət minimaldır və bir dəfəlikdir: hero `rise` (.6s) / `rise2` (.7s, .12s gecikmə), bölmələr `data-reveal`, kartlarda hover `translateY(-3px)`, düymə basanda `scale(.98)`, modal açılanda `.2s` pop. Sonsuz animasiya yoxdur; `prefers-reduced-motion: reduce`-da hamısı söndürülür.
 
 ## 7. Qadağalar (BRIEF §6 yoxlama siyahısı — son auditdə `redesign-existing-projects` ilə təkrarlanacaq)
 

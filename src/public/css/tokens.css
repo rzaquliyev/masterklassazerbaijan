@@ -1,12 +1,46 @@
-/* DESIGN.md-dən tokenlər — tək mənbə. */
+/* DESIGN.md-dən tokenlər — tək mənbə. "Narıncı maket" istiqaməti (2026-12-12).
+   Köhnə adlar (--cream, --night, --orange ...) saxlanılıb ki, digər səhifələr də yeni
+   palitranı avtomatik alsın; dəyərləri maketə (design/Ana-narinci.dc.html) uyğunlaşdırılıb. */
 :root{
-  --cream:   #FFF4E2;
-  --night:   #1B2A4A;
-  --night-2: #3C4B6B;
-  --night-deep: #0F1A30;
-  --orange:  #CC4B1A;
-  --orange-deep: #93330F;
-  --butter:  #FFE39B;
+  /* Maketin əsas rəngləri */
+  --brand:        #FF6E20; /* narıncı — düymə, aktiv menyu, vurğu */
+  --brand-hover:  #E85A0C;
+  --brand-deep:   #C2410C; /* narıncı mətn (açıq fonda oxunaqlı) */
+  --brand-soft:   #FF8A47; /* blob, qaranlıq fonda vurğu */
+  --yellow:       #FED069; /* hero dairəsi */
+  --ink:          #1F1E2E; /* əsas mətn, tünd bölmə */
+  --ink-2:        #3A3948;
+  --ink-3:        #5A596A;
+  --ink-4:        #6A6878;
+  --page:         #FEFCFB; /* səhifə fonu */
+  --peach:        #FDF5EE; /* hero / başlıq fonu */
+  --line:         #F0DCC6;
+  --line-2:       #F1E6DA;
+  --line-3:       #F3E6D8;
+  --ticket:       #FEEDD7;
+  --ticket-line:  #F2C38F;
+  --muted-bg:     #F3EFEA;
+  --leaf:         #C8DE83; /* footer */
+  --legal:        #FDF6F0;
+  --focus:        #FFB23F;
+  /* İstiqamət kafelləri */
+  --tile-orange:  #FFE3CF;
+  --tile-yellow:  #FFF1C9;
+  --tile-blue:    #E3F0FF;
+  --tile-green:   #E6F3D6;
+  /* Yer sayı nişanı */
+  --seat-ok:      #2F6B24; --seat-ok-bg:  #E8F4E2;
+  --seat-low:     #B33A0B; --seat-low-bg: #FFE7D6;
+  --seat-full:    #5A596A; --seat-full-bg:#F3EFEA;
+
+  /* Köhnə adlar → yeni dəyərlər (digər səhifələr üçün) */
+  --cream:   var(--page);
+  --night:   var(--ink);
+  --night-2: var(--ink-2);
+  --night-deep: #0F0E1A;
+  --orange:  var(--brand);
+  --orange-deep: var(--brand-deep);
+  --butter:  var(--tile-yellow);
   --sun:     #FFB830;
   --sun-deep: #C98A12;
   --green:   #52B788;
@@ -15,16 +49,17 @@
   --blue-deep: #3779C4;
   --pink:    #F27A9E;
   --pink-deep: #C4527A;
-  --card-shadow: #EAD9BE;
+  --card-shadow: var(--line-2);
   --white:   #FFFFFF;
-  /* "Məhəllə torpağı" fonları + footer gecə səması (DESIGN.md §1) */
-  --ground-sky:    #E4F1FB;
-  --ground-mint:   #E6F5E3;
-  --ground-butter: #FFF1C7;
-  --ground-rose:   #FDE6EC;
-  --night-sky:     #16223D;
+  --ground-sky:    #F2F7FE;
+  --ground-mint:   #F2F8EC;
+  --ground-butter: #FFF8E6;
+  --ground-rose:   #FDF2EE;
+  --night-sky:     var(--ink);
 
-  --font-display: 'Baloo 2', system-ui, sans-serif;
+  /* Şrift: maketdə Montserrat-dır. Montserrat paketi hələ quraşdırılmayıb, ona görə AZ hərfləri
+     yoxlanılmış Nunito işlədilir (DESIGN.md §2). */
+  --font-display: 'Nunito', system-ui, -apple-system, sans-serif;
   --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
   --font-mono: 'Space Mono', ui-monospace, monospace;
 
@@ -36,5 +71,8 @@
   --radius-lg: 28px;
   --radius-pill: 999px;
 
-  --container-max: 1080px;
+  --shadow-soft: 0 14px 34px rgba(120,70,20,.10);
+  --shadow-pop:  0 18px 40px rgba(60,30,0,.18);
+
+  --container-max: 1180px;
 }

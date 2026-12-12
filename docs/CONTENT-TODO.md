@@ -2,6 +2,21 @@
 
 > BRIEF.md §4-ə görə: maketlərdəki/koddakı bütün `[...]` yer tutucuları (placeholder) real məlumatla əvəz olunmalıdır. Heç nə uydurulmayıb — aşağıdakı siyahı kodda indi görünən bütün belə yerləri və onların harada olduğunu göstərir. Studiya sahibi bunları cavablandırana qədər sayt bu vəziyyətdə **istehsala (production) buraxıla bilməz**.
 
+## 0. Narıncı dizayn (2026-12-12) — sahibdən gözlənilən məlumat
+
+Yeni Ana səhifə və Masterklasslar səhifəsində hələ real olmayan yerlər:
+
+| Nə | Harada görünür | Hazırkı vəziyyət |
+|---|---|---|
+| Masterklassın müddəti | Ana səhifə fakt zolağı, seans pəncərəsinin çipləri | `[90 dəqiqə]` (maketdən; DB-də müddət sahəsi yoxdur) |
+| Qrup ölçüsü | "Niyə valideynlər bizi seçir" | `Qrupda ən çox [N] uşaq` |
+| Sertifikat | "Təhlükəsiz məkan" | `[Sertifikat məlumatı]` |
+| Ləğv qaydası | "Rahat qeydiyyat" | `[Ləğv qaydası]` |
+| İş saatları | Footer, Əlaqə | `[Şənbə–Bazar, 10:00–19:00]` |
+| Fotolar | Hər yerdə | Maketdən kəsilmiş AI nümunələr, "Nümunə foto" etiketli (bax `docs/ASSETS.md`) |
+| Seanslar (tarix, qiymət, yer sayı) | Karusel, kartlar | Canlı saytda 4 SAMPLE masterklassın açıq seansı yoxdur — kartlar "Tarix tezliklə" göstərir; real seanslar admin paneldən əlavə olunmalıdır |
+| Şrift | Bütün səhifələr | Maketdəki Montserrat əvəzinə Nunito (Montserrat paketi üçün razılıq gözlənilir) |
+
 ## 1. Brend adı ✅ TƏSDİQLƏNDİ (2026-10-09)
 
 - **Qərar:** rəsmi ad **"Masterklass Azerbaijan"** (yazılışda "k" ilə — "masterklass", "masterclass" yox) — Instagram hesabı `@masterklassazerbaijan` ilə eyni, BRIEF.md §0/§2-dəki ad/domen qarışıqlığı riski bununla aradan qalxır, çünki mövcud əlaqəsiz biznes "masterclass" (ingilis yazılışı, "c" ilə) adını və domenini istifadə edir.
@@ -14,7 +29,7 @@
 |---|---|
 | Ünvan | ✅ **TƏSDİQLƏNDİ** (2026-10-09): "Nərimanov rayonu, Təbriz küç., Metropark ƏTM, 7-ci mərtəbə, Bakı" — 3 dildə `elaqe.address` açarına yazıldı, Google Xəritə düyməsi (`elaqe.njk`) indi bu ünvanla axtarış linkinə gedir (`maps/search/?query=...`) |
 | Telefon / WhatsApp | ✅ **TƏSDİQLƏNDİ** (2026-10-09): `+994 55 819 99 01` — görünən telefon (`elaqe.njk`) və bütün 5 WhatsApp linki (`layouts/base.njk`, `elaqe.njk`, `suallar.njk`, `kampaniyalar.njk`, `kassa-tesdiq.njk`) bu nömrəyə yeniləndi. **Qeyd:** WhatsApp üçün ayrı nömrə verilməyib, görünən telefon nömrəsi WhatsApp üçün də istifadə olundu — fərqlidirsə, xəbər verin. |
-| İş saatları | ❌ Hələ gözlənilir — `az.json`/`ru.json`/`en.json` → `elaqe.hours`, hazırkı: `"[Şən–Baz 10:00–19:00]"` |
+| İş saatları | ❌ Hələ gözlənilir — `az.json`/`ru.json`/`en.json` → `elaqe.hours`, hazırkı: `"[Şənbə–Bazar, 10:00–19:00]"` |
 
 > Qalan təkmilləşdirmə (opsional): WhatsApp nömrəsi bir dəfə ağlabatan yerdən (`.env` və ya `site_settings` cədvəli) oxunsa, 5 fayldakı hardcode təkrarından qurtulardıq.
 

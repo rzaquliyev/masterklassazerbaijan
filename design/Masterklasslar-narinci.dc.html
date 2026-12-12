@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>Masterklasslar - Masterklass Azerbaijan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FF6E20}a:hover{color:#E85A0C}
+h1,h2{text-wrap:balance}
+a:focus-visible,button:focus-visible{outline:3px solid #FFB23F;outline-offset:3px}
+.card-arrow{transition:transform .2s ease}
+a:hover .card-arrow{transform:translateX(3px)}
+.lift img{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.lift:hover img{transform:translateY(-3px)}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.pop{animation:pop .2s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.card-arrow,.lift img{transition:none}.lift:hover img{transform:none}.pop{animation:none}}
+</style>
+</helmet>
+<div style="font-family:Montserrat,system-ui,sans-serif;color:#1F1E2E;background:#FEFCFB;font-size:15px;line-height:1.5;overflow:hidden">
+<div style="background:#FDF5EE">
+  <header style="max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px">
+    <a href="#" aria-label="Masterklass Azerbaijan ana səhifə" style="display:block"><img src="/_blob/ac3c349c7354ba68c4c28de99de54750" alt="Masterklass Azerbaijan" style="height:52px;width:auto;display:block;mix-blend-mode:multiply"></a>
+    <nav aria-label="Əsas menyu" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;flex:1 1 auto;justify-content:center;font-weight:600;font-size:13px">
+      <a href="Ana-v3.dc.html" style="color:#1F1E2E;text-decoration:none">Ana səhifə</a>
+      <a href="Masterklasslar.dc.html" aria-current="page" style="background:#FF6E20;color:#fff;text-decoration:none;padding:9px 16px;border-radius:999px">Masterklasslar</a>
+      <a href="#" style="color:#1F1E2E;text-decoration:none">Haqqımızda</a>
+      <a href="#" style="color:#1F1E2E;text-decoration:none">Qalereya</a>
+      <a href="#" style="color:#1F1E2E;text-decoration:none">Təqvim</a>
+      <a href="#" style="color:#1F1E2E;text-decoration:none">Əlaqə</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:16px">
+      <button type="button" aria-label="Dil seçimi" style="display:flex;align-items:center;gap:6px;background:none;border:0;font:600 13px Montserrat,sans-serif;color:#1F1E2E;cursor:pointer;min-height:44px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>AZ
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <a href="#" style="display:inline-flex;align-items:center;gap:8px;background:#FF6E20;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:12px 18px;border-radius:999px;box-shadow:0 4px 0 rgba(255,110,32,.18)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Qeydiyyat
+      </a>
+    </div>
+  </header>
+  <section style="max-width:1180px;margin:0 auto;padding:30px 24px 34px;display:flex;flex-direction:column;gap:22px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <nav aria-label="Yol" style="font-size:12px;font-weight:600;color:#6A6878"><a href="Ana-v3.dc.html" style="color:#6A6878;text-decoration:none">Ana səhifə</a> &nbsp;/&nbsp; <span style="color:#1F1E2E">Masterklasslar</span></nav>
+        <h1 style="margin:0;font-weight:800;font-size:clamp(32px,3.6vw,44px);line-height:1.1;letter-spacing:-.02em">Uşağınıza uyğun masterklassı tapın</h1>
+      </div>
+      <span style="font-size:14px;font-weight:600;color:#3A3948">Dekabr cədvəli açıqdır</span>
+    </div>
+
+    <div role="search" style="position:relative;background:#fff;border-radius:999px;box-shadow:0 10px 30px rgba(120,70,20,.12);padding:8px;display:flex;flex-wrap:wrap;align-items:stretch;gap:4px">
+      <sc-for list="{{segs}}" as="g" hint-placeholder-count="3">
+        <div style="flex:1 1 200px;position:relative">
+          <button type="button" onClick="{{g.toggle}}" aria-expanded="{{g.expanded}}" style="width:100%;min-height:60px;text-align:left;border:0;border-radius:999px;background:{{g.bg}};padding:8px 24px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px;font-family:inherit">
+            <span style="font-size:12px;font-weight:700;color:#1F1E2E">{{g.label}}</span>
+            <span style="font-size:14px;font-weight:500;color:#5A596A">{{g.value}}</span>
+          </button>
+          <sc-if value="{{g.open}}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;left:0;top:calc(100% + 10px);z-index:5;min-width:240px;background:#fff;border-radius:20px;box-shadow:0 18px 40px rgba(40,25,10,.18);padding:8px;display:flex;flex-direction:column">
+              <sc-for list="{{g.options}}" as="o" hint-placeholder-count="4">
+                <button type="button" onClick="{{o.pick}}" style="min-height:44px;text-align:left;border:0;border-radius:12px;background:{{o.bg}};padding:0 14px;font:600 14px Montserrat,sans-serif;color:#1F1E2E;cursor:pointer;display:flex;align-items:center;justify-content:space-between">{{o.label}}<sc-if value="{{o.on}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6E20" stroke-width="2.6" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></sc-if></button>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+      <button type="button" onClick="{{closeAll}}" aria-label="Axtar" style="flex:none;align-self:center;width:52px;height:52px;border-radius:50%;border:0;background:#FF6E20;display:grid;place-items:center;cursor:pointer;margin:0 4px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      </button>
+    </div>
+  </section>
+</div>
+
+<section style="border-bottom:1px solid #F1E6DA;background:#FEFCFB">
+  <div role="tablist" aria-label="İstiqamətlər" style="max-width:1180px;margin:0 auto;padding:14px 24px 0;display:flex;gap:30px;overflow-x:auto">
+    <sc-for list="{{cats}}" as="x" hint-placeholder-count="4">
+      <button type="button" role="tab" aria-selected="{{x.on}}" onClick="{{x.pick}}" style="flex:none;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 4px 12px;border-bottom:3px solid {{x.line}};font-family:inherit;opacity:{{x.op}}">
+        <img src="{{x.img}}" alt="" aria-hidden="true" style="width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 65%;border:2px solid #fff;box-shadow:0 2px 6px rgba(120,70,20,.15)">
+        <span style="font-size:13px;font-weight:700;color:#1F1E2E;white-space:nowrap">{{x.label}} <span style="color:#8A8898;font-weight:600">{{x.count}}</span></span>
+      </button>
+    </sc-for>
+  </div>
+</section>
+
+<section style="max-width:1180px;margin:0 auto;padding:22px 24px 44px;display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+    <span aria-live="polite" style="font-size:15px;font-weight:700">{{countText}}</span>
+    <div role="group" aria-label="Görünüş" style="display:flex;background:#F3EFEA;border-radius:999px;padding:4px">
+      <button type="button" onClick="{{toGrid}}" aria-pressed="{{gridOn}}" style="min-height:40px;padding:0 18px;border:0;border-radius:999px;background:{{gridBg}};font:700 13px Montserrat,sans-serif;color:#1F1E2E;cursor:pointer">Kartlar</button>
+      <button type="button" onClick="{{toCal}}" aria-pressed="{{calOn}}" style="min-height:40px;padding:0 18px;border:0;border-radius:999px;background:{{calBg}};font:700 13px Montserrat,sans-serif;color:#1F1E2E;cursor:pointer">Təqvim</button>
+    </div>
+  </div>
+
+  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+    <div style="background:#FDF5EE;border-radius:24px;padding:40px 24px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center">
+      <strong style="font-size:18px">Bu seçimə uyğun seans yoxdur</strong>
+      <span style="font-size:14px;color:#3A3948;max-width:420px">Yaşı və ya tarixi dəyişin. Uyğun gün tapmasanız, WhatsApp-da yazın, qrup toplayaq.</span>
+      <button type="button" onClick="{{reset}}" style="margin-top:6px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#FF6E20;color:#fff;font:700 13px Montserrat,sans-serif;cursor:pointer">Filtri sıfırla</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showGrid}}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px 22px">
+      <sc-for list="{{list}}" as="c" hint-placeholder-count="6">
+        <button type="button" class="lift" onClick="{{c.open}}" style="border:0;background:none;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px;font-family:inherit;color:#1F1E2E">
+          <img src="{{c.img}}" alt="{{c.alt}}" style="width:100%;aspect-ratio:1.1/1;object-fit:cover;object-position:50% 70%;border-radius:18px;display:block;filter:{{c.dim}}">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+            <strong style="font-size:16px;font-weight:700">{{c.t}}</strong>
+            <span style="font-size:13px;font-weight:600;color:#5A596A;white-space:nowrap">{{c.age}}</span>
+          </div>
+          <span style="font-size:14px;color:#5A596A;margin-top:-6px">{{c.when}}</span>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:15px"><strong style="font-weight:800">{{c.p}}</strong> / uşaq</span>
+            <span style="font-size:12px;font-weight:700;color:{{c.seatColor}};background:{{c.seatBg}};padding:4px 10px;border-radius:999px">{{c.seats}}</span>
+          </div>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showCal}}" hint-placeholder-val="{{ false }}">
+    <div style="border:1px solid #F1E6DA;border-radius:22px;overflow:hidden">
+      <div style="display:grid;grid-template-columns:120px repeat(2,minmax(0,1fr));background:#FDF5EE;font-size:13px;font-weight:700">
+        <span style="padding:12px 16px">Həftə sonu</span><span style="padding:12px 16px">Şənbə</span><span style="padding:12px 16px">Bazar</span>
+      </div>
+      <sc-for list="{{weeks}}" as="w" hint-placeholder-count="4">
+        <div style="display:grid;grid-template-columns:120px repeat(2,minmax(0,1fr));border-top:1px solid #F1E6DA">
+          <span style="padding:16px;font-size:13px;font-weight:700;color:#5A596A">{{w.label}}</span>
+          <sc-for list="{{w.cols}}" as="col" hint-placeholder-count="2">
+            <div style="padding:10px;display:flex;flex-direction:column;gap:8px;min-height:72px;border-left:1px solid #F1E6DA">
+              <span style="font-size:12px;font-weight:700;color:#8A8898">{{col.date}}</span>
+              <sc-for list="{{col.items}}" as="it" hint-placeholder-count="1">
+                <button type="button" onClick="{{it.open}}" style="border:0;border-radius:14px;background:{{it.bg}};padding:10px 12px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;font-family:inherit;color:#1F1E2E">
+                  <img src="{{it.img}}" alt="" aria-hidden="true" style="width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none">
+                  <span style="display:flex;flex-direction:column"><strong style="font-size:14px">{{it.time}} {{it.t}}</strong><span style="font-size:12px;color:#5A596A">{{it.age}}, {{it.seats}}</span></span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+  <p style="margin:0;font-size:12px;color:#6A6878">Tarix, qiymət və boş yer sayı nümunədir, real cədvəllə əvəz olunacaq.</p>
+</section>
+
+<section style="max-width:1180px;margin:0 auto;padding:0 24px 64px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px">
+  <div style="background:#FDF5EE;border-radius:26px;padding:26px 28px;display:flex;align-items:center;gap:20px">
+    <img src="/_blob/4481b398d75405fed10409d80b6e2274" alt="" aria-hidden="true" style="width:96px;height:96px;border-radius:24px;object-fit:cover;flex:none">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <strong style="font-size:19px">Ad günü və ya məktəb qrupu?</strong>
+      <span style="font-size:14px;color:#3A3948">Mövzunu və tarixi siz seçin, masterklassı qrupunuz üçün ayrıca keçirək.</span>
+      <a href="#" style="align-self:flex-start;font-weight:700;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;gap:6px">Sorğu göndər <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+  <div style="background:#1F1E2E;color:#fff;border-radius:26px;padding:26px 28px;display:flex;align-items:center;gap:20px">
+    <span aria-hidden="true" style="width:96px;height:96px;border-radius:24px;background:#2E2D40;display:grid;place-items:center;flex:none"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FF8A47" stroke-width="1.8" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10h6M9 13h4"/></svg></span>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <strong style="font-size:19px">Uyğun gün tapmadınız?</strong>
+      <span style="font-size:14px;color:#D4D3E0">Yazın, uşağınızın yaşına uyğun növbəti qrup açılanda ilk sizə xəbər verək.</span>
+      <a href="https://wa.me/994558199901" style="align-self:flex-start;font-weight:700;font-size:13px;color:#FF8A47;text-decoration:none;display:inline-flex;align-items:center;gap:6px">WhatsApp-da yaz <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<sc-if value="{{modal}}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;z-index:20;background:rgba(31,30,46,.55);display:grid;place-items:center;padding:20px;overflow:auto">
+    <div role="dialog" aria-modal="true" aria-label="{{m.t}}" class="pop" style="background:#fff;border-radius:28px;max-width:920px;width:100%;display:flex;flex-wrap:wrap;overflow:hidden;box-shadow:0 30px 80px rgba(20,10,0,.35)">
+      <div style="flex:1 1 360px;position:relative;min-height:300px">
+        <img src="{{m.img}}" alt="{{m.alt}}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%">
+      </div>
+      <div style="flex:1 1 400px;padding:26px 28px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:12px;font-weight:700;color:#C2410C">{{m.cat}}, {{m.age}}</span>
+            <h2 style="margin:0;font-size:26px;font-weight:800;line-height:1.15">{{m.t}}</h2>
+          </div>
+          <button type="button" onClick="{{closeModal}}" aria-label="Bağla" style="width:40px;height:40px;border-radius:50%;border:0;background:#F3EFEA;display:grid;place-items:center;cursor:pointer;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F1E2E" stroke-width="2.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <p style="margin:0;font-size:14px;color:#3A3948">{{m.s}}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <span style="background:#FDF5EE;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700">Önlük bizdən</span>
+          <span style="background:#FDF5EE;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700">Materiallar daxil</span>
+          <span style="background:#FDF5EE;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700">Hazır iş evə</span>
+          <span style="background:#FDF5EE;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700">90 dəqiqə</span>
+        </div>
+
+        <div style="display:flex;border-radius:20px;background:#FEEDD7;position:relative">
+          <div style="flex:1;padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:12px;font-weight:700;color:#6A6878">Seans</span>
+            <strong style="font-size:17px">{{m.when}}</strong>
+            <span style="font-size:13px;font-weight:600">{{m.seatsLong}}</span>
+            <div aria-hidden="true" style="display:flex;gap:5px;flex-wrap:wrap">
+              <sc-for list="{{m.dots}}" as="d" hint-placeholder-count="8">
+                <span style="width:16px;height:16px;border-radius:50%;background:{{d.bg}};border:2px solid #FF6E20;box-sizing:border-box"></span>
+              </sc-for>
+            </div>
+          </div>
+          <div aria-hidden="true" style="width:0;border-left:2px dashed #F2C38F;margin:14px 0"></div>
+          <div style="flex:0 0 130px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center">
+            <span style="font-size:12px;font-weight:700;color:#6A6878">Uşaq sayı</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button type="button" onClick="{{dec}}" aria-label="Azalt" style="width:34px;height:34px;border-radius:50%;border:0;background:#fff;font:800 18px Montserrat,sans-serif;cursor:pointer">-</button>
+              <strong aria-live="polite" style="font-size:20px;min-width:16px;text-align:center">{{qty}}</strong>
+              <button type="button" onClick="{{inc}}" aria-label="Artır" style="width:34px;height:34px;border-radius:50%;border:0;background:#fff;font:800 18px Montserrat,sans-serif;cursor:pointer">+</button>
+            </div>
+          </div>
+        </div>
+
+        <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="background:#EAF6E4;color:#245C1C;border-radius:16px;padding:14px 16px;font-size:14px;font-weight:700">Sorğunuz qəbul edildi. Təsdiq üçün WhatsApp-a yazacağıq. (prototip)</div>
+        </sc-if>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto">
+          <span style="font-size:14px">Cəmi <strong style="font-size:24px;font-weight:800;color:#FF6E20">{{total}}</strong></span>
+          <button type="button" onClick="{{book}}" style="min-height:52px;padding:0 26px;border-radius:999px;border:0;background:{{m.btnBg}};color:{{m.btnFg}};font:800 15px Montserrat,sans-serif;cursor:pointer">{{m.cta}}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+<footer style="position:relative;background:#C8DE83">
+  <svg viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;top:-27px;left:0;display:block;width:100%;height:28px"><path d="M0 26 Q300 4 640 20 T1440 12 L1440 40 L0 40 Z" fill="#C8DE83"/></svg>
+  <img src="/_blob/e21e2b6123013ce3d5758c1c9006fac6" alt="" aria-hidden="true" style="position:absolute;left:0;bottom:12px;width:72px;height:auto;mix-blend-mode:multiply">
+  <img src="/_blob/4af29ad2f4387189c0ee3a273815c87d" alt="" aria-hidden="true" style="position:absolute;right:0;top:-48px;width:54px;height:auto;mix-blend-mode:multiply">
+  <div style="max-width:1180px;margin:0 auto;padding:20px 24px 20px 96px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <img src="/_blob/804eff1d053fea842a8567570389c631" alt="Masterklass Azerbaijan" style="width:220px;height:auto;mix-blend-mode:multiply">
+      <strong style="font-size:13px;display:flex;align-items:center;gap:8px">Uşaqların dünyası burada başlayır! <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6E20" stroke-width="2.2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></strong>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:5px;font-size:12px;border-left:1px solid rgba(31,30,46,.15);padding-left:20px">
+      <strong style="font-size:13px;margin-bottom:4px">Sürətli keçidlər</strong>
+      <a href="#" style="color:#1F1E2E;text-decoration:none">Masterklasslar</a>
+      <a href="#" style="color:#1F1E2E;text-decoration:none">Təqvim</a>
+      <a href="#" style="color:#1F1E2E;text-decoration:none">Qalereya</a>
+      <a href="#" style="color:#1F1E2E;text-decoration:none">Əlaqə</a>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;border-left:1px solid rgba(31,30,46,.15);padding-left:20px">
+      <strong style="font-size:13px;margin-bottom:2px">Əlaqə</strong>
+      <span style="display:flex;gap:10px;align-items:center;white-space:nowrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="#1F1E2E" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>+994 55 819 99 01</span>
+      <span style="display:flex;gap:10px;align-items:flex-start"><svg width="15" height="15" viewBox="0 0 24 24" fill="#1F1E2E" aria-hidden="true" style="flex:none"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Bakı, Metropark ƏTM, 7-ci mərtəbə</span>
+      <span style="display:flex;gap:10px;align-items:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1F1E2E" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@masterklassazerbaijan</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;border-left:1px solid rgba(31,30,46,.15);padding-left:20px">
+      <strong style="font-size:13px">Biz sosial şəbəkələrdə</strong>
+      <div style="display:flex;gap:10px">
+        <a href="https://instagram.com/masterklassazerbaijan" aria-label="Instagram" style="width:34px;height:34px;border-radius:50%;background:#D6249F;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a>
+        <a href="#" aria-label="YouTube" style="width:34px;height:34px;border-radius:50%;background:#E8382E;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l8 5-8 5z" fill="#fff"/></svg></a>
+      </div>
+    </div>
+    <a href="https://wa.me/994558199901" style="align-self:center;justify-self:end;display:inline-flex;align-items:center;gap:10px;background:#FF6E20;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:14px 22px;border-radius:999px;white-space:nowrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>WhatsApp ilə əlaqə</a>
+  </div>
+  <div style="background:#FDF6F0">
+    <div style="max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11px;color:#3A3948">
+      <span>© 2026 Masterklass Azerbaijan. Bütün hüquqlar qorunur.</span>
+      <span><a href="#" style="color:#3A3948;text-decoration:none">Məxfilik siyasəti</a> &nbsp;|&nbsp; <a href="#" style="color:#3A3948;text-decoration:none">İstifadə şərtləri</a></span>
+    </div>
+  </div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'Hamısı', age: 'Bütün yaşlar', when: 'Bütün dekabr', open: null, view: 'grid', modal: null, qty: 1, done: false }; }
+  renderVals() {
+    const S = this.state, CAP = 8;
+    const all = [
+      { id: 1, img: '/_blob/40c4d32e2b46a6ec671220b523092774', alt: 'Aşpaz papağında iki uşaq', t: 'Balaca aşpazlar', s: 'Sadə reseptlə öz desertini hazırlayır, aşpaz papağında işləyir. Hazır desert qutuda evə gedir.', cat: 'Kulinariya', min: 5, max: 10, wd: 'Bazar', d: 6, time: '16:00', price: 25, left: 4 },
+      { id: 2, img: '/_blob/ea16da00fa4a7c22fc6ae0c7b2388835', alt: 'Gil qab düzəldən qız', t: 'Gil dünyası', s: 'Gildən qab və kiçik fiqur düzəldir. İş bişirilir, bir həftə sonra götürülür.', cat: 'Gil', min: 5, max: 12, wd: 'Şənbə', d: 12, time: '14:00', price: 20, left: 2 },
+      { id: 3, img: '/_blob/40e28ea7dbbe8d6c37bffb0a33ef2798', alt: 'Rəsm çəkən oğlan', t: 'Rənglər dünyası', s: 'Guaş və akvarellə ilk böyük kətan rəsmi. Rəng qarışdırmağı öyrənir.', cat: 'Rəsm', min: 5, max: 12, wd: 'Bazar', d: 13, time: '15:00', price: 20, left: 7 },
+      { id: 4, img: '/_blob/301bcc27276c4f573e63441b6fa1d2e5', alt: 'Pizza bişirən uşaq', t: 'Balaca pizzaiolo', s: 'Xəmiri öz əli ilə açır, inqrediyentləri seçir və pizzasını bişirir.', cat: 'Kulinariya', min: 6, max: 12, wd: 'Şənbə', d: 19, time: '13:00', price: 25, left: 0 },
+      { id: 5, img: '/_blob/c40cc06890bf9296dbca767c3ade2d90', alt: 'Gil ilə işləyən qız', t: 'Gil boşqab', s: 'Dekorativ boşqab düzəldib naxışla bəzəyir.', cat: 'Gil', min: 6, max: 10, wd: 'Bazar', d: 20, time: '11:00', price: 22, left: 5 },
+      { id: 6, img: '/_blob/f9428b1c79ef64d26c89cbcce676441a', alt: 'Rəsm çəkən qız', t: 'Qış mənzərəsi', s: 'Akvarellə qarlı şəhər mənzərəsi çəkir.', cat: 'Rəsm', min: 7, max: 12, wd: 'Şənbə', d: 26, time: '15:00', price: 20, left: 6 },
+      { id: 7, img: '/_blob/7043fd6a0f9aef6689873f9095b79071', alt: 'Rəngli boyalı əl', t: 'Rəngli əllər', s: 'Barmaq boyası ilə ən kiçiklər üçün rənglərlə ilk tanışlıq.', cat: 'Rəsm', min: 4, max: 6, wd: 'Bazar', d: 27, time: '11:00', price: 18, left: 8 }
+    ];
+    const ageR = { '4-6 yaş': [4, 6], '7-9 yaş': [7, 9], '10-12 yaş': [10, 12] };
+    const okAge = c => S.age === 'Bütün yaşlar' || (c.min <= ageR[S.age][1] && c.max >= ageR[S.age][0]);
+    const okWhen = c => S.when === 'Bütün dekabr' || (S.when === 'Bu həftə sonu' ? c.d <= 6 : S.when === '12-20 dekabr' ? c.d >= 12 && c.d <= 20 : c.d >= 26);
+    const base = all.filter(c => okAge(c) && okWhen(c));
+    const deco = c => ({
+      ...c, age: c.min + '-' + c.max + ' yaş', p: c.price + ' ₼', when: c.wd + ', ' + c.d + ' dekabr, ' + c.time,
+      seats: c.left === 0 ? 'Dolub' : c.left <= 2 ? 'Son ' + c.left + ' yer' : c.left + ' yer var',
+      seatsLong: c.left === 0 ? 'Bütün yerlər tutulub' : CAP + ' yerdən ' + c.left + '-i boşdur',
+      seatColor: c.left === 0 ? '#5A596A' : c.left <= 2 ? '#B33A0B' : '#2F6B24',
+      seatBg: c.left === 0 ? '#F3EFEA' : c.left <= 2 ? '#FFE7D6' : '#E8F4E2',
+      dim: c.left === 0 ? 'saturate(.35)' : 'none',
+      dots: Array.from({ length: CAP }, (_, i) => ({ bg: i < CAP - c.left ? '#FF6E20' : '#FFFFFF' })),
+      cta: c.left === 0 ? 'Gözləmə siyahısına yaz' : 'Yer tut',
+      btnBg: c.left === 0 ? '#1F1E2E' : '#FF6E20', btnFg: '#FFFFFF',
+      open: () => this.setState({ modal: c.id, qty: 1, done: false, open: null })
+    });
+    const list = base.filter(c => S.cat === 'Hamısı' || c.cat === S.cat).map(deco);
+    const thumbs = { 'Hamısı': '/_blob/7043fd6a0f9aef6689873f9095b79071', 'Kulinariya': '/_blob/301bcc27276c4f573e63441b6fa1d2e5', 'Gil': '/_blob/ea16da00fa4a7c22fc6ae0c7b2388835', 'Rəsm': '/_blob/40e28ea7dbbe8d6c37bffb0a33ef2798' };
+    const cats = Object.keys(thumbs).map(l => ({ label: l, img: thumbs[l], count: base.filter(c => l === 'Hamısı' || c.cat === l).length,
+      on: l === S.cat ? 'true' : 'false', line: l === S.cat ? '#FF6E20' : 'transparent', op: l === S.cat ? '1' : '0.72',
+      pick: () => this.setState({ cat: l }) }));
+    const seg = (key, label, opts) => ({ label, value: S[key], open: S.open === key, expanded: S.open === key ? 'true' : 'false',
+      bg: S.open === key ? '#FDF5EE' : 'transparent', toggle: () => this.setState({ open: S.open === key ? null : key }),
+      options: opts.map(o => ({ label: o, on: o === S[key], bg: o === S[key] ? '#FDF5EE' : '#FFFFFF', pick: () => this.setState({ [key]: o, open: null }) })) });
+    const weeks = [[5, 6], [12, 13], [19, 20], [26, 27]].map(([a, b]) => ({ label: a + '-' + b + ' dek',
+      cols: [a, b].map(day => ({ date: day + ' dekabr', items: list.filter(c => c.d === day).map(c => ({ ...c, bg: c.left === 0 ? '#F3EFEA' : '#FEEDD7' })) })) }));
+    const m = S.modal ? deco(all.find(c => c.id === S.modal)) : null;
+    const maxQ = m ? Math.max(1, Math.min(3, m.left || 3)) : 1;
+    return {
+      segs: [seg('age', 'Yaş', ['Bütün yaşlar', '4-6 yaş', '7-9 yaş', '10-12 yaş']), seg('when', 'Tarix', ['Bütün dekabr', 'Bu həftə sonu', '12-20 dekabr', '26-27 dekabr'])],
+      closeAll: () => this.setState({ open: null }),
+      cats, list, weeks, empty: list.length === 0,
+      countText: list.length ? list.length + ' masterklass tapıldı' : 'Heç nə tapılmadı',
+      showGrid: S.view === 'grid' && list.length > 0, showCal: S.view === 'cal' && list.length > 0,
+      gridOn: S.view === 'grid' ? 'true' : 'false', calOn: S.view === 'cal' ? 'true' : 'false',
+      gridBg: S.view === 'grid' ? '#FFFFFF' : 'transparent', calBg: S.view === 'cal' ? '#FFFFFF' : 'transparent',
+      toGrid: () => this.setState({ view: 'grid' }), toCal: () => this.setState({ view: 'cal' }),
+      reset: () => this.setState({ cat: 'Hamısı', age: 'Bütün yaşlar', when: 'Bütün dekabr' }),
+      modal: !!m, m: m || { dots: [] }, qty: S.qty, done: S.done,
+      total: m ? (m.price * S.qty) + ' ₼' : '',
+      dec: () => this.setState({ qty: Math.max(1, S.qty - 1) }),
+      inc: () => this.setState({ qty: Math.min(maxQ, S.qty + 1) }),
+      book: () => this.setState({ done: true }),
+      closeModal: () => this.setState({ modal: null, done: false })
+    };
+  }
+}
+</script>
+</body>
+</html>
