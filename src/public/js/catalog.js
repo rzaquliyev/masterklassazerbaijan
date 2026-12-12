@@ -12,6 +12,7 @@
   var emptyEl = document.querySelector('[data-empty]');
   var ageSel = form.querySelector('[data-filter="age"]');
   var dateSel = form.querySelector('[data-filter="date"]');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var houseInput = form.querySelector('input[name="ev"]');
   var state = {
     age: ageSel.value || '',
@@ -47,10 +48,23 @@
 
   function apply(push) {
     var shown = 0;
-    cards.forEach(function (el) { var ok = matches(el); el.hidden = !ok; if (ok) shown += 1; });
+    cards.forEach(function (el) {
+      var ok = matches(el);
+      var wasHidden = el.hidden;
+      el.hidden = !ok;
+      if (ok) {
+        // Filtr dəyişəndə yenicə görünən kart ardıcıl "açılır" (reduced-motion-da yox)
+        if (push && wasHidden && !reduce) {
+          el.style.setProperty('--i', Math.min(shown, 8));
+          el.classList.remove('pop-in'); void el.offsetWidth; el.classList.add('pop-in');
+        }
+        shown += 1;
+      }
+    });
     calItems.forEach(function (el) { el.hidden = !matches(el); });
     if (countEl) {
       countEl.textContent = shown ? countEl.getAttribute('data-tpl').replace('{n}', shown) : countEl.getAttribute('data-none');
+      if (push && !reduce) { countEl.classList.remove('bump'); void countEl.offsetWidth; countEl.classList.add('bump'); }
     }
     if (emptyEl) emptyEl.hidden = shown > 0;
     tabs.forEach(function (tab) {

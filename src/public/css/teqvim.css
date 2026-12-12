@@ -4,7 +4,7 @@
   font-family:var(--font-body); font-weight:800; font-size:.9rem; background:var(--white); color:var(--night);
   box-shadow:0 4px 0 var(--card-shadow);
 }
-.day-tab.is-active{ background:var(--orange); color:var(--white); box-shadow:inset -4px -5px 0 rgba(0,0,0,.16), inset 4px 4px 0 rgba(255,255,255,.3); }
+.day-tab.is-active{ background:var(--orange); color:var(--on-brand); box-shadow:inset -4px -5px 0 rgba(0,0,0,.16), inset 4px 4px 0 rgba(255,255,255,.3); }
 
 .board{ margin-top:18px; background:var(--night); border-radius:26px; padding:16px 12px; box-shadow:0 8px 0 var(--night-deep); }
 /* font-mono (Space Mono) YOX: "REYSLƏR" Azərbaycan hərfi (ə) daşıyır, Space Mono latin-ext

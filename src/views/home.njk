@@ -1,7 +1,7 @@
 {% extends "layouts/base.njk" %}
 {% import "partials/macros.njk" as m %}
 
-{% block title %}{{ t.siteName }} — {{ t.home.title }} {{ t.home.titleAccent }}{% endblock %}
+{% block title %}{{ t.siteName }} | {{ t.home.title }} {{ t.home.titleAccent }}{% endblock %}
 {% block meta_description %}{{ t.home.metaDescription }}{% endblock %}
 {% block body_class %}page-home{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="/css/home.css?v={{ assetV }}">{% endblock %}
@@ -15,25 +15,27 @@
 <section class="hero">
   <div class="hero-sun" aria-hidden="true"></div>
   <div class="container hero-grid">
-    <div class="hero-copy rise">
-      <span class="hero-badge"><img src="/img/maket/ic-palitra.webp" alt="" width="22" height="22">{{ t.home.badge | replace('{min}', amin) | replace('{max}', amax) }}</span>
-      <h1>{{ t.home.title }}<br><span class="accent">{{ t.home.titleAccent }}</span></h1>
-      <p class="hero-lead">{{ t.home.lead }}</p>
-      <div class="hero-ctas">
-        <a class="btn-primary press" href="/{{ lang }}/masterclasses">{{ t.home.ctaSchedule }} <svg class="ico-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <div class="hero-copy">
+      <span class="hero-badge hero-in" style="--i:0"><img src="/img/maket/ic-palitra.webp" alt="" width="22" height="22">{{ t.home.badge | replace('{min}', amin) | replace('{max}', amax) }}</span>
+      <h1 class="hero-title"><span class="hl"><span class="hl-in" style="--i:1">{{ t.home.title }}</span></span> <span class="hl"><span class="hl-in accent" style="--i:2">{{ t.home.titleAccent }}<svg class="scribble" viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 50 4, 110 3, 197 9"/></svg></span></span></h1>
+      <p class="hero-lead hero-in" style="--i:3">{{ t.home.lead }}</p>
+      <div class="hero-ctas hero-in" style="--i:4">
+        <a class="btn-primary press shine" href="/{{ lang }}/masterclasses">{{ t.home.ctaSchedule }} <svg class="ico-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn-secondary press" href="{{ wa }}" target="_blank" rel="noopener"><svg class="ico wa-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>{{ t.home.ctaWhatsapp }}</a>
       </div>
     </div>
-    <div class="hero-art rise2">
+    <div class="hero-art" data-parallax>
       <div class="hero-blob" aria-hidden="true"></div>
+      <img class="sticker st-1" data-depth="18" src="/img/maket/ic-palitra.webp" alt="" aria-hidden="true" width="58" height="58">
+      <img class="sticker st-2" data-depth="-12" src="/img/maket/ic-uz.webp" alt="" aria-hidden="true" width="50" height="50">
       <figure class="hero-photo">
         <img src="/img/maket/hero.webp" alt="{{ t.home.heroAlt }}" width="1028" height="632">
         <figcaption class="photo-tag">{{ t.home.sampleTag }}</figcaption>
       </figure>
-      <img class="hero-star" src="/img/maket/ic-ulduz.webp" alt="" aria-hidden="true" width="46" height="46">
+      <img class="hero-star" data-depth="24" src="/img/maket/ic-ulduz.webp" alt="" aria-hidden="true" width="46" height="46">
       {% if nextSession %}
       {% set left = nextSession.capacity - nextSession.booked %}
-      <a class="next-ticket lift" href="/{{ lang }}/m/{{ nextSession.masterclass_slug }}">
+      <a class="next-ticket" href="/{{ lang }}/m/{{ nextSession.masterclass_slug }}">
         <span class="nt-date" aria-hidden="true">
           <span class="nt-mon">{{ t.dates.monthsShort[(nextSession.starts_at | bakuMonth) - 1] }}</span>
           <span class="nt-day">{{ (nextSession.starts_at | formatDayMonthAz).split('.')[0] }}</span>
@@ -50,7 +52,7 @@
 </section>
 
 <div class="container">
-  <ul class="facts rise2">
+  <ul class="facts" data-stagger>
     {% for f in t.home.facts %}
     <li class="fact">
       <img src="/img/maket/ic-{{ f.icon }}.webp" alt="" width="40" height="40">
@@ -64,7 +66,7 @@
 <section class="container section tour" aria-labelledby="tour-title" data-reveal>
   <div class="section-head">
     <div>
-      <h2 id="tour-title">{{ t.home.tourTitle }}</h2>
+      <h2 id="tour-title" class="mark">{{ t.home.tourTitle }}</h2>
       <p class="section-lead">{{ t.home.tourLead }}</p>
     </div>
     <div class="carousel-ctrl">
@@ -74,7 +76,7 @@
     </div>
   </div>
   <div class="car-viewport">
-    <ul class="car-track" id="tour-track" data-car-track>
+    <ul class="car-track" id="tour-track" data-car-track data-stagger>
       {% if upcoming.length %}
         {% for s in upcoming %}
         {% set left = s.capacity - s.booked %}
@@ -82,7 +84,7 @@
           <a class="lift" href="/{{ lang }}/m/{{ s.masterclass_slug }}">
             <span class="car-img"><img src="/img/maket/{{ m.houseImg(s.house_slug) | trim }}.webp" alt="" loading="lazy" width="300" height="315"><span class="photo-tag">{{ t.home.sampleTag }}</span></span>
             <span class="car-row"><span class="car-title">{{ s.masterclass_title }}</span><span class="car-price">{{ s.price_azn | formatMoney }}</span></span>
-            <span class="car-meta">{{ m.whenText(s.starts_at, t) }} · {{ s.age_min }}–{{ s.age_max }} {{ t.card.ageLabel }}{% if left <= 0 %} · {{ t.catalog.full }}{% endif %}</span>
+            <span class="car-meta">{{ m.whenText(s.starts_at, t) }} · {{ s.age_min }}-{{ s.age_max }} {{ t.card.ageLabel }}{% if left <= 0 %} · {{ t.catalog.full }}{% endif %}</span>
           </a>
         </li>
         {% endfor %}
@@ -92,13 +94,14 @@
           <a class="lift" href="/{{ lang }}/m/{{ mc.slug }}">
             <span class="car-img"><img src="/img/maket/{{ m.houseImg(mc.house_slug) | trim }}.webp" alt="" loading="lazy" width="300" height="315"><span class="photo-tag">{{ t.home.sampleTag }}</span></span>
             <span class="car-row"><span class="car-title">{{ mc.title }}</span></span>
-            <span class="car-meta">{{ t.home.dateSoon }} · {{ mc.age_min }}–{{ mc.age_max }} {{ t.card.ageLabel }}</span>
+            <span class="car-meta">{{ t.home.dateSoon }} · {{ mc.age_min }}-{{ mc.age_max }} {{ t.card.ageLabel }}</span>
           </a>
         </li>
         {% endfor %}
       {% endif %}
     </ul>
   </div>
+  <div class="car-progress" aria-hidden="true"><span></span></div>
   {% if not upcoming.length %}<p class="tour-empty">{{ t.home.noUpcoming }} <a href="{{ wa }}" target="_blank" rel="noopener">WhatsApp</a></p>{% endif %}
 </section>
 
@@ -106,14 +109,14 @@
 <section class="container section" aria-labelledby="dir-title" data-reveal>
   <div class="section-head">
     <div>
-      <h2 id="dir-title">{{ t.home.roadmapTitle }}</h2>
+      <h2 id="dir-title" class="mark">{{ t.home.roadmapTitle }}</h2>
       <p class="section-lead">{{ t.home.roadmapLead }}</p>
     </div>
   </div>
   {% set dirImg = { metbex: 'aspaz', gil: 'gil-2', resm: 'resm', 'ad-gunu': 'ad-gunu' } %}
-  <div class="bento">
+  <div class="bento" data-stagger>
     {% for d in t.home.directions %}
-    <a class="bento-tile tile-{{ d.tile }} bento-{{ loop.index }} lift" href="{{ ('/' + lang + '/ad-gunu') if d.slug == 'ad-gunu' else ('/' + lang + '/masterclasses?ev=' + d.slug) }}">
+    <a class="bento-tile tile-{{ d.tile }} bento-{{ loop.index }}" data-tilt="4" data-spot href="{{ ('/' + lang + '/ad-gunu') if d.slug == 'ad-gunu' else ('/' + lang + '/masterclasses?ev=' + d.slug) }}">
       <span class="bento-text">
         <span class="bento-title">{{ d.title }}</span>
         <span class="bento-desc">{{ d.text }}</span>
@@ -130,7 +133,7 @@
 <section class="steps-band" aria-labelledby="steps-title">
   <div class="container" data-reveal>
     <h2 id="steps-title">{{ t.home.stepsTitle }}</h2>
-    <div class="steps-wrap">
+    <div class="steps-wrap" data-reveal="draw">
       <svg class="steps-path" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M60 60 C 250 -10, 380 130, 500 60 S 760 -10, 940 60"/></svg>
       <ol class="steps">
         {% for s in t.home.steps %}
@@ -148,15 +151,15 @@
 
 {# ===== Haqqımızda: kollaj + niyə biz ===== #}
 <section class="container section about" id="haqqimizda" aria-labelledby="about-title" data-reveal>
-  <div class="collage">
+  <div class="collage" data-stagger>
     <figure class="c1"><img src="/img/maket/gil-2.webp" alt="" loading="lazy"></figure>
     <figure class="c2"><img src="/img/maket/boyali-el.webp" alt="" loading="lazy"></figure>
     <figure class="c3"><img src="/img/maket/aspaz.webp" alt="" loading="lazy"></figure>
     <figure class="c4"><img src="/img/maket/resm-2.webp" alt="" loading="lazy"><figcaption class="photo-tag">{{ t.home.sampleTag }}</figcaption></figure>
   </div>
   <div class="reasons">
-    <h2 id="about-title">{{ t.home.trustTitle }}</h2>
-    <ul>
+    <h2 id="about-title" class="mark">{{ t.home.trustTitle }}</h2>
+    <ul data-stagger>
       {% set rIcons = ['palitra', 'qalxan', 'qrup', 'ulduz'] %}
       {% for r in t.home.trust %}
       <li>
@@ -171,7 +174,9 @@
 
 {# ===== Ad günü banneri ===== #}
 <section class="container section">
-  <div class="bday" data-reveal>
+  <div class="bday" data-reveal data-confetti="450">
+    <img class="bday-star b1" src="/img/maket/ic-ulduz.webp" alt="" aria-hidden="true" width="40" height="40">
+    <img class="bday-star b2" src="/img/maket/ic-ulduz.webp" alt="" aria-hidden="true" width="28" height="28">
     <div class="bday-dot" aria-hidden="true"></div>
     <div class="bday-text">
       <h2>{{ t.home.birthdayTitle }}</h2>

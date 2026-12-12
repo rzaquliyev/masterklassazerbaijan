@@ -29,7 +29,7 @@
 .seg-sep{ width:1px; height:32px; background:var(--line-2); flex:none; }
 .search-btn{
   flex:none; width:52px; height:52px; border-radius:50%; border:0; cursor:pointer;
-  background:var(--brand); color:var(--white); display:grid; place-items:center;
+  background:var(--brand); color:var(--on-brand); display:grid; place-items:center;
 }
 .search-btn:hover{ background:var(--brand-hover); }
 .search-btn svg{ width:22px; height:22px; }
@@ -57,7 +57,7 @@
 .cat-count{ font-weight:600; font-size:.78rem; color:var(--ink-4); }
 
 .cat-bar{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:22px 0 20px; }
-.cat-count-text{ margin:0; font-weight:700; color:var(--ink-3); }
+.cat-count-text{ margin:0; font-weight:700; color:var(--ink-3); transform-origin:0 50%; }
 .view-toggle{ display:inline-flex; background:var(--muted-bg); border-radius:var(--radius-pill); padding:4px; }
 .view-toggle button{
   border:0; background:transparent; font:inherit; font-weight:800; font-size:.88rem; color:var(--ink-3);
@@ -165,3 +165,36 @@
   @keyframes mdPop{ from{ opacity:0; transform:scale(.96); } to{ opacity:1; transform:none; } }
 }
 @media (prefers-reduced-motion:reduce){ .mc-img img{ transition:none; } .mc-link:hover .mc-img img{ transform:none; } }
+
+/* ---------- Hərəkət və "can" qatı (2026-12-12) ----------
+   Kartlar ardıcıl açılır (motion.js data-stagger), filtr dəyişəndə yenicə görünən kartlar
+   "pop-in" ilə gəlir, say mətni yüngülcə tərpənir, seans pəncərəsi yumşaq açılır və
+   yer nöqtələri bir-bir dolur. Hamısı reduced-motion-da sönür. */
+.cat-tab{ position:relative; border-bottom-color:transparent !important; }
+.cat-tab::after{
+  content:""; position:absolute; left:0; right:0; bottom:-1px; height:3px; border-radius:3px;
+  background:var(--brand); transform:scaleX(0); transform-origin:50% 50%;
+}
+.cat-tab[aria-current="true"]::after{ transform:scaleX(1); }
+.cat-thumb img{ transition:transform .4s var(--spring); }
+.cat-tab:hover .cat-thumb img{ transform:scale(1.12) rotate(-4deg); }
+.mc-img img{ transition:transform .6s var(--ease-out); }
+.mc-link:hover .mc-img img{ transform:scale(1.06); }
+
+@media (prefers-reduced-motion:no-preference){
+  .cat-tab::after{ transition:transform .35s var(--ease-out); }
+  .mc-card.pop-in{ animation:cardPop .55s var(--spring) both; animation-delay:calc(var(--i, 0) * 60ms); }
+  @keyframes cardPop{ from{ opacity:0; transform:translateY(18px) scale(.96); filter:blur(4px); } to{ opacity:1; transform:none; filter:none; } }
+  .bump{ animation:bump .45s var(--spring); }
+  @keyframes bump{ 0%{ transform:scale(.92); opacity:.4; } 100%{ transform:none; opacity:1; } }
+
+  .md[open] .md-card{ animation:mdIn .5s var(--spring) both; }
+  .md[open]::backdrop{ animation:mdFade .3s var(--ease-out) both; }
+  .md[open] .md-photo img{ animation:mdPhoto .9s var(--ease-out) both; }
+  .md[open] .md-dots span{ animation:dotIn .35s var(--spring) both; animation-delay:calc(var(--i, 0) * 35ms + .25s); }
+  @keyframes mdIn{ from{ opacity:0; transform:translateY(24px) scale(.95); filter:blur(4px); } to{ opacity:1; transform:none; filter:none; } }
+  @keyframes mdFade{ from{ opacity:0; } to{ opacity:1; } }
+  @keyframes mdPhoto{ from{ transform:scale(1.12); } to{ transform:none; } }
+  @keyframes dotIn{ from{ transform:scale(.3); opacity:0; } to{ transform:none; opacity:1; } }
+}
+@media (prefers-reduced-motion:reduce){ .cat-thumb img, .mc-img img{ transition:none; } .cat-tab:hover .cat-thumb img, .mc-link:hover .mc-img img{ transform:none; } }

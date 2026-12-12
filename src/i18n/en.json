@@ -153,7 +153,7 @@
     "whatWeMake": "What we'll make"
   },
   "home": {
-    "metaDescription": "Clay, painting, cooking and science masterclasses for kids aged 4–12 in Baku. Small groups, all materials provided, finished work goes home.",
+    "metaDescription": "Clay, painting, cooking and science masterclasses for kids aged 4-12 in Baku. Small groups, all materials provided, finished work goes home.",
     "title": "Little hands,",
     "lead": "Clay, painting and cooking masterclasses. Small groups, all materials provided, finished work goes home.",
     "noUpcoming": "No open sessions right now. Ask about new dates on WhatsApp.",
@@ -201,7 +201,7 @@
       }
     ],
     "titleAccent": "big ideas.",
-    "badge": "For kids aged {min}–{max} in Baku",
+    "badge": "For kids aged {min}-{max} in Baku",
     "ctaSchedule": "See the schedule",
     "ctaWhatsapp": "WhatsApp",
     "heroAlt": "Kids at a masterclass (sample photo)",
@@ -210,7 +210,7 @@
     "nextSeatsMany": "{left} spots left",
     "facts": [
       {
-        "title": "Ages {min}–{max}",
+        "title": "Ages {min}-{max}",
         "text": "age groups",
         "icon": "palitra"
       },
@@ -661,15 +661,15 @@
     "ageBuckets": [
       {
         "v": "4-6",
-        "label": "Ages 4–6"
+        "label": "Ages 4-6"
       },
       {
         "v": "7-9",
-        "label": "Ages 7–9"
+        "label": "Ages 7-9"
       },
       {
         "v": "10-12",
-        "label": "Ages 10–12"
+        "label": "Ages 10-12"
       }
     ],
     "dateLabel": "Date",

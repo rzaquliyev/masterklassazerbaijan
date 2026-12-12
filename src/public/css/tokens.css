@@ -7,6 +7,8 @@
   --brand-hover:  #E85A0C;
   --brand-deep:   #C2410C; /* narıncı mətn (açıq fonda oxunaqlı) */
   --brand-soft:   #FF8A47; /* blob, qaranlıq fonda vurğu */
+  --brand-text:   #E8590C; /* iri başlıqda narıncı söz: açıq fonda 3,5:1 (iri mətn üçün AA) */
+  --on-brand:     #1F1E2E; /* narıncı fonun üstündəki mətn: ağ 2,8:1 idi (AA keçmir), tünd mürəkkəb 5,9:1 */
   --yellow:       #FED069; /* hero dairəsi */
   --ink:          #1F1E2E; /* əsas mətn, tünd bölmə */
   --ink-2:        #3A3948;
@@ -75,4 +77,10 @@
   --shadow-pop:  0 18px 40px rgba(60,30,0,.18);
 
   --container-max: 1180px;
+}
+
+/* Hərəkət əyriləri: --ease-out sakit giriş/çıxış, --spring yüngül sıçrayışlı giriş (CSS linear()). */
+:root{
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121 24%, 1.149 27%, 1.159 30%, 1.151 33.4%, 1.071 42.7%, 1.031 48%, .999 56.4%, .989 61.2%, .993 70.3%, 1);
 }

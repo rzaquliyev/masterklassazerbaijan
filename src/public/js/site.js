@@ -6,6 +6,18 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.__reduceMotion = reduceMotion;
 
+  // ---- Başlıq: səhifə sürüşdürüləndə .is-scrolled (scroll dinləyicisi yox, IntersectionObserver) ----
+  var top = document.querySelector('.site-top');
+  if (top && 'IntersectionObserver' in window) {
+    var sentinel = document.createElement('span');
+    sentinel.className = 'top-sentinel';
+    sentinel.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(sentinel, document.body.firstChild);
+    new IntersectionObserver(function (entries) {
+      top.classList.toggle('is-scrolled', !entries[0].isIntersecting);
+    }).observe(sentinel);
+  }
+
   // ---- Menyu overlay ----
   var menuBtn = document.getElementById('menu-btn');
   var menuOverlay = document.getElementById('menu-overlay');

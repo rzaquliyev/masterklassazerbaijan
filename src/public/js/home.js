@@ -35,3 +35,43 @@
   window.addEventListener('resize', update);
   update();
 })();
+
+// Hero stikerləri siçanla yüngül paralaks + bento kafellərində işıq ləkəsi.
+// Yalnız siçan olan (hover + dəqiq göstərici) ekranlarda və reduced-motion olmayanda işləyir.
+(function () {
+  'use strict';
+  var mq = window.matchMedia;
+  if (!mq || mq('(prefers-reduced-motion: reduce)').matches || !mq('(hover: hover) and (pointer: fine)').matches) return;
+
+  var hero = document.querySelector('.hero');
+  var art = document.querySelector('[data-parallax]');
+  if (hero && art) {
+    art.querySelectorAll('[data-depth]').forEach(function (el) {
+      el.style.setProperty('--dp', el.getAttribute('data-depth'));
+    });
+    var raf = 0, px = 0, py = 0;
+    hero.addEventListener('pointermove', function (e) {
+      var r = hero.getBoundingClientRect();
+      px = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      py = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        art.style.setProperty('--px', px.toFixed(3));
+        art.style.setProperty('--py', py.toFixed(3));
+      });
+    });
+    hero.addEventListener('pointerleave', function () {
+      art.style.setProperty('--px', '0');
+      art.style.setProperty('--py', '0');
+    });
+  }
+
+  document.querySelectorAll('[data-spot]').forEach(function (el) {
+    el.addEventListener('pointermove', function (e) {
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+})();

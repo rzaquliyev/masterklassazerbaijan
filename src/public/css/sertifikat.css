@@ -4,7 +4,7 @@
   border:3px solid var(--sun);
 }
 .cert-ribbon{
-  position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:var(--orange); color:var(--white);
+  position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:var(--orange); color:var(--on-brand);
   font-family:var(--font-display); font-weight:700; font-size:.8rem; padding:6px 16px; border-radius:999px;
   box-shadow:0 4px 0 var(--orange-deep);
 }

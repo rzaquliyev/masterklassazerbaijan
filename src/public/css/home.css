@@ -16,7 +16,7 @@
 }
 .hero-badge img{ width:22px; height:22px; }
 .hero h1{ font-size:clamp(2.6rem, 5vw, 4rem); letter-spacing:-.03em; line-height:1.02; margin-bottom:18px; }
-.hero h1 .accent{ color:var(--brand); }
+.hero h1 .accent{ color:var(--brand-text); }
 .hero-lead{ font-size:1.12rem; color:var(--ink-3); max-width:30em; margin-bottom:28px; }
 .hero-ctas{ display:flex; gap:12px; flex-wrap:wrap; }
 .hero-ctas .wa-ico{ color:#2F9E44; width:20px; height:20px; }
@@ -42,7 +42,7 @@
 }
 .next-ticket:hover{ box-shadow:0 18px 40px rgba(120,70,20,.24); }
 .nt-date{
-  flex:none; width:54px; height:58px; border-radius:14px; background:var(--brand); color:var(--white);
+  flex:none; width:54px; height:58px; border-radius:14px; background:var(--brand); color:var(--on-brand);
   display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1;
 }
 .nt-mon{ font-size:.66rem; font-weight:800; letter-spacing:.08em; }
@@ -110,7 +110,7 @@
   background:var(--white); display:grid; place-items:center; color:var(--ink);
 }
 .bento-arrow svg{ width:20px; height:20px; }
-.bento-tile:hover .bento-arrow{ background:var(--brand); color:var(--white); }
+.bento-tile:hover .bento-arrow{ background:var(--brand); color:var(--on-brand); }
 @media (min-width:720px){
   .bento{ grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(2, minmax(230px, auto)); }
   .bento-1{ grid-column:span 2; grid-row:span 2; }
@@ -129,7 +129,7 @@
 .steps{ list-style:none; margin:0; padding:0; display:grid; gap:32px; position:relative; }
 .step{ text-align:center; max-width:300px; margin:0 auto; }
 .step-n{
-  width:64px; height:64px; border-radius:22px; background:var(--brand); color:var(--white);
+  width:64px; height:64px; border-radius:22px; background:var(--brand); color:var(--on-brand);
   display:grid; place-items:center; font-weight:800; font-size:1.6rem; margin:0 auto 16px;
   box-shadow:0 10px 24px rgba(255,110,32,.35);
 }
@@ -159,15 +159,147 @@
 
 /* ---------- Ad günü banneri ---------- */
 .bday{
-  position:relative; overflow:hidden; background:var(--brand); color:var(--white);
+  position:relative; overflow:hidden; background:var(--brand); color:var(--on-brand);
   border-radius:34px; padding:40px 32px; display:flex; flex-wrap:wrap; align-items:center; gap:20px 32px;
 }
 .bday-dot{ position:absolute; width:260px; height:260px; border-radius:50%; background:#FF8A47; right:-60px; top:-90px; }
 .bday-text{ position:relative; flex:1 1 380px; }
-.bday h2{ color:var(--white); margin-bottom:8px; }
-.bday p{ margin:0; color:rgba(255,255,255,.92); font-size:1.05rem; max-width:36em; }
+.bday h2{ color:var(--on-brand); margin-bottom:8px; }
+.bday p{ margin:0; color:var(--ink-2); font-size:1.05rem; max-width:36em; }
 .bday-btn{
   position:relative; display:inline-flex; align-items:center; gap:8px; min-height:54px; padding:0 26px;
-  border-radius:var(--radius-pill); background:var(--white); color:var(--brand-deep); font-weight:800; text-decoration:none;
+  border-radius:var(--radius-pill); background:var(--ink); color:var(--white); font-weight:800; text-decoration:none;
 }
-.bday-btn:hover{ background:var(--peach); }
+.bday-btn:hover{ background:var(--ink-2); }
+
+/* =====================================================================
+   Hərəkət və "can" qatı (2026-12-12). Maketin üstünə öz əlavələrimiz.
+   Qayda: hər animasiyanın məqsədi var (iyerarxiya, ardıcıllıq, rəy), yalnız
+   transform / opacity / filter / clip-path dəyişir, dekorativ olanlar ən çoxu
+   bir dəfə (və ya 3 dövr) oynayır. prefers-reduced-motion: reduce-da hamısı sönür,
+   məzmun statik və tam görünür qalır (motion.js .js-motion vermir).
+   Əyri: çıxış üçün --ease-out, sıçrayışlı giriş üçün --spring (linear()).
+   ===================================================================== */
+
+/* Başlıq sətirləri maskadan yuxarı qalxır; vurğu sözünün altında əl ilə çəkilmiş xətt */
+.hero-title .hl{ display:block; overflow:hidden; padding-bottom:.26em; margin-bottom:-.2em; }
+.hero-title .hl-in{ display:inline-block; position:relative; }
+.scribble{ position:absolute; left:0; right:0; bottom:-.12em; width:100%; height:.32em; overflow:visible; }
+.scribble path{ fill:none; stroke:var(--yellow); stroke-width:7; stroke-linecap:round; }
+.hero-title .accent{ isolation:isolate; }
+.hero-title .accent .scribble{ z-index:-1; }
+
+/* Uçan stikerlər (hero) — siçanla yüngül paralaks (home.js --px/--py verir) */
+.sticker{ position:absolute; z-index:2; pointer-events:none; filter:drop-shadow(0 8px 14px rgba(120,70,20,.18)); }
+.st-1{ left:-4px; top:34%; width:58px; height:58px; rotate:-10deg; }
+.st-2{ right:0; top:56%; width:50px; height:50px; rotate:12deg; }
+[data-depth]{ translate:calc(var(--px, 0) * var(--dp, 0) * 1px) calc(var(--py, 0) * var(--dp, 0) * 1px); }
+@media (max-width:520px){ .st-1{ width:44px; height:44px; } .st-2{ width:38px; height:38px; } }
+
+/* Karusel irəliləmə zolağı (CSS scroll-driven; dəstəkləməyən brauzerdə gizli) */
+.car-progress{ display:none; }
+@supports (animation-timeline: scroll()){
+  .tour{ timeline-scope:--car; }
+  .car-viewport{ scroll-timeline:--car x; }
+  .car-progress{ display:block; height:4px; max-width:220px; margin:14px auto 0; border-radius:4px; background:var(--line-2); overflow:hidden; }
+  .car-progress span{ display:block; height:100%; border-radius:inherit; background:var(--brand); transform-origin:0 50%; animation:carProg linear both; animation-timeline:--car; }
+  @keyframes carProg{ from{ transform:scaleX(.12); } to{ transform:scaleX(1); } }
+}
+
+/* Bölmə başlığında marker xətti (bölmə görünəndə soldan çəkilir) */
+h2.mark{ position:relative; display:inline-block; z-index:0; }
+h2.mark::after{
+  content:""; position:absolute; z-index:-1; left:-.08em; right:-.08em; bottom:.06em; height:.34em;
+  background:var(--tile-orange); border-radius:.2em; transform-origin:0 50%;
+}
+
+/* Bento: işıq ləkəsi siçanı izləyir, şəkil yaxınlaşır, ox dönür */
+[data-spot]::before{
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none; opacity:0;
+  background:radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.55), transparent 60%);
+  transition:opacity .3s var(--ease-out);
+}
+[data-spot]:hover::before{ opacity:1; }
+.bento-img img, .car-img img, .collage img{ transition:transform .6s var(--ease-out); }
+.bento-tile:hover .bento-img img, .car-card a:hover .car-img img, .collage figure:hover img{ transform:scale(1.06); }
+.bento-arrow{ transition:background-color .2s, color .2s, transform .35s var(--spring); }
+.bento-tile:hover .bento-arrow{ transform:rotate(45deg); }
+.bento-tile:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
+
+/* Düymədə parıltı: hover-da bir dəfə keçir (dövr etmir) */
+.shine{ position:relative; overflow:hidden; isolation:isolate; }
+.shine::after{
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
+  transform:translateX(-120%);
+}
+.ico-arrow{ transition:transform .3s var(--spring); }
+a:hover > .ico-arrow{ transform:translateX(4px); }
+
+/* Ad günü stikerləri */
+.bday-star{ position:absolute; pointer-events:none; }
+.bday-star.b1{ right:22%; top:16px; }
+.bday-star.b2{ right:30%; bottom:18px; rotate:20deg; }
+@media (max-width:720px){ .bday-star{ display:none; } }
+
+@media (prefers-reduced-motion:no-preference){
+  /* --- Hero girişi (səhifə açılanda bir dəfə, ardıcıl) --- */
+  .hero-in{ animation:heroIn .7s var(--ease-out) both; animation-delay:calc(var(--i, 0) * 90ms + 80ms); }
+  .hl-in{ animation:lineUp .8s var(--ease-out) both; animation-delay:calc(var(--i, 0) * 110ms + 60ms); }
+  .scribble path{ stroke-dasharray:220; stroke-dashoffset:220; animation:drawLine .7s var(--ease-out) .75s forwards; }
+  .hero-blob{ animation:blobIn .9s var(--spring) .1s both, blobMorph 6s ease-in-out 1.2s 3; }
+  .hero-photo{ animation:photoIn 1s var(--ease-out) .25s both; }
+  .hero-sun{ animation:sunIn 1.2s var(--ease-out) both; }
+  .hero-star{ animation:starPop .7s var(--spring) .9s both; }
+  .sticker{ animation:stickerIn .7s var(--spring) both; }
+  .st-1{ animation-delay:1s; } .st-2{ animation-delay:1.15s; }
+  .next-ticket{ animation:ticketIn .8s var(--spring) .95s both; transition:box-shadow .2s, translate .25s var(--ease-out); }
+  .next-ticket:hover{ translate:0 -3px; }
+  [data-depth]{ transition:translate .5s var(--ease-out); }
+
+  @keyframes heroIn{ from{ opacity:0; transform:translateY(14px); filter:blur(4px); } to{ opacity:1; transform:none; filter:none; } }
+  @keyframes lineUp{ from{ transform:translateY(105%); } to{ transform:none; } }
+  @keyframes drawLine{ to{ stroke-dashoffset:0; } }
+  @keyframes blobIn{ from{ transform:rotate(-24deg) scale(.82); opacity:0; } to{ transform:rotate(-6deg) scale(1); opacity:1; } }
+  @keyframes blobMorph{
+    0%,100%{ border-radius:58% 42% 52% 48% / 46% 54% 46% 54%; }
+    50%{ border-radius:44% 56% 40% 60% / 58% 42% 58% 42%; }
+  }
+  @keyframes photoIn{ from{ clip-path:circle(8% at 50% 55%); scale:.96; } to{ clip-path:circle(75% at 50% 50%); scale:1; } }
+  @keyframes sunIn{ from{ transform:scale(.6); opacity:0; } to{ transform:none; opacity:.55; } }
+  @keyframes starPop{ from{ transform:scale(.4) rotate(-90deg); opacity:0; } to{ transform:none; opacity:1; } }
+  @keyframes stickerIn{ from{ transform:scale(.5) translateY(10px); opacity:0; } to{ transform:none; opacity:1; } }
+  @keyframes ticketIn{ from{ transform:translateY(28px) rotate(-3deg); opacity:0; } to{ transform:none; opacity:1; } }
+
+  /* --- Bölmə başlığı markeri --- */
+  .js-motion h2.mark::after{ transform:scaleX(0); transition:transform .7s var(--ease-out) .25s; }
+  .js-motion .is-in h2.mark::after{ transform:scaleX(1); }
+
+  /* --- Addımlar: qırıq xətt soldan çəkilir, nömrələr xətt çatdıqca açılır --- */
+  .js-motion [data-reveal="draw"]{ opacity:1; translate:none; }
+  .js-motion [data-reveal="draw"] .steps-path{ clip-path:inset(0 100% 0 0); transition:clip-path 1.4s var(--ease-out); }
+  .js-motion [data-reveal="draw"].is-in .steps-path{ clip-path:inset(0 0 0 0); }
+  .js-motion [data-reveal="draw"] .step{ opacity:0; transform:translateY(16px); transition:opacity .5s var(--ease-out), transform .6s var(--spring); }
+  .js-motion [data-reveal="draw"].is-in .step{ opacity:1; transform:none; }
+  .js-motion [data-reveal="draw"] .step:nth-child(2){ transition-delay:.45s; }
+  .js-motion [data-reveal="draw"] .step:nth-child(3){ transition-delay:.9s; }
+  .js-motion [data-reveal="draw"] .step-n{ transform:scale(.6) rotate(-12deg); transition:transform .6s var(--spring); transition-delay:inherit; }
+  .js-motion [data-reveal="draw"].is-in .step-n{ transform:none; }
+
+  /* --- Kollaj: fotolar polaroid kimi yerinə düşür --- */
+  .js-motion .collage > [data-reveal]{ rotate:-5deg; scale:.92; transition:opacity .5s var(--ease-out), translate .7s var(--spring), rotate .7s var(--spring), scale .7s var(--spring); transition-delay:calc(var(--i, 0) * 110ms); }
+  .js-motion .collage > [data-reveal]:nth-child(even){ rotate:5deg; }
+  .js-motion .collage > [data-reveal].is-in{ rotate:0deg; scale:1; }
+
+  /* --- Ad günü: görünəndə banner yüngülcə açılır, ulduzlar fırlanır (bir dəfə) --- */
+  .js-motion .bday[data-reveal]{ translate:0 24px; scale:.97; transition:opacity .5s var(--ease-out), translate .7s var(--spring), scale .7s var(--spring); }
+  .js-motion .bday[data-reveal].is-in{ scale:1; }
+  .js-motion .bday-star{ opacity:0; }
+  .js-motion .bday.is-in .bday-star{ animation:starPop .7s var(--spring) .5s both; }
+  .js-motion .bday.is-in .bday-star.b2{ animation-delay:.7s; }
+  .bday-dot{ transition:transform 1.2s var(--ease-out); }
+  .js-motion .bday:not(.is-in) .bday-dot{ transform:scale(.5); }
+
+  /* --- Parıltı --- */
+  .shine:hover::after{ transform:translateX(120%); transition:transform .8s var(--ease-out); }
+}

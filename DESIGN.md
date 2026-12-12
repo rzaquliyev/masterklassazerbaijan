@@ -24,7 +24,7 @@ Valideyn üçün təmiz, isti, "studiya" görünüşü: krem fon, bir güclü na
 | `--leaf` | #C8DE83 | Footer (dalğalı üst kənar) |
 | `--focus` | #FFB23F | Fokus halqası |
 
-**Kontrast qeydi:** maketdə narıncı düymə üzərində ağ mətn var (#FF6E20 üzərində ağ = 2.8:1, WCAG AA 4.5:1-dən aşağı; böyük/qalın mətn üçün 3:1-ə də çatmır). Maketə sadiq qalmaq üçün belə saxlanılıb. Daha oxunaqlı variant: düymə fonunu `#CF470A` (4.6:1) və ya `--brand-deep` #C2410C (5.2:1) etmək — sahibin qərarı gözlənilir. Narıncı **mətn** həmişə `--brand-deep`-dir (5.2:1).
+**Kontrast qərarı (2026-12-12):** maketdə narıncı #FF6E20 üzərində ağ mətn 2,8:1 idi və WCAG AA-dan keçmirdi. Narıncı fon olduğu kimi saxlanıldı, onun üstündəki mətn isə tünd mürəkkəb oldu (`--on-brand` #1F1E2E, 5,9:1). Hero-dakı iri narıncı söz `--brand-text` #E8590C-dir (iri mətn üçün 3,5:1). Narıncı adi **mətn** həmişə `--brand-deep`-dir (5,2:1).
 
 ## 2. Şriftlər
 
@@ -73,7 +73,14 @@ Maketlərdə bir neçə dekorativ animasiya (`float`, `sway`, `spin`, `swing`, `
 
 Bu qaydalar Mərhələ 4 tətbiqində `design-motion-principles` (Jhey Tompkins — oynaq — əsas yanaşma) ilə qurulacaq, Mərhələ 6-da Audit rejimi ilə yenidən yoxlanılacaq.
 
-**Narıncı maket (2026-12-12):** yeni səhifələrdə hərəkət minimaldır və bir dəfəlikdir: hero `rise` (.6s) / `rise2` (.7s, .12s gecikmə), bölmələr `data-reveal`, kartlarda hover `translateY(-3px)`, düymə basanda `scale(.98)`, modal açılanda `.2s` pop. Sonsuz animasiya yoxdur; `prefers-reduced-motion: reduce`-da hamısı söndürülür.
+**Narıncı maket, hərəkət qatı (2026-12-12, Rzanın istəyi ilə maketin üstünə əlavələr):** çəki Jakub (cilalı, 200-500ms) + Jhey (oynaq, uşaq/valideyn saytı). Əyrilər tokenlərdədir: `--ease-out`, `--spring` (CSS `linear()`).
+- Hero (səhifə açılanda bir dəfə): başlıq sətirləri maskadan qalxır, vurğu sözünün altında sarı xətt çəkilir, foto dairəvi `clip-path` ilə açılır, blob sıçrayışla gəlir və 3 dövr forma dəyişib dayanır, ulduz/stikerlər "pop", "Növbəti seans" bileti sıçrayışla düşür. Siçanlı ekranda stikerlər yüngül paralaksla hərəkət edir.
+- Bölmələr: başlığın altında marker xətti soldan çəkilir; kartlar, bento, səbəblər ardıcıl açılır (`data-stagger`); kollaj fotoları polaroid kimi yerinə düşür; addımlarda qırıq xətt soldan çəkilir və nömrələr xətt çatdıqca açılır; ad günü banneri görünəndə bir dəfə konfeti.
+- Bento: siçanla 3D əyilmə (4°), işıq ləkəsi kursoru izləyir, şəkil yaxınlaşır, ox 45° dönür. Karuseldə CSS scroll-driven irəliləmə zolağı.
+- Düymələr: əsas düymədə hover-da bir dəfə parıltı keçir, ox sağa sıçrayır, basanda `scale(.98)`.
+- Başlıq: bütün səhifələrdə yapışqan; sürüşdürəndə yarımşəffaf bulanıq fon + kölgə (IntersectionObserver, scroll dinləyicisi yox).
+- Kataloq: filtr dəyişəndə yenicə görünən kartlar ardıcıl "pop-in", say mətni tərpənir, tab altı xətti açılır, modal sıçrayışla açılır, foto yavaşca yaxınlaşmadan çıxır, yer nöqtələri bir-bir dolur.
+- Yalnız `transform/opacity/filter/clip-path` dəyişir; sonsuz animasiya yoxdur; `prefers-reduced-motion: reduce`-da hamısı sönür və məzmun tam görünür.
 
 ## 7. Qadağalar (BRIEF §6 yoxlama siyahısı — son auditdə `redesign-existing-projects` ilə təkrarlanacaq)
 

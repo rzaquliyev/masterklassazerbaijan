@@ -1,7 +1,7 @@
 {% extends "layouts/base.njk" %}
 {% import "partials/macros.njk" as m %}
 
-{% block title %}{{ t.nav.catalog }} — {{ t.siteName }}{% endblock %}
+{% block title %}{{ t.nav.catalog }} | {{ t.siteName }}{% endblock %}
 {% block meta_description %}{{ t.catalog.metaDescription }}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="/css/catalog.css?v={{ assetV }}">{% endblock %}
 
@@ -82,7 +82,7 @@
   </div>
 
   {# ===== Kartlar ===== #}
-  <div class="mc-grid" data-view-panel="cards">
+  <div class="mc-grid" data-view-panel="cards" data-stagger>
     {% for s in sessions %}
     {% set left = s.capacity - s.booked %}
     {% set hname = houseName(s.house_slug, s.house_name) | trim %}
@@ -94,14 +94,14 @@
           <span class="photo-tag">{{ t.home.sampleTag }}</span>
           {{ seatBadge(left) }}
         </span>
-        <span class="mc-row"><span class="mc-title">{{ s.masterclass_title }}</span><span class="mc-age">{{ s.age_min }}–{{ s.age_max }} {{ t.card.ageLabel }}</span></span>
+        <span class="mc-row"><span class="mc-title">{{ s.masterclass_title }}</span><span class="mc-age">{{ s.age_min }}-{{ s.age_max }} {{ t.card.ageLabel }}</span></span>
         <span class="mc-when">{{ when }}</span>
         <span class="mc-price"><b>{{ s.price_azn | formatMoney }}</b> {{ t.catalog.perChild }}</span>
       </a>
       <template id="d-{{ s.id }}">
         <div class="md-photo"><img src="/img/maket/{{ m.houseImg(s.house_slug) | trim }}.webp" alt=""><span class="photo-tag">{{ t.home.sampleTag }}</span></div>
         <div class="md-body">
-          <p class="md-kicker">{{ hname }}, {{ s.age_min }}–{{ s.age_max }} {{ t.card.ageLabel }}</p>
+          <p class="md-kicker">{{ hname }}, {{ s.age_min }}-{{ s.age_max }} {{ t.card.ageLabel }}</p>
           <h2 id="md-title">{{ s.masterclass_title }}</h2>
           {% if s.masterclass_description %}<p class="md-desc">{{ s.masterclass_description }}</p>{% endif %}
           <ul class="md-chips">{% for c in t.catalog.chips %}<li>{{ c }}</li>{% endfor %}</ul>
@@ -109,7 +109,7 @@
             <span class="md-ticket-label">{{ t.catalog.modalSession }}</span>
             <span class="md-when">{{ when }}</span>
             <span class="md-seats">{{ t.catalog.seatsOf | replace('{cap}', s.capacity) | replace('{left}', (left if left > 0 else 0)) }}</span>
-            <span class="md-dots" aria-hidden="true">{% for i in range(0, (s.capacity if s.capacity <= 20 else 20)) %}<span class="{{ 'on' if i < s.booked else '' }}"></span>{% endfor %}</span>
+            <span class="md-dots" aria-hidden="true">{% for i in range(0, (s.capacity if s.capacity <= 20 else 20)) %}<span class="{{ 'on' if i < s.booked else '' }}" style="--i:{{ i }}"></span>{% endfor %}</span>
             <span class="md-cut" aria-hidden="true"></span>
             <div class="md-foot">
               <span class="md-total">{{ t.catalog.total }} <b>{{ s.price_azn | formatMoney }}</b></span>
@@ -134,7 +134,7 @@
           <span class="photo-tag">{{ t.home.sampleTag }}</span>
           <span class="seat-badge soon">{{ t.catalog.dateSoon }}</span>
         </span>
-        <span class="mc-row"><span class="mc-title">{{ mc.title }}</span><span class="mc-age">{{ mc.age_min }}–{{ mc.age_max }} {{ t.card.ageLabel }}</span></span>
+        <span class="mc-row"><span class="mc-title">{{ mc.title }}</span><span class="mc-age">{{ mc.age_min }}-{{ mc.age_max }} {{ t.card.ageLabel }}</span></span>
         <span class="mc-when">{{ t.catalog.soonText }}</span>
       </a>
     </article>
@@ -159,7 +159,7 @@
         <li data-cal-item data-house="{{ s.house_slug }}" data-agemin="{{ s.age_min }}" data-agemax="{{ s.age_max }}" data-day="{{ s.dayKey }}"{% if not s.match %} hidden{% endif %}>
           <a href="/{{ lang }}/m/{{ s.masterclass_slug }}" data-open="d-{{ s.id }}">
             <img src="/img/maket/{{ m.houseImg(s.house_slug) | trim }}.webp" alt="" loading="lazy" width="44" height="44">
-            <span><b>{{ s.starts_at | formatTimeAz }} {{ s.masterclass_title }}</b><span>{{ s.starts_at | formatDayMonthAz }} · {{ s.age_min }}–{{ s.age_max }} {{ t.card.ageLabel }}, {% if left <= 0 %}{{ t.catalog.full }}{% else %}{{ t.catalog.seatsOk | replace('{left}', left) }}{% endif %}</span></span>
+            <span><b>{{ s.starts_at | formatTimeAz }} {{ s.masterclass_title }}</b><span>{{ s.starts_at | formatDayMonthAz }} · {{ s.age_min }}-{{ s.age_max }} {{ t.card.ageLabel }}, {% if left <= 0 %}{{ t.catalog.full }}{% else %}{{ t.catalog.seatsOk | replace('{left}', left) }}{% endif %}</span></span>
           </a>
         </li>
         {% endfor %}
