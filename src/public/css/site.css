@@ -74,7 +74,7 @@ a:hover .ico-arrow, button:hover .ico-arrow{ transform:translateX(3px); }
 }
 @media (max-width:520px){ .topbar{ padding:10px 18px; } }
 .logo{ display:block; flex:none; text-decoration:none; }
-.logo img{ height:52px; width:auto; mix-blend-mode:multiply; }
+.logo img{ height:52px; width:auto; }
 @media (max-width:520px){ .logo img{ height:42px; } }
 .main-nav{ display:none; flex:1 1 auto; justify-content:center; align-items:center; gap:4px 14px; font-weight:700; font-size:.86rem; }
 .main-nav a{ color:var(--ink); text-decoration:none; padding:9px 12px; border-radius:var(--radius-pill); white-space:nowrap; }
@@ -205,8 +205,8 @@ a:hover .ico-arrow, button:hover .ico-arrow{ transform:translateX(3px); }
 .site-footer{ position:relative; margin-top:56px; background:var(--leaf); color:var(--ink); }
 .foot-wave{ position:absolute; top:-27px; left:0; width:100%; height:28px; display:block; }
 .foot-wave path{ fill:var(--leaf); }
-.foot-tree{ position:absolute; left:0; bottom:46px; width:72px; height:auto; mix-blend-mode:multiply; }
-.foot-bush{ position:absolute; right:0; top:-48px; width:54px; height:auto; mix-blend-mode:multiply; }
+.foot-tree{ position:absolute; left:0; bottom:46px; width:72px; height:auto; }
+.foot-bush{ position:absolute; right:0; top:-48px; width:54px; height:auto; }
 @media (max-width:720px){ .foot-tree{ display:none; } }
 .foot-cols{
   max-width:var(--container-max); margin:0 auto; padding:24px 24px 24px 96px;
@@ -214,7 +214,7 @@ a:hover .ico-arrow, button:hover .ico-arrow{ transform:translateX(3px); }
 }
 @media (max-width:720px){ .foot-cols{ padding:24px 18px; } }
 .foot-brand{ display:flex; flex-direction:column; gap:8px; }
-.foot-brand img{ width:220px; height:auto; mix-blend-mode:multiply; }
+.foot-brand img{ width:220px; height:auto; }
 .foot-tagline{ font-size:.86rem; font-weight:800; display:flex; align-items:center; gap:8px; }
 .foot-tagline svg{ width:18px; height:18px; color:var(--brand-deep); }
 .foot-col{ display:flex; flex-direction:column; gap:6px; font-size:.84rem; border-left:1px solid rgba(31,30,46,.15); padding-left:20px; }
@@ -432,3 +432,6 @@ body.ground-rose{ background:var(--ground-rose); }
   .camp-duo > section{ margin-top:22px !important; padding:0; max-width:none; }
   .menu-panel{ max-width:520px; }
 }
+
+/* Maket ikonları kvadrat deyil (84x80): dartılmasın */
+img[src*="/img/maket/ic-"]{ object-fit:contain; }

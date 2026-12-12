@@ -6,6 +6,8 @@
 
 Valideyn üçün təmiz, isti, "studiya" görünüşü: krem fon, bir güclü narıncı vurğu, ağ kartlar, yumru künclər, real fotolar (hələlik maketdən kəsilmiş nümunə şəkillər). Uşaq oyuncağı üslubu yox (Rza "Plastilin şəhəri"ni çox uşaqsayağı hesab edib). Qərar verdirən məlumat (tarix, qiymət, yaş, boş yer) hər kartda dərhal görünür.
 
+**Maket şəkilləri (2026-12-12):** ikonlar, loqolar, ağac və kol şəffaf fonlu (RGBA WebP) faylardır; arxalarında kvadrat fon qalmamalıdır, `mix-blend-mode` ilə gizlətmə yoxdur. Foto faylların kənarındakı maket qalıqları (ağ yumru künclər, hero-dakı krem fon və mavi cızma) faylın özündən kəsilib. Yeni şəkil əlavə edəndə də fon faylda təmizlənir, CSS ilə örtülmür.
+
 ## 1. Rəng tokenləri (`src/public/css/tokens.css`)
 
 | Token | Dəyər | İstifadə |

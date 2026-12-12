@@ -44,6 +44,7 @@
   border-bottom:1px solid var(--line-2);
 }
 .cat-tabs::-webkit-scrollbar{ display:none; }
+@media (max-width:520px){ .cat-tabs{ margin:26px -18px 0; padding:0 18px; } }
 .cat-tab{
   flex:none; display:flex; align-items:center; gap:10px; padding:8px 2px 12px; text-decoration:none; color:var(--ink);
   border-bottom:3px solid transparent; margin-bottom:-1px; opacity:.72; min-height:44px;
