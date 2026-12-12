@@ -13,6 +13,7 @@ export async function getDb() {
       query: (text, params) => pool.query(text, params),
       withTransaction: (fn) => withPgTransaction(pool, fn),
       kind: 'postgres',
+      close: () => pool.end(),
     };
     return cached;
   }
@@ -24,6 +25,7 @@ export async function getDb() {
     query: (text, params) => pglite.query(text, params),
     withTransaction: (fn) => pglite.transaction((tx) => fn({ query: (text, params) => tx.query(text, params) })),
     kind: 'pglite',
+    close: () => pglite.close(),
   };
   return cached;
 }

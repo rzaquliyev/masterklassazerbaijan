@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { createApp } from './app.js';
 import { getDb } from './lib/db.js';
 import { runMigrations } from '../scripts/migrate.js';
+import { setupGracefulShutdown } from './lib/shutdown.js';
 
 const port = process.env.PORT || 3000;
 
@@ -18,6 +19,9 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 const app = await createApp(db);
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`Server http://localhost:${port} ünvanında işləyir (${process.env.DATABASE_URL ? 'Postgres' : 'PGlite'}${process.env.PGLITE_DATA_DIR ? ', fayl: ' + process.env.PGLITE_DATA_DIR : ', yaddaşda/müvəqqəti'})`);
 });
+
+// Railway köhnə deploy-u dayandıranda SIGTERM göndərir — təmiz bağlanıb 0 kodu ilə çıxırıq.
+setupGracefulShutdown({ server, db });
