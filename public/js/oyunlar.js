@@ -61,19 +61,21 @@ addEventListener('pageshow', (e) => { if (e.persisted) stikerler(); });
   $('more').innerHTML = BONUS.digerleri.map((b) => { const q = st[I[b.ikon]?.[2] ?? 0]; return `<li><span style="background:${I[b.ikon]?.[1] || '#FFF0C4'};color:${q.dataset.c}">${q.innerHTML}</span><div><b>${esc(b.ad)}</b>${esc(b.izah)}</div></li>`; }).join('');
 }
 /* Diplom: şəkil telefonda yaranır, ad heç yerə göndərilmir */
+const loqo = new Image(); loqo.src = 'img/loqo.webp';
 function diploma() {
   const c = document.createElement('canvas'), g = c.getContext('2d'), W = c.width = 1200, H = c.height = 850, ad = $('dip-ad').value.trim() || 'Balaca sənətkar', F = 'Quicksand, sans-serif';
   g.fillStyle = '#FFFBF5'; g.fillRect(0, 0, W, H);
   const blob = (x, y, r, col, s) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * 2 * Math.PI, q = r * (1 + .13 * Math.sin(a * 5 + s) + .07 * Math.sin(a * 9 + s * 2)); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(x + Math.cos(i * .9 + s) * r * 1.35, y + Math.sin(i * .9 + s) * r * 1.35, 6 + i * 2.4, 0, 7); g.fill(); } };
   blob(70, 60, 150, '#FFC93C', 1); blob(1140, 90, 130, '#F06BAF', 2); blob(60, 800, 130, '#3E9BE0', 3); blob(1130, 780, 170, '#4FB89F', 4); blob(1010, 850, 80, '#F9765A', 5);
-  g.textAlign = 'center'; g.fillStyle = '#171B2B'; g.font = `700 96px ${F}`; g.fillText('DİPLOM', W / 2, 215); g.font = `600 34px ${F}`; g.fillText('Bu diplom verilir', W / 2, 300);
-  let z = 104; do { g.font = `700 ${z -= 4}px ${F}`; } while (g.measureText(ad).width > 860); g.fillStyle = '#C43816'; g.fillText(ad, W / 2, 425);
-  g.fillStyle = '#171B2B'; g.font = `600 34px ${F}`; g.fillText('Masterklass Azerbaijan oyunlarında', W / 2, 520); g.fillText(`${stars()} ulduz toplayan Boya ustasına`, W / 2, 566);
-  g.fillStyle = '#FFC21F'; for (let k = 0; k < 3; k++) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 17 : 38; g.lineTo(W / 2 + (k - 1) * 96 + Math.cos(a) * r, 650 + Math.sin(a) * r); } g.fill(); }
-  g.fillStyle = '#4C5164'; g.font = `600 28px ${F}`; g.fillText('masterklas.az', W / 2, 760);
+  if (loqo.naturalWidth) g.drawImage(loqo, W / 2 - 122, 34, 244, 244);
+  g.textAlign = 'center'; g.fillStyle = '#171B2B'; g.font = `700 84px ${F}`; g.fillText('DİPLOM', W / 2, 362); g.font = `600 30px ${F}`; g.fillText('Bu diplom verilir', W / 2, 414);
+  let z = 96; do { g.font = `700 ${z -= 4}px ${F}`; } while (g.measureText(ad).width > 860); g.fillStyle = '#C43816'; g.fillText(ad, W / 2, 516);
+  g.fillStyle = '#171B2B'; g.font = `600 34px ${F}`; g.fillText('Masterklass Azerbaijan oyunlarında', W / 2, 590); g.fillText(`${stars()} ulduz toplayan Boya ustasına`, W / 2, 634);
+  g.fillStyle = '#FFC21F'; for (let k = 0; k < 3; k++) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 17 : 38; g.lineTo(W / 2 + (k - 1) * 96 + Math.cos(a) * r, 706 + Math.sin(a) * r); } g.fill(); }
+  g.fillStyle = '#4C5164'; g.font = `600 28px ${F}`; g.fillText('masterklas.az', W / 2, 800);
   const u = c.toDataURL('image/png'); $('dip-img').src = u; $('dip-dl').href = u;
 }
 $('dip-dl').hidden = window.top !== window;
-$('dip').onclick = () => { $('dip-ad').value ||= get('ad', ''); $('dipl').showModal(); document.fonts.load('700 90px Quicksand', 'Əəşğı').then(diploma, diploma); };
+$('dip').onclick = () => { $('dip-ad').value ||= get('ad', ''); $('dipl').showModal(); Promise.all([document.fonts.load('700 90px Quicksand', 'Əəşğı'), loqo.decode().catch(() => {})]).then(diploma, diploma); };
 $('dip-ad').oninput = () => { set('ad', $('dip-ad').value.trim()); diploma(); };
 }

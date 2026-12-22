@@ -83,4 +83,20 @@ create table albom (
   kod text primary key, cihaz jsonb not null, acilis int not null default 0,
   yaranib date not null, son date not null
 );
+`, `
+alter table musteri add column menbe text not null default '' check (menbe in ('','sayt','whatsapp','instagram','zeng','studiya','diger'));
+create table sorgu (
+  id int generated always as identity primary key, acar text not null unique,
+  musteri_id int not null references musteri on delete cascade,
+  movzu text not null, say int check (say between 1 and 500), yer text not null default '',
+  qiymet numeric(8,2) check (qiymet >= 0), tarix date, qeyd text not null default '',
+  hal text not null default 'yeni' check (hal in ('yeni','qiymet','razi','geldi','itdi')),
+  menbe text not null check (menbe in ('sayt','whatsapp','instagram','zeng','studiya','diger')),
+  yaranib timestamptz not null default now(), deyisib timestamptz not null default now()
+);
+create index sorgu_musteri on sorgu (musteri_id);
+create table tebrik (
+  musteri_id int not null references musteri on delete cascade, usaq text not null, il int not null,
+  vaxt timestamptz not null default now(), primary key (musteri_id, usaq, il)
+);
 `];

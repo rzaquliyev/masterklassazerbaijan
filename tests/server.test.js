@@ -13,7 +13,7 @@ process.env.RAILWAY_ENVIRONMENT_ID = 'sinaq'; const SIRR = 'sinaq-ucun-uzun-acar
 const db = await bazaAc({ qovluq: ':memory:', url: process.env.TEST_DATABASE_URL }), KOD = 'sinaq-kodu-1', YOL = 'gizli-unvan-0123456789', app = await server({ db, prod: false, kod: KOD, yol: YOL, sirr: SIRR });
 const h = await new Promise((r) => { const s = app.listen(0, () => r(s)); }), U = `http://localhost:${h.address().port}`;
 test.after(async () => { h.close(); await db.bagla(); });
-const c = async (m, y, b, { cookie, bas = {}, xam, ip = '10.0.0.1' } = {}) => { if (y.startsWith('/api/') && y !== '/api/yazil') y = `/${YOL}${y}`; const r = await fetch(U + y, { method: m, redirect: 'manual', headers: { 'x-real-ip': ip, ...(m !== 'GET' ? { 'x-mk': '1' } : {}), ...(b && !xam ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { cookie } : {}), ...bas }, body: b ? (xam ? b : JSON.stringify(b)) : undefined }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch { /* mətn */ } return { s: r.status, j, t, r }; };
+const c = async (m, y, b, { cookie, bas = {}, xam, ip = '10.0.0.1' } = {}) => { if (y.startsWith('/api/') && !['/api/yazil', '/api/sorgu#'].includes(y)) y = `/${YOL}${y}`; const r = await fetch(U + y.replace('#', ''), { method: m, redirect: 'manual', headers: { 'x-real-ip': ip, ...(m !== 'GET' ? { 'x-mk': '1' } : {}), ...(b && !xam ? { 'Content-Type': 'application/json' } : {}), ...(cookie ? { cookie } : {}), ...bas }, body: b ? (xam ? b : JSON.stringify(b)) : undefined }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch { /* mətn */ } return { s: r.status, j, t, r }; };
 const cer = (r) => r.r.headers.get('set-cookie').split(';')[0];
 const sonra = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
 const TD = { ad: 'Sınaq', tarix: sonra, saat: '12:00', yas_min: 5, yas_max: 9, qiymet: 20, ev: 'gil', sekil: 'img/gil.webp', boyuk: 'img/foto-gil.webp', reng: '#FBB427', metn: 'Mətn', yer: 3, hal: 'aciq' };
@@ -28,7 +28,7 @@ test('nömrə eyni şəklə düşür', () => {
   assert.equal(telefon('+90 532 111 22 33'), '+905321112233'); for (const n of ['', '123', '05581999', '+994 55 819']) assert.throws(() => telefon(n), n);
 });
 test('admin yolları girişsiz bağlıdır', async () => {
-  for (const y of ['icmal', 'tedbir', 'qeydiyyat', 'musteri', 'musteri/1', 'adgunu', 'sayt', 'tehlukesizlik', 'csv/musteri', 'qalereya', 'qalereya/1', 'statistika']) assert.equal((await c('GET', '/api/' + y)).s, 401, y);
+  for (const y of ['icmal', 'tedbir', 'qeydiyyat', 'musteri', 'musteri/1', 'adgunu', 'sayt', 'tehlukesizlik', 'csv/musteri', 'qalereya', 'qalereya/1', 'statistika', 'sorgu', 'tebrik', 'csv/sorgu']) assert.equal((await c('GET', '/api/' + y)).s, 401, y);
   assert.equal((await c('POST', '/api/tedbir', TD)).s, 401); assert.equal((await c('DELETE', '/api/musteri/1')).s, 401);
 });
 test('panelin ünvanı saytda görünmür, adi ünvanlarda panel yoxdur', async () => {
@@ -217,6 +217,46 @@ test('saxlanma müddəti bitən müştəri silinir, qalanı qalır', async () =>
   const t = (await c('POST', '/api/tedbir', { ...TD, tarix: '2025-01-10', yer: '' }, { cookie: sahib })).j; await yazil({ tedbir_id: t.id, telefon: '0559000001', ad: 'Köhnə', menbe: 'panel' }); await yazil({ tedbir_id: td, telefon: '0559000002', ad: 'Təzə' });
   await db.q(`update musteri set yaranib='2025-01-01' where telefon in ('+994559000001','+994559000002')`); await db.q(`update qeydiyyat set yaranib='2025-01-01' where tedbir_id=$1`, [t.id]);
   assert.equal(await xid.vaxtiBitenler(), 1); assert.equal((await xid.musteriler('0559000001')).length, 0); assert.equal((await xid.musteriler('0559000002')).length, 1); assert.equal(await xid.vaxtiBitenler(), 0);
+});
+/* '/api/sorgu#' saytın açıq ünvanıdır, '/api/sorgu' isə paneldəki */
+const SO = async (o) => ({ bilet: bilet(), ad: 'Türkanə', telefon: '0559998877', teklif: [(await xid.param('teklifler')).siyahi.find((t) => t.gorun).ad], say: 12, yer: 'Məktəb', raziyam: true, versiya: (await xid.raziliq(true)).versiya, reklam: false, acar: randomUUID(), ...o });
+test('qiymət sorğusu bazaya düşür, razılıqsız və uydurma təklif keçmir', async () => {
+  for (const [b, s] of [[{ raziyam: false }, 400], [{ telefon: '12' }, 400], [{ ad: '' }, 400], [{ say: 0 }, 400], [{ say: 501 }, 400], [{ teklif: [] }, 400], [{ teklif: ['uydurma'] }, 409], [{ versiya: 'kohne' }, 409], [{ bilet: 'x.y.z' }, 409], [{ bilet: bilet(100) }, 429]]) assert.equal((await c('POST', '/api/sorgu#', await SO(b), yeniIp())).s, s, JSON.stringify(b));
+  assert.equal((await db.q('select count(*)::int n from sorgu'))[0].n, 0); const v = await SO({}), r = await Promise.all([c('POST', '/api/sorgu#', v, yeniIp()), c('POST', '/api/sorgu#', v, yeniIp())]); assert.deepEqual(r.map((x) => x.s), [200, 200]);
+  assert.equal((await c('POST', '/api/sorgu#', await SO({ sirket: 'robot', ad: 'Robot' }), yeniIp())).s, 200); const L = (await c('GET', '/api/sorgu', null, { cookie: sahib })).j; assert.equal(L.length, 1); assert.deepEqual([L[0].ad, L[0].movzu, L[0].say, L[0].yer, L[0].hal, L[0].menbe], ['Türkanə', v.teklif[0], 12, 'Məktəb', 'yeni', 'sayt']);
+  const m = (await c('GET', `/api/musteri/${L[0].musteri_id}`, null, { cookie: sahib })).j; assert.equal(m.menbe, 'sayt'); assert.equal(m.raziliqlar.length, 1); assert.doesNotMatch(m.raziliqlar[0].metn, /uşağın adı|valideyni/); assert.match(m.raziliqlar[0].metn, /qiymət sorğunuza/); assert.equal(m.sorgular.length, 1);
+  assert.ok(!(await c('GET', '/js/data.js')).t.includes('Türkanə'));
+});
+test('sorğunun mərhələləri və qiyməti', async () => {
+  const k = { cookie: sahib }, [q] = await xid.sorgular(), bu = async () => (await c('GET', '/api/icmal', null, k)).j.sorgu.map((x) => x.id); assert.deepEqual(await bu(), [q.id]);
+  const g = { movzu: q.movzu, say: '15', yer: 'Bağça', qiymet: '250', tarix: '', qeyd: 'Axşam', hal: 'qiymet' }, r = (await c('PUT', `/api/sorgu/${q.id}`, g, k)).j; assert.deepEqual([r.qiymet, r.say, r.tarix, r.hal], [250, 15, null, 'qiymet']); assert.deepEqual(await bu(), []);
+  await db.q(`update sorgu set deyisib = now() - interval '4 days'`); assert.deepEqual(await bu(), [q.id]); for (const b of [{ hal: 'x' }, { qiymet: -1 }, { say: 0 }, { tarix: '2026-02-30' }, { movzu: '' }]) assert.equal((await c('PUT', `/api/sorgu/${q.id}`, { ...g, ...b }, k)).s, 400, JSON.stringify(b));
+  assert.equal((await c('PATCH', `/api/sorgu/${q.id}`, { hal: 'razi' }, k)).s, 200); assert.deepEqual(await bu(), []); await c('PUT', `/api/sorgu/${q.id}`, { ...g, hal: 'razi', tarix: sonra }, k); assert.deepEqual(await bu(), [q.id]);
+  await c('PATCH', `/api/sorgu/${q.id}`, { hal: 'geldi' }, k); assert.equal((await xid.statistika(30)).sorgu.geldi, 1); assert.equal((await xid.musteriler('Türkanə'))[0].sorgu, 'geldi'); assert.equal((await c('PATCH', '/api/sorgu/99999', { hal: 'razi' }, k)).s, 404);
+  assert.equal((await c('GET', '/api/sorgu?axtar=055999', null, k)).j.length, 1); assert.equal((await c('GET', '/api/sorgu?axtar=yoxdur', null, k)).j.length, 0);
+});
+test('müştəri əl ilə əlavə olunur, eyni nömrə ikiləşmir', async () => {
+  const k = { cookie: sahib }, v = (o) => ({ ad: 'Könül', telefon: '0501234567', menbe: 'instagram', reklam: false, qeyd: 'Axşam yazın', movzu: '', say: '', acar: randomUUID(), ...o });
+  const a = (await c('POST', '/api/musteri', v(), k)).j; assert.equal(a.kohne, false); assert.equal((await xid.musteri(a.id)).menbe, 'instagram'); assert.equal((await xid.musteri(a.id)).sorgular.length, 0);
+  const w = v({ ad: 'Başqa ad', telefon: '+994 50 123 45 67', movzu: 'Ad günü', say: '10', menbe: 'zeng', qeyd: 'İkinci' }); for (let i = 0; i < 2; i++) assert.deepEqual((await c('POST', '/api/musteri', w, k)).j, { id: a.id, kohne: true });
+  const m = await xid.musteri(a.id); assert.equal(m.ad, 'Könül'); assert.equal(m.menbe, 'instagram'); assert.equal(m.sorgular.length, 1); assert.equal(m.sorgular[0].menbe, 'zeng'); assert.match(m.qeyd, /^Axşam yazın\nİkinci/);
+  for (const b of [{ ad: '' }, { telefon: '1' }, { menbe: 'x' }, { acar: 'x' }]) assert.equal((await c('POST', '/api/musteri', v(b), k)).s, 400); assert.equal((await c('POST', '/api/musteri', v())).s, 401);
+});
+test('uşağın ad günü saytdan düşür və təbrik siyahısı düz hesablanır', async () => {
+  const k = { cookie: sahib }, t = (await c('POST', '/api/tedbir', { ...TD, yer: '' }, k)).j.id, vr = (await xid.raziliq()).versiya, g = (o) => c('POST', '/api/yazil', Y({ tedbir_id: t, versiya: vr, ad: 'Səidə', telefon: '0776665544', ...o }), yeniIp());
+  for (const b of [{ dogum: '05-14' }, { usaq: 'Ayan', dogum: '02-30' }, { usaq: 'Ayan', dogum: '13-01' }, { usaq: 'Ayan', dogum: '2019-05-14' }]) assert.equal((await g(b)).s, 400, JSON.stringify(b));
+  assert.equal((await g({ usaq: 'Ayan' })).s, 200); assert.equal((await g({ usaq: 'ayan', dogum: '02-29' })).s, 200); assert.equal((await g({ usaq: 'Ayan', dogum: '01-01' })).s, 200); assert.equal((await g({ usaq: 'İlkin', dogum: '01-02' })).s, 200);
+  const [m] = await xid.musteriler('0776665544'); assert.deepEqual(m.usaqlar, [{ ad: 'Ayan', dogum: '02-29' }, { ad: 'İlkin', dogum: '01-02' }]);
+  const L = async (g_, n = 14) => (await xid.tebrikler(n, g_)).filter((x) => x.musteri_id === m.id).map((x) => [x.usaq, x.tarix, x.qalan, x.edilib]);
+  assert.deepEqual(await L('2027-02-28'), [['Ayan', '2027-02-28', 0, false]]); assert.deepEqual(await L('2028-02-28'), [['Ayan', '2028-02-29', 1, false]]); assert.deepEqual(await L('2026-12-25'), [['İlkin', '2027-01-02', 8, false]]); assert.deepEqual(await L('2027-01-05'), [['İlkin', '2027-01-02', -3, false]]); assert.deepEqual(await L('2027-01-06'), []);
+  assert.equal((await c('POST', '/api/tebrik', { musteri_id: m.id, usaq: 'İlkin', il: 2027, edilib: true }, k)).s, 200); assert.deepEqual(await L('2027-01-02'), [['İlkin', '2027-01-02', 0, true]]); assert.deepEqual(await L('2027-01-03'), []); assert.deepEqual(await L('2028-01-02'), [['İlkin', '2028-01-02', 0, false]]);
+  assert.equal((await c('POST', '/api/tebrik', { musteri_id: m.id, usaq: 'Yad', il: 2027, edilib: true }, k)).s, 404); await c('POST', '/api/tebrik', { musteri_id: m.id, usaq: 'İlkin', il: 2027, edilib: false }, k); assert.equal((await L('2027-01-02'))[0][3], false);
+  const tb = (await c('GET', '/api/tebrik', null, k)).j; assert.match(tb.metn, /\{uşaq\}/); assert.equal((await c('PUT', '/api/sayt/tebrik', { metn: 'Təbrik edirik, {uşaq}!' }, k)).s, 200); assert.equal((await c('GET', '/api/icmal', null, k)).j.tebrikMetni, 'Təbrik edirik, {uşaq}!');
+  for (const d of ['2019-05-14', '05-14', '2019-05', '']) assert.equal((await c('PUT', `/api/musteri/${m.id}`, { ad: m.ad, telefon: m.telefon, qeyd: '', reklam: false, imza: null, usaqlar: [{ ad: 'Ayan', dogum: d }] }, k)).s, 200, d); assert.equal((await xid.tebrikler(365)).filter((x) => x.musteri_id === m.id).length, 0);
+});
+test('müştəri silinəndə sorğu və təbriklər də silinir, sorğu müddəti uzadır', async () => {
+  const [m] = await xid.musteriler('Türkanə'); await db.q(`update musteri set yaranib = now() - interval '5 years' where id=$1`, [m.id]); await xid.vaxtiBitenler(); assert.ok(await xid.musteri(m.id)); await db.q(`update sorgu set yaranib = now() - interval '5 years', tarix = null where musteri_id=$1`, [m.id]);
+  await xid.vaxtiBitenler(); await assert.rejects(xid.musteri(m.id)); assert.equal((await db.q('select count(*)::int n from sorgu where musteri_id=$1', [m.id]))[0].n, 0);
 });
 test('parol və telefon dəyişəndə köhnəsi işləmir', async () => { await pencere();
   assert.equal((await c('POST', '/api/parol', { kohne: 'səhv', parol: 'buludlu-traktor-81-nar' }, { cookie: sahib })).j.sahe, 'kohne'); assert.equal((await c('POST', '/api/parol', { kohne: 'dəniz-kürəkən-47-limon', parol: 'buludlu-traktor-81-nar' }, { cookie: sahib })).s, 200);

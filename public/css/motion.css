@@ -16,7 +16,7 @@
 .bar{transition:translate .35s var(--out)}.bar.away{translate:0 -130%}
 .logo,.nav,.reg-bg,.burger{transition:box-shadow .3s}.bar.off :is(.logo,.nav,.burger){box-shadow:0 .5rem 1.8rem rgba(60,40,30,.16)}
 .nav-on{clip-path:inset(0 var(--r,100%) 0 var(--l,0) round 9rem);transition:clip-path .45s var(--out)}
-.logo-mark{transition:rotate .6s var(--spring)}.logo:hover .logo-mark{rotate:-24deg}
+.logo-mark{transition:rotate .6s var(--spring)}.logo:hover .logo-mark{rotate:-8deg}
 .reg.ding:before{animation:ring 1.5s var(--out) 2}.reg.ding .reg-bg:after{animation:shine 1.4s .3s ease-in-out both}.reg.ding .reg-cal{animation:wiggle 1s .2s ease-in-out}
 @keyframes ring{from{opacity:.75}to{transform:scale(1.16,1.5);opacity:0}}
 @keyframes shine{from{left:-40%}to{left:120%}}

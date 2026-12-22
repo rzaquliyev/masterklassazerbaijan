@@ -34,6 +34,14 @@ Cədvəllər bazada ayrıca `studiya` sxemində yaranır. Eyni bazadakı köhnə
 
 Tədbir, təklif, bonus, yarışma, rəy, sual, nömrə, şəkil və video paneldən dəyişir.
 
+**Müştəri bazası:** hər nömrə bir müştəridir (`musteri`). Saytdan qeydiyyatla və ya "Qiymət soruş" formasından düşür, WhatsApp, Instagram və zənglə yazanları paneldə `Müştəri əlavə et` ilə özünüz yazırsınız. "Yazmadan WhatsApp-a keç" basanın nömrəsi saxlanmır.
+
+**Sorğular:** `sorgu` cədvəli, paneldə `Sorğular`. Mərhələlər: Yeni, Qiymət verildi, Razılaşdı, Gəldi, Alınmadı. 3 gündən çox cavabsız qalan qiymət `Bu gün` ekranına qayıdır.
+
+**Ad günü təbriki:** uşağın adı, günü və ayı formada istəyə bağlıdır. `Bu gün` ekranı həmin günü göstərir, `Təbrik et` hazır mesajı WhatsApp-da açır, göndərməyi siz basırsınız. Mətn `Ad günləri` → `Təbrik mətni` ilə dəyişir. Kimin təbrik edildiyi `tebrik` cədvəlindədir.
+
+**Loqo:** `public/img/loqo.webp` (böyük), `loqo-k.webp` (menyu), `ikon.png` və `ikon-180.png` (brauzer və telefon nişanı), `paylas.jpg` (linki paylaşanda çıxan şəkil).
+
 **Statistika:** paneldə `Statistika`. Saytın öz sayğacıdır, kənar xidmət yoxdur. `sayac` cədvəlində yalnız gün, hadisə və say var: ad, nömrə, IP yazılmır. Yeni düymə saymaq üçün adını `server/yollar.js` (`SAY`) və `public/js/core.js` (`YER`) siyahısına əlavə edin.
 
 **Stiker albomu:** ulduzlar brauzerdədir, istəyən kod alanda `albom` cədvəlinə düşür. Orada kod, cihaz nişanı ilə ulduz sayı və tarix var, ad və nömrə yoxdur. Hər cihaz öz sayını yazır, cəmi onların toplamıdır. 365 gün açılmayan albom silinir.

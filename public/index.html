@@ -9,7 +9,14 @@
 <meta name="theme-color" content="#FEFAF6">
 <link rel="preload" href="fonts/quicksand-latin-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/quicksand-latin-ext-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="img/ikon.svg" type="image/svg+xml">
+<link rel="icon" href="img/ikon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/ikon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Masterklass Azerbaijan">
+<meta property="og:description" content="Uşaqlar üçün yaradıcılıq dolu master-klasslar, ad günü tədbirləri və müsabiqələr. Metropark ƏTM, Bakı.">
+<meta property="og:image" content="/img/paylas.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/motion.css">
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("anim")</script>
@@ -20,7 +27,7 @@
 <span id="ust"></span>
 <div class="bar" id="bar">
   <header class="top">
-    <a class="logo" href="index.html" aria-label="Masterklass Azerbaijan, əsas səhifə"><svg class="logo-mark" viewBox="0 0 70 70" aria-hidden="true"><g fill="#FFC02E"><path d="M34 11c12-3 24 6 25 18 1 9-4 15-8 19L20 26c1-7 6-13 14-15z"/><circle cx="23" cy="8" r="4.2"/><circle cx="47" cy="7" r="3"/><circle cx="62" cy="52" r="3.4"/><path d="M22 9l6 9-5 3zM47 8l-3 8 5 1z"/></g><g fill="#E4469B"><path d="M20 24c9 6 21 14 32 23-4 6-11 10-19 9-12-1-20-11-19-21 1-4 3-8 6-11z"/><path d="M18 31L5 34c-4 1-4 7 1 7l12 1zM24 50l-5 11c-1 4 5 6 7 2l5-10zM41 52l5 11c2 4 8 1 6-3l-5-11z"/><circle cx="9" cy="50" r="2.8"/></g><g fill="#F47A4A"><path d="M20 24c4-4 9-6 13-3 8 6 16 14 19 26-10-6-24-14-32-23z"/><circle cx="11" cy="22" r="2.6"/></g></svg><span><b translate="no">Masterklass</b><i translate="no">Azerbaijan</i></span></a>
+    <a class="logo" href="index.html" aria-label="Masterklass Azerbaijan, əsas səhifə"><img class="logo-mark" src="img/loqo-k.webp" width="240" height="240" alt=""><span><b translate="no">Masterklass</b><i translate="no">Azerbaijan</i></span></a>
     <nav class="nav" id="nav" aria-label="Əsas menyu">
         <a href="index.html" aria-current="page">Əsas səhifə</a>
         <a href="master-klasslar.html">Master-klasslar</a>
@@ -175,6 +182,9 @@
       <label for="f-age">Uşağın yaşı<input id="f-age" name="yas" type="number" inputmode="numeric" min="3" max="16" required aria-describedby="e-age"><small id="e-age" role="alert"></small></label>
       <label for="f-count">Uşaq sayı<input id="f-count" name="say" type="number" inputmode="numeric" min="1" max="30" value="1" required aria-describedby="e-count"><small id="e-count" role="alert"></small></label>
     </div>
+    <fieldset class="adg"><legend>Ad günündə təbrik edək? <span>(istəyə bağlı)</span></legend>
+      <label for="f-usaq">Uşağın adı<input id="f-usaq" name="usaq" maxlength="60" aria-describedby="e-usaq"><small id="e-usaq" role="alert"></small></label>
+      <div class="two"><label for="f-gun">Gün<select id="f-gun" name="gun" aria-describedby="e-gun"></select></label><label for="f-ay">Ay<select id="f-ay" name="ay" aria-describedby="e-gun"></select></label></div><small id="e-gun" role="alert"></small></fieldset>
     <label class="tick" for="f-raz"><input id="f-raz" name="raziyam" type="checkbox" required aria-describedby="e-raz"><span>Uşağın valideyniyəm, məlumatların aşağıdakı şərtlərlə yazılmasına və saxlanmasına razıyam.</span></label>
     <details class="raz"><summary>Razılığın şərtləri</summary><ol id="raz-m"></ol></details>
     <small id="e-raz" role="alert"></small>

@@ -35,12 +35,13 @@ $('fan').onclick = (e) => {
 calendar(); show(true);
 }
 
-/* ---------- TƏKLİFLƏR: seç, uşaq sayını və yeri yaz, WhatsApp-da qiymət soruş. Heç nə saxlanmır ---------- */
+/* ---------- TƏKLİFLƏR: seç, uşaq sayını və yeri yaz, qiymət soruş. Ad və nömrə yazılsa, sorğu bazaya düşür; yazmadan da WhatsApp-a keçmək olur ---------- */
 if (TEKLIFLER.siyahi.length) {
   const { $, all, esc, icon, wa, replay } = MK, T = TEKLIFLER.siyahi, sec = new Set(), u = $('tk-u'), say = () => Math.min(500, Math.max(1, parseInt(u.value, 10) || 1));
   $('teklifler').hidden = false; $('tk-d').innerHTML = TEKLIFLER.daxil.map((d) => `<li>${icon('ok')}${esc(d)}</li>`).join('');
   $('tk-g').innerHTML = T.map((t, i) => `<button type="button" class="tk" data-t="${i}" aria-pressed="false"><span class="tk-p"><img src="${esc(t.sekil)}" width="840" height="750" loading="lazy" alt=""><i>${icon('ok')}</i></span><b>${esc(t.ad)}</b>${t.elave ? `<small>+ ${esc(t.elave)}</small>` : ''}</button>`).join('');
-  const link = () => { const y = $('tk-y').value.trim(); $('tk-wa').href = wa(`Salam! Bu master-klassların qiymətini öyrənmək istəyirəm:\n${[...sec].map((i) => `• ${T[i].ad}`).join('\n')}\nUşaq sayı: ${say()}${y ? `\nYer: ${y}` : ''}`); };
+  let acar = MK.uuid(), bilet = null, alindi = 0;
+  const link = () => { const y = $('tk-y').value.trim(); $('sr-kec').href = $('sr-wa').href = wa(`Salam! Bu master-klassların qiymətini öyrənmək istəyirəm:\n${[...sec].map((i) => `• ${T[i].ad}`).join('\n')}\nUşaq sayı: ${say()}${y ? `\nYer: ${y}` : ''}`); };
   const goster = () => {
     all('#tk-g .tk').forEach((b) => b.setAttribute('aria-pressed', sec.has(+b.dataset.t))); $('tk-0').hidden = sec.size > 0; $('tk-0').classList.remove('xe');
     const var_ = new Set(all('#tk-l li').map((l) => +l.dataset.t)); all('#tk-l li').forEach((l) => sec.has(+l.dataset.t) || l.remove());
@@ -51,7 +52,28 @@ if (TEKLIFLER.siyahi.length) {
   $('tk-g').onclick = (e) => { const b = e.target.closest('.tk'); if (!b) return; const i = +b.dataset.t; sec.has(i) ? sec.delete(i) : (sec.add(i), replay(b, 'pop')); goster(); };
   $('tk-l').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; sec.delete(+b.parentElement.dataset.t); goster(); $('tk-g').querySelector(`[data-t="${b.parentElement.dataset.t}"]`)?.focus({ preventScroll: true }); };
   $('tk-v').addEventListener('click', (e) => { const n = e.target.closest('[data-n]'); if (n) { u.value = Math.min(500, Math.max(1, say() + +n.dataset.n)); link(); } });
-  $('tk-v').oninput = link; u.onblur = () => { u.value = say(); link(); }; $('tk-v').onsubmit = (e) => { e.preventDefault(); $('tk-wa').click(); };
-  $('tk-wa').onclick = (e) => { if (sec.size) return; e.preventDefault(); $('tk-0').textContent = 'Əvvəl ən azı bir master-klass seçin.'; $('tk-0').classList.add('xe'); replay($('tk-0'), 'shake'); };
+  $('tk-v').oninput = link; u.onblur = () => { u.value = say(); link(); }; $('tk-v').onsubmit = (e) => { e.preventDefault(); qiymet(); };
+  const D = $('sr'), F = $('sr-f'), S = { ad: $('sr-ad'), telefon: $('sr-tel'), raziyam: $('sr-raz') }, xeta = (el, m = '') => { el.setAttribute('aria-invalid', !!m); $(el.id.replace('sr-', 'sr-e-')).textContent = m; };
+  const qiymet = () => {
+    if (!sec.size) { $('tk-0').textContent = 'Əvvəl ən azı bir master-klass seçin.'; $('tk-0').classList.add('xe'); return replay($('tk-0'), 'shake'); }
+    link(); acar = MK.uuid(); alindi = Date.now(); bilet = MK.bilet(); $('sr-s').textContent = `${[...sec].map((i) => T[i].ad).join(', ')}. ${say()} uşaq.`; F.hidden = false; $('sr-ok').hidden = true; $('sr-e').textContent = ''; Object.values(S).forEach((el) => xeta(el)); D.showModal();
+  };
+  $('sr-m').innerHTML = RAZILIQ.sorgu.bendler.map((b) => `<li>${esc(b)}</li>`).join(''); D.addEventListener('click', (e) => e.target === D && D.close());
+  F.oninput = (e) => { const el = Object.values(S).find((x) => x === e.target); if (el) xeta(el); $('sr-e').textContent = ''; };
+  F.onsubmit = async (e) => {
+    e.preventDefault(); const go = $('sr-go'); if (go.disabled) return; const ad = S.ad.value.trim();
+    xeta(S.ad, ad.length < 2 ? 'Adınızı yazın.' : ''); xeta(S.telefon, MK.telOk(S.telefon.value) ? '' : 'Nömrəni tam yazın, məsələn 055 123 45 67.'); xeta(S.raziyam, S.raziyam.checked ? '' : 'Razılıq işarəsini qoyun və ya yazmadan WhatsApp-a keçin.');
+    const bad = Object.values(S).filter((el) => el.getAttribute('aria-invalid') === 'true'); if (bad.length) { bad[0].focus(); bad.forEach((el) => replay(el, 'shake')); return; }
+    go.disabled = true; go.classList.add('gozle');
+    try {
+      let b = await bilet; if (!b) { alindi = Date.now(); b = await (bilet = MK.bilet()); } if (!window.MKDEMO) await new Promise((r) => setTimeout(r, Math.max(0, alindi + 2300 - Date.now()))); // server 2 saniyədən tez göndərilən formanı robot sayır
+      await MK.post('sorgu', { ad, telefon: S.telefon.value, teklif: [...sec].map((i) => T[i].ad), say: say(), yer: $('tk-y').value.trim(), raziyam: true, versiya: RAZILIQ.sorgu.versiya, bilet: b, reklam: $('sr-rek').checked, sirket: $('sr-sir').value, acar });
+      $('sr-t').textContent = window.MKDEMO ? 'Az qaldı!' : 'Sorğunuz çatdı!'; $('sr-n').textContent = window.MKDEMO ? 'Bu, saytın sınaq nüsxəsidir, sorğu studiyaya getməyib. Qiyməti WhatsApp-da soruşun.' : `Qiyməti ${S.telefon.value.trim()} nömrəsinə WhatsApp-da yazacağıq. Tələsirsinizsə, indi özünüz yazın.`;
+      F.hidden = true; $('sr-ok').hidden = false; $('sr-t').focus(); bilet = null;
+    } catch (x) {
+      if (/köhnəlib|artıq göndərilib/.test(x.message)) bilet = null;
+      if (S[x.sahe]) { xeta(S[x.sahe], x.message); S[x.sahe].focus(); } else $('sr-e').textContent = x.message;
+    } finally { go.disabled = false; go.classList.remove('gozle'); }
+  };
   goster(); if (location.hash === '#teklifler') requestAnimationFrame(() => $('teklifler').scrollIntoView({ behavior: 'instant' }));
 }

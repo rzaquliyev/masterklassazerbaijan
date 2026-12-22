@@ -37,15 +37,23 @@ document.addEventListener('click', (e) => {
 document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => e.target === d && d.close()));
 const uuid = () => crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
 $('raz-m').innerHTML = RAZILIQ.bendler.map((b) => `<li>${esc(b)}</li>`).join('');
+$('f-gun').innerHTML = '<option value="">–</option>' + [...Array(31)].map((_, i) => `<option value="${String(i + 1).padStart(2, 0)}">${i + 1}</option>`).join('');
+$('f-ay').innerHTML = '<option value="">–</option>' + AYLAR.map((a, i) => `<option value="${String(i + 1).padStart(2, 0)}">${a}</option>`).join('');
+/* Ad günü istəyə bağlıdır: ya tam yazılır, ya heç yazılmır */
+const adGunu = () => {
+  const g = $('f-gun').value, a = $('f-ay').value, u = $('f-usaq').value.trim(), el = (g || a) && !u ? $('f-usaq') : !g !== !a || (g && +g > new Date(Date.UTC(2024, +a, 0)).getUTCDate()) ? (g ? $('f-ay') : $('f-gun')) : null;
+  $('e-usaq').textContent = el?.id === 'f-usaq' ? 'Uşağın adını da yazın.' : ''; $('e-gun').textContent = el && el.id !== 'f-usaq' ? (g && a ? 'Bu ayda belə gün yoxdur.' : 'Günü və ayı birlikdə seçin.') : '';
+  ['f-usaq', 'f-gun', 'f-ay'].forEach((i) => $(i).setAttribute('aria-invalid', $(i) === el)); return el;
+};
 let bilet = null, acar = uuid(); // eyni açarla iki dəfə göndərilən forma bir dəfə yazılır
 const yer = () => { $('f-yer').textContent = yerMetn(aciq.find((t) => t.id == $('f-class').value), +$('f-count').value || 1); };
 const XETA = { 'f-name': 'Adınızı yazın.', 'f-tel': 'Nömrəni tam yazın, məsələn 055 123 45 67.', 'f-age': '3 ilə 16 arasında yazın.', 'f-count': '1 ilə 30 arasında yazın.', 'f-raz': 'Davam etmək üçün razılıq işarəsini qoyun.' };
 const telOk = (v) => { const n = v.replace(/\D/g, '').length; return n >= 9 && n <= 15; };
 const mark = (el, bad, m) => { el.setAttribute('aria-invalid', bad); $(el.id.replace('f-', 'e-')).textContent = bad ? m || XETA[el.id] : ''; };
-form.oninput = (e) => { XETA[e.target.id] && mark(e.target, false); $('e-form').textContent = ''; yer(); };
+form.oninput = (e) => { XETA[e.target.id] && mark(e.target, false); if (e.target.closest('.adg') && document.querySelector('.adg [aria-invalid=true]')) adGunu(); $('e-form').textContent = ''; yer(); };
 form.onsubmit = async (e) => {
   e.preventDefault(); const go = $('f-go'); if (go.disabled) return;
-  const bad = Object.keys(XETA).map($).filter((el) => { const no = !(el.checkValidity() && el.value.trim()) || (el.id === 'f-tel' && !telOk(el.value)); mark(el, no); return no; });
+  const bad = Object.keys(XETA).map($).filter((el) => { const no = !(el.checkValidity() && el.value.trim()) || (el.id === 'f-tel' && !telOk(el.value)); mark(el, no); return no; }); { const x = adGunu(); if (x) bad.splice(bad.findIndex((e) => e.id === 'f-raz') + 1 ? bad.findIndex((e) => e.id === 'f-raz') : bad.length, 0, x); }
   if (bad.length) {
     bad[0].focus();
     for (const el of bad) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
@@ -57,7 +65,7 @@ form.onsubmit = async (e) => {
   try {
     /* Bilet formanın açıldığını sübut edir. Yenisi alınıbsa, server 2 saniyə gözlədir. */
     let bl = bilet && await bilet; if (!bl) { bl = await (bilet = MK.bilet()); if (!window.MKDEMO) await new Promise((r) => setTimeout(r, 2200)); }
-    const r = await MK.post('yazil', { nov: t ? 'tedbir' : 'adgunu', tedbir_id: t?.id, ad, telefon: $('f-tel').value, yas: +y, say: +n, raziyam: $('f-raz').checked, versiya: RAZILIQ.versiya, bilet: bl, reklam: $('f-rek').checked, sirket: $('f-sir').value, acar });
+    const r = await MK.post('yazil', { nov: t ? 'tedbir' : 'adgunu', tedbir_id: t?.id, ad, telefon: $('f-tel').value, yas: +y, say: +n, usaq: $('f-usaq').value.trim(), dogum: $('f-gun').value && `${$('f-ay').value}-${$('f-gun').value}`, raziyam: $('f-raz').checked, versiya: RAZILIQ.versiya, bilet: bl, reklam: $('f-rek').checked, sirket: $('f-sir').value, acar });
     $('done-t').textContent = r.hal === 'gozleme' ? 'Gözləmə siyahısındasınız' : t ? 'Yazıldınız!' : 'Sorğunuz çatdı!';
     $('sum').textContent = r.hal === 'gozleme' ? `${tedbir}\nHazırda yer yoxdur. Yer açılanda sizə yazacağıq.\nKodunuz: ${r.kod}` : t ? `${tedbir}\nKodunuz: ${r.kod}\n\nTəsdiq üçün kodu WhatsApp-da göndərin.` : 'Gün və proqram üçün sizinlə əlaqə saxlayacağıq. Daha tez cavab üçün WhatsApp-da yazın.';
     if (window.MKDEMO) { $('done-t').textContent = 'Az qaldı!'; $('sum').textContent = `${tedbir}\n\nBu, saytın sınaq nüsxəsidir: yeriniz hələ tutulmayıb. Yazılmaq üçün mesajı WhatsApp-da göndərin.`; }
@@ -110,6 +118,6 @@ const watch = (r = document) => all('[data-in]:not(.in)', r).forEach((e) => anim
 /* ---------- Düymənin rəngi toxunduğun yerdən yayılır ---------- */
 addEventListener('pointerover', (e) => { const b = e.target.closest?.('.btn'); if (!b || b.contains(e.relatedTarget)) return; const r = b.getBoundingClientRect(); b.style.setProperty('--x', `${e.clientX - r.left}px`); b.style.setProperty('--y', `${e.clientY - r.top}px`); });
 
-Object.assign(MK, { icon, gun, yas, siyahi, aciq, wa, menu, watch, count: (q, r) => all(q, r).forEach((e, i) => e.style.setProperty('--i', i)) });
+Object.assign(MK, { telOk, uuid, icon, gun, yas, siyahi, aciq, wa, menu, watch, count: (q, r) => all(q, r).forEach((e, i) => e.style.setProperty('--i', i)) });
 addEventListener('DOMContentLoaded', () => setTimeout(watch));
 }

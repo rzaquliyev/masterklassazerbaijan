@@ -9,7 +9,14 @@
 <meta name="theme-color" content="#FEFAF6">
 <link rel="preload" href="fonts/quicksand-latin-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/quicksand-latin-ext-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="img/ikon.svg" type="image/svg+xml">
+<link rel="icon" href="img/ikon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/ikon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Master-klasslar | Masterklass Azerbaijan">
+<meta property="og:description" content="4–12 yaş üçün mətbəx, gil, rəsm və elm master-klassları. Təqvimdən günü seçin və yazılın.">
+<meta property="og:image" content="/img/paylas.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="css/pages.css">
@@ -21,7 +28,7 @@
 <span id="ust"></span>
 <div class="bar" id="bar">
   <header class="top">
-    <a class="logo" href="index.html" aria-label="Masterklass Azerbaijan, əsas səhifə"><svg class="logo-mark" viewBox="0 0 70 70" aria-hidden="true"><g fill="#FFC02E"><path d="M34 11c12-3 24 6 25 18 1 9-4 15-8 19L20 26c1-7 6-13 14-15z"/><circle cx="23" cy="8" r="4.2"/><circle cx="47" cy="7" r="3"/><circle cx="62" cy="52" r="3.4"/><path d="M22 9l6 9-5 3zM47 8l-3 8 5 1z"/></g><g fill="#E4469B"><path d="M20 24c9 6 21 14 32 23-4 6-11 10-19 9-12-1-20-11-19-21 1-4 3-8 6-11z"/><path d="M18 31L5 34c-4 1-4 7 1 7l12 1zM24 50l-5 11c-1 4 5 6 7 2l5-10zM41 52l5 11c2 4 8 1 6-3l-5-11z"/><circle cx="9" cy="50" r="2.8"/></g><g fill="#F47A4A"><path d="M20 24c4-4 9-6 13-3 8 6 16 14 19 26-10-6-24-14-32-23z"/><circle cx="11" cy="22" r="2.6"/></g></svg><span><b translate="no">Masterklass</b><i translate="no">Azerbaijan</i></span></a>
+    <a class="logo" href="index.html" aria-label="Masterklass Azerbaijan, əsas səhifə"><img class="logo-mark" src="img/loqo-k.webp" width="240" height="240" alt=""><span><b translate="no">Masterklass</b><i translate="no">Azerbaijan</i></span></a>
     <nav class="nav" id="nav" aria-label="Əsas menyu">
         <a href="index.html">Əsas səhifə</a>
         <a href="master-klasslar.html" aria-current="page">Master-klasslar</a>
@@ -58,9 +65,24 @@
     <div class="num"><span id="l-tku">Uşaq sayı</span><div role="group" aria-labelledby="l-tku"><button type="button" data-n="-1" aria-label="Azalt"><svg class="ic " viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128Z"/></svg></button><input id="tk-u" inputmode="numeric" maxlength="3" value="10" aria-labelledby="l-tku"><button type="button" data-n="1" aria-label="Artır"><svg class="ic " viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></svg></button></div></div>
     <label for="tk-y">Harada keçirilsin?<input id="tk-y" maxlength="80" placeholder="məsələn, sizin studiyada…"></label>
     <div class="tk-d"><b>Hər birinə daxildir</b><ul id="tk-d"></ul></div>
-    <a class="btn coral" id="tk-wa" target="_blank" rel="noopener"><svg class="ic " viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M187.3,159.06A36.09,36.09,0,0,1,152,188a84.09,84.09,0,0,1-84-84A36.09,36.09,0,0,1,96.94,68.7,12,12,0,0,1,110,75.1l11.48,23a12,12,0,0,1-.75,12l-8.52,12.78a44.56,44.56,0,0,0,20.91,20.91l12.78-8.52a12,12,0,0,1,12-.75l23,11.48A12,12,0,0,1,187.3,159.06ZM236,128A108,108,0,0,1,78.77,224.15L46.34,235A20,20,0,0,1,21,209.66l10.81-32.43A108,108,0,1,1,236,128Zm-24,0A84,84,0,1,0,55.27,170.06a12,12,0,0,1,1,9.81l-9.93,29.79,29.79-9.93a12.1,12.1,0,0,1,3.8-.62,12,12,0,0,1,6,1.62A84,84,0,0,0,212,128Z"/></svg>Qiymət soruş</a><p class="tk-q">Qiymət seçilən master-klassdan, uşaq sayından və yerdən asılıdır.</p></form>
+    <button class="btn coral" id="tk-qs" type="submit">Qiymət soruş<svg class="ic " viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></button><p class="tk-q">Qiymət seçilən master-klassdan, uşaq sayından və yerdən asılıdır.</p></form>
   <div class="tk-m" id="tk-m" hidden><span id="tk-ms"></span><a class="btn coral" href="#tk-v">Davam et<svg class="ic " viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></a></div>
 </section>
+<dialog class="modal" id="sr" aria-labelledby="sr-h">
+  <button class="close" type="button" data-close aria-label="Bağla"><svg class="ic " viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></button>
+  <form id="sr-f" novalidate autocomplete="off"><h2 id="sr-h">Qiyməti sizə yazaq</h2><p class="sr-s" id="sr-s"></p>
+    <label for="sr-ad">Adınız<input id="sr-ad" autocomplete="name" maxlength="80" aria-describedby="sr-e-ad"><small id="sr-e-ad" role="alert"></small></label>
+    <label for="sr-tel">WhatsApp nömrəniz<input id="sr-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="055 123 45 67" maxlength="30" aria-describedby="sr-e-tel"><small id="sr-e-tel" role="alert"></small></label>
+    <label class="tick" for="sr-raz"><input id="sr-raz" type="checkbox" aria-describedby="sr-e-raz"><span>Adımın və nömrəmin aşağıdakı şərtlərlə yazılmasına razıyam.</span></label>
+    <details class="raz"><summary>Razılığın şərtləri</summary><ol id="sr-m"></ol></details><small id="sr-e-raz" role="alert"></small>
+    <label class="tick" for="sr-rek"><input id="sr-rek" type="checkbox"><span>Yeni tədbir və endirimlər barədə WhatsApp-da mənə yazın.</span></label>
+    <label class="gz" aria-hidden="true">Şirkət<input id="sr-sir" tabindex="-1" autocomplete="off"></label>
+    <small id="sr-e" role="alert"></small>
+    <button class="btn coral" type="submit" id="sr-go">Sorğunu göndər<svg class="ic " viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></svg></button>
+    <a class="back" id="sr-kec" target="_blank" rel="noopener">Yazmadan WhatsApp-a keç</a>
+  </form>
+  <div id="sr-ok" hidden><h2 id="sr-t" tabindex="-1">Sorğunuz çatdı!</h2><p class="sr-s" id="sr-n"></p><a class="btn coral" id="sr-wa" target="_blank" rel="noopener"><svg class="ic " viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M187.3,159.06A36.09,36.09,0,0,1,152,188a84.09,84.09,0,0,1-84-84A36.09,36.09,0,0,1,96.94,68.7,12,12,0,0,1,110,75.1l11.48,23a12,12,0,0,1-.75,12l-8.52,12.78a44.56,44.56,0,0,0,20.91,20.91l12.78-8.52a12,12,0,0,1,12-.75l23,11.48A12,12,0,0,1,187.3,159.06ZM236,128A108,108,0,0,1,78.77,224.15L46.34,235A20,20,0,0,1,21,209.66l10.81-32.43A108,108,0,1,1,236,128Zm-24,0A84,84,0,1,0,55.27,170.06a12,12,0,0,1,1,9.81l-9.93,29.79,29.79-9.93a12.1,12.1,0,0,1,3.8-.62,12,12,0,0,1,6,1.62A84,84,0,0,0,212,128Z"/></svg>WhatsApp-da yaz</a><button class="back" type="button" data-close>Bağla</button></div>
+</dialog>
 <section class="fanwrap" aria-labelledby="fan-h">
   <div class="mid" data-in><h2 id="fan-h">Nə düzəltmək istəyir?</h2><svg class="brush" viewBox="0 0 118 12" aria-hidden="true"><path d="M1 8.500C30 2.500 72 .5 115 1.600c3 .1 3 1.900 0 2.200-28 .6-52 2.500-73 5 22-1 44-1 66 1.600-24-.8-52-1-76 .8-12 .8-24 2-30 .5-3-.6-3-2.500-1-3.200z" fill="#FFC93C"/></svg></div>
   <div class="fan" id="fan" data-in>
@@ -107,6 +129,9 @@
       <label for="f-age">Uşağın yaşı<input id="f-age" name="yas" type="number" inputmode="numeric" min="3" max="16" required aria-describedby="e-age"><small id="e-age" role="alert"></small></label>
       <label for="f-count">Uşaq sayı<input id="f-count" name="say" type="number" inputmode="numeric" min="1" max="30" value="1" required aria-describedby="e-count"><small id="e-count" role="alert"></small></label>
     </div>
+    <fieldset class="adg"><legend>Ad günündə təbrik edək? <span>(istəyə bağlı)</span></legend>
+      <label for="f-usaq">Uşağın adı<input id="f-usaq" name="usaq" maxlength="60" aria-describedby="e-usaq"><small id="e-usaq" role="alert"></small></label>
+      <div class="two"><label for="f-gun">Gün<select id="f-gun" name="gun" aria-describedby="e-gun"></select></label><label for="f-ay">Ay<select id="f-ay" name="ay" aria-describedby="e-gun"></select></label></div><small id="e-gun" role="alert"></small></fieldset>
     <label class="tick" for="f-raz"><input id="f-raz" name="raziyam" type="checkbox" required aria-describedby="e-raz"><span>Uşağın valideyniyəm, məlumatların aşağıdakı şərtlərlə yazılmasına və saxlanmasına razıyam.</span></label>
     <details class="raz"><summary>Razılığın şərtləri</summary><ol id="raz-m"></ol></details>
     <small id="e-raz" role="alert"></small>

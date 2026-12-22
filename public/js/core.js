@@ -92,11 +92,11 @@ window.MK = (() => {
   const ac_ = () => { const i = ilk('baxis'); say([{ nov: 'baxis', ad: sehife, ilk: i }, ...(i ? [{ nov: 'menbe', ad: menbe() }, { nov: 'cihaz', ad: matchMedia('(pointer: coarse)').matches ? 'telefon' : 'komputer' }] : [])]); };
   if (document.visibilityState === 'visible') ac_(); else document.addEventListener('visibilitychange', ac_, { once: true });
   /* WhatsApp düyməsinin hansı olduğu */
-  const YER = [['#tk-wa', 'teklif'], ['#wa', 'qeydiyyat'], ['#e-form a', 'qeydiyyat-xeta'], ['#bd-wa', 'devetname'], ['#yr-wa', 'yarisma'], ['#s-wa', 'aciqca'], ['#ch-wa', 'sual'], ['.mk-card a, .fan-m a', 'tarix'], ['.q-sil a', 'foto'], ['.ways a', 'elaqe']];
+  const YER = [['#sr-wa,#sr-kec', 'teklif'], ['#wa', 'qeydiyyat'], ['#e-form a', 'qeydiyyat-xeta'], ['#bd-wa', 'devetname'], ['#yr-wa', 'yarisma'], ['#s-wa', 'aciqca'], ['#ch-wa', 'sual'], ['.mk-card a, .fan-m a', 'tarix'], ['.q-sil a', 'foto'], ['.ways a', 'elaqe']];
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented) return; if (e.target.closest?.('[data-open]')) return say([{ nov: 'forma', ad: 'acildi' }]);
     const a = e.target.closest?.('a[href]'); if (!a) return; const h = a.href, k = h.startsWith('tel:') ? 'zeng' : /instagram\.com/.test(h) ? 'instagram' : /google\.[a-z.]+\/maps/.test(h) ? 'xerite' : '';
-    if (/^https:\/\/wa\.me\/\d/.test(h)) say([{ nov: 'wa', ad: YER.find(([s]) => a.matches(s))?.[1] || 'diger', ilk: ilk('wa') }, ...(a.id === 'tk-wa' ? [...document.querySelectorAll('#tk-g [aria-pressed=true] b')].map((b) => ({ nov: 'teklif', ad: b.textContent })) : [])]);
+    if (/^https:\/\/wa\.me\/\d/.test(h)) say([{ nov: 'wa', ad: YER.find(([s]) => a.matches(s))?.[1] || 'diger', ilk: ilk('wa') }, ...(a.id === 'sr-kec' ? [...document.querySelectorAll('#tk-g [aria-pressed=true] b')].map((b) => ({ nov: 'teklif', ad: b.textContent })) : [])]);
     else if (k) say([{ nov: 'klik', ad: k }]);
   });
   return { post, bilet, $, all, anim, clamp, esc, get, set, replay, tone, sfx, soundBtn, burst, stars, addStars, sum, fullscreen, albom, albomYaz, kodSade, kodGoster };

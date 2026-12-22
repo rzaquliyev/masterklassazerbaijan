@@ -75,7 +75,9 @@ export async function server({ db, prod = process.env.NODE_ENV === 'production',
   panel.use(fayllar);
   app.use(`/${yol}`, panel);
 
-  app.get('/', (req, res) => res.sendFile(path.join(PUBLIC, 'index.html'), { headers: { 'Cache-Control': 'no-cache' } }));
+  /* WhatsApp və Instagram paylaşma şəklini yalnız tam ünvanla oxuyur, ona görə domen səhifəyə burada yazılır */
+  const KOKU = prod ? `https://${domen[0]}` : '', SEHIFE = new Map(fs.readdirSync(PUBLIC).filter((f) => f.endsWith('.html') && f !== '404.html').map((f) => [f, fs.readFileSync(path.join(PUBLIC, f), 'utf8').replace('content="/img/paylas.jpg"', `content="${KOKU}/img/paylas.jpg"`)]));
+  app.use((req, res, next) => { const f = req.path === '/' ? 'index.html' : req.path.slice(1).replace(/\.html$/, '') + '.html'; if (!['GET', 'HEAD'].includes(req.method) || !SEHIFE.has(f)) return next(); res.set('Cache-Control', 'no-cache').type('html').send(SEHIFE.get(f)); });
   app.use(fayllar);
   app.use(express.static(PUBLIC, { extensions: ['html'], index: false, redirect: false, setHeaders: (res, f) => f.endsWith('.html') && res.set('Cache-Control', 'no-cache') }));
   app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC, '404.html')));
