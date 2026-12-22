@@ -1,6 +1,6 @@
 /* OYUN VƏ BONUS: vərəqlənən albom. 3 ulduz = 1 stiker. Bonus qaydaları js/data.js faylındadır. */
 {
-const { $, all, esc, stars, get, set, anim, sfx, replay } = MK, n = stars(), lazim = BONUS.ulduz;
+const { $, all, esc, stars, get, set, anim, sfx, replay, icon, albom, albomYaz, kodSade, kodGoster } = MK, lazim = BONUS.ulduz; let n = stars();
 /* Vərəqləmək: vərəq dönəndə məzmun yarı yolda dəyişir */
 const tabs = all('.tabs button'), sp = all('.spread'), leaf = $('leaf'); let now = 0, busy = false;
 function go(k, quiet) {
@@ -12,12 +12,46 @@ function go(k, quiet) {
 tabs.forEach((t, i) => { t.onclick = () => go(i); });
 document.querySelector('.tabs').addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const k = (now + d + 3) % 3; go(k); tabs[k].focus(); } });
 /* Stikerlər */
-const st = [...$('stk').content.children], var_ = Math.min(st.length, n / 3 | 0);
+const st = [...$('stk').content.children]; let var_ = 0;
 const slot = (s, i) => `<li>${i < var_ ? `<button type="button" style="--c:${s.dataset.c};--i:${i % 6};--r:${(i * 37 % 19) - 9}" aria-label="${s.dataset.n} stikeri">${s.innerHTML}</button>${s.dataset.n}` : `<i>${s.innerHTML}</i>${s.dataset.n}`}</li>`;
-$('sl0').innerHTML = st.slice(0, 6).map((s, i) => slot(s, i)).join(''); $('sl1').innerHTML = st.slice(6).map((s, i) => slot(s, i + 6)).join('');
-$('st-p').textContent = var_ === st.length ? `Bütün stikerlər səndədir! ${n} ulduz toplamısan.` : n ? `${n} ulduzun var. Növbəti stikerə ${3 - n % 3} ulduz qalıb.` : 'Hər 3 ulduza bir stiker açılır. Oyna və albomu doldur.';
-all('.slots button').forEach((b) => { b.onclick = () => { sfx.pop(); b.animate([{ rotate: '0deg' }, { rotate: '-16deg' }, { rotate: '12deg' }, { rotate: '0deg' }], 420); }; });
-$('dip').disabled = n < lazim; $('dip-p').textContent = n >= lazim ? 'Diplomun hazırdır, adını yaz!' : `Diploma ${lazim - n} ulduz qalıb.`;
+function stikerler() {
+  n = stars(); var_ = Math.min(st.length, n / 3 | 0);
+  $('sl0').innerHTML = st.slice(0, 6).map((s, i) => slot(s, i)).join(''); $('sl1').innerHTML = st.slice(6).map((s, i) => slot(s, i + 6)).join('');
+  $('st-p').textContent = var_ === st.length ? `Bütün stikerlər səndədir! ${n} ulduz toplamısan.` : n ? `${n} ulduzun var. Növbəti stikerə ${3 - n % 3} ulduz qalıb.` : 'Hər 3 ulduza bir stiker açılır. Oyna və albomu doldur.';
+  $('dip').disabled = n < lazim; $('dip-p').textContent = n >= lazim ? 'Diplomun hazırdır, adını yaz!' : `Diploma ${lazim - n} ulduz qalıb.`; alb();
+}
+for (const u of ['sl0', 'sl1']) $(u).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; sfx.pop(); b.animate([{ rotate: '0deg' }, { rotate: '-16deg' }, { rotate: '12deg' }, { rotate: '0deg' }], 420); };
+
+/* Albom kodu: stikerlər başqa telefonda da açılsın */
+const link = (k) => `${location.origin}${location.pathname}#albom-${kodGoster(k)}`; let xeb = '';
+function alb() {
+  const a = albom(), varsa = `<button class="alb-l" type="button" data-alb="ac">${a ? 'Başqa kod yaz' : 'Kodum var'}</button>`;
+  $('alb').innerHTML = `${a ? `<p>Albomun kodu <b class="alb-k" translate="no">${kodGoster(a.kod)}</b></p><p class="alb-i">Başqa telefonda bu kodla açın. İtməsin deyə özünüzə göndərin.</p><div class="alb-d"><a class="btn coral" href="https://wa.me/?text=${encodeURIComponent(`Stiker albomumuzun kodu: ${kodGoster(a.kod)}\nAçmaq üçün: ${link(a.kod)}`)}" target="_blank" rel="noopener">${icon('wa')}Özümə göndər</a><button class="btn line" type="button" data-alb="suret">${icon('suret')}Kodu köçür</button></div>${varsa}`
+    : n >= 3 ? `<p><b>Stikerlər itməsin</b></p><p class="alb-i">Albom indi yalnız bu brauzerdədir. Kod alın, başqa telefonda da açılsın. Ad və nömrə lazım deyil.</p><div class="alb-d"><button class="btn coral" type="button" data-alb="yarat">Kod al${icon('go')}</button>${varsa}</div>` : `<div class="alb-d"><span class="alb-i">Başqa telefonda albomunuz var?</span>${varsa}</div>`}<p class="alb-x" role="status">${esc(xeb)}</p>`;
+}
+const yaz = (m) => { xeb = m; const x = document.querySelector('.alb-x'); if (x) x.textContent = m; };
+$('alb').onclick = async (e) => {
+  const b = e.target.closest('[data-alb]'); if (!b) return; const k = b.dataset.alb;
+  if (k === 'ac') { pen(); return; }
+  if (k === 'suret') { try { await navigator.clipboard.writeText(kodGoster(albom().kod)); yaz('Kod köçürüldü.'); } catch { yaz('Köçürülmədi. Kodu özünüz yazın.'); } return; }
+  b.disabled = true; try { await albomYaz(); sfx.pick(); xeb = ''; stikerler(); $('alb').querySelector('a').focus({ preventScroll: true }); } catch (x) { yaz(x.message); b.disabled = false; }
+};
+const pen = (k = '') => { $('alb-k').value = k; $('alb-e').textContent = ''; $('alb-n').hidden = !albom(); $('albd').showModal(); if (!k) $('alb-k').focus(); };
+$('alb-k').oninput = () => { $('alb-e').textContent = ''; };
+async function acKod(k) { await albomYaz(k); sfx.win(); xeb = `Albom açıldı: ${stars()} ulduz.`; stikerler(); go(1, true); }
+$('albf').onsubmit = async (e) => {
+  e.preventDefault(); const b = e.target.querySelector('.btn'), k = kodSade($('alb-k').value); if (b.disabled) return; if (!/^[A-Z]{3}[2-9A-Z]{6}$/.test(k)) { $('alb-e').textContent = 'Kod 9 işarədir, məsələn AYI-7K2P9M.'; $('alb-k').focus(); return; }
+  b.disabled = true; try { await acKod(k); $('albd').close(); } catch (x) { $('alb-e').textContent = x.message; } finally { b.disabled = false; }
+};
+stikerler();
+/* Linklə gələn albom: burada başqa albom yoxdursa, özü açılır */
+function unvan() {
+  const m = location.hash.match(/^#albom-([\w-]+)$/); if (location.hash === '#stikerler') return go(1, true); if (!m) return false;
+  history.replaceState(null, '', location.pathname + location.search); const k = kodSade(m[1]), a = albom(); go(1, true); if (a && a.kod !== k) return pen(kodGoster(k)); acKod(k).catch((x) => { pen(kodGoster(k)); $('alb-e').textContent = x.message; }); return true;
+}
+addEventListener('hashchange', unvan); if (unvan() !== true && albom()) albomYaz().then(() => stars() !== n && stikerler(), () => albom() || stikerler());
+/* Oyundan "geri" ilə qayıdanda yeni ulduzlar görünsün */
+addEventListener('pageshow', (e) => { if (e.persisted) stikerler(); });
 /* Palitra kartı: hər gəliş bir boya */
 {
   const G = BONUS.kart.gelis, P = [[96, 214], [74, 142], [118, 78], [196, 52], [282, 66], [344, 122], [372, 196]], C = ['#EE3F55', '#2F93DB', '#FFC62E', '#4FB89F', '#8B5BD6', '#F98A2B', '#F08FB4'];

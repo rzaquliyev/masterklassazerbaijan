@@ -48,7 +48,9 @@ window.MK = (() => {
 
   /* Oyun ulduzları: hər oyunun ən yaxşı nəticəsi yox, hamısının cəmi */
   const stars = () => get('ulduz', 0);
-  const addStars = (n) => { set('ulduz', stars() + n); return stars(); };
+  const albom = () => get('albom', null);
+  let gt = 0;
+  const addStars = (n) => { set('ulduz', stars() + n); const a = albom(); if (a && n) { a.oz += n; set('albom', a); clearTimeout(gt); gt = setTimeout(() => { gt = 0; albomYaz().catch(() => {}); }, 1200); } return stars(); };
   const sum = stars;
 
   /* Tam ekran: iPhone-da brauzer icazə vermir, ona görə orada səhifənin özü ekranı doldurur */
@@ -61,9 +63,22 @@ window.MK = (() => {
   const bilet = async () => { if (window.MKDEMO) return ''; try { return (await (await fetch('/api/bilet')).json()).bilet; } catch { return ''; } };
   const post = async (yol, govde) => {
     if (window.MKDEMO) return window.MKDEMO.api('POST', yol, govde);
-    let r, d; try { r = await fetch(`/api/${yol}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-mk': '1' }, body: JSON.stringify(govde) }); d = await r.json(); } catch { throw new Error('Sorğu getmədi. İnterneti yoxlayıb yenidən göndərin.'); }
+    let r, d; try { r = await fetch(`/api/${yol}`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'x-mk': '1' }, body: JSON.stringify(govde) }); d = await r.json(); } catch { throw new Error('Sorğu getmədi. İnterneti yoxlayıb yenidən göndərin.'); }
     if (!r.ok) throw Object.assign(new Error(d.xeta), { sahe: d.sahe }); return d;
   };
+  /* STİKER ALBOMU. Kod serverdədir, "oz" bu cihazda qazanılan ulduzdur. Kodsuz çağırılsa: albom varsa yenilənir, yoxdursa yenisi yaranır */
+  const kodSade = (s) => String(s).replace(/[İı]/g, 'I').toUpperCase().replace(/[^A-Z0-9]/g, ''), kodGoster = (k) => `${k.slice(0, 3)}-${k.slice(3)}`;
+  const albomYaz = async (kod) => {
+    const e = albom(), a = e && (!kod || e.kod === kod) ? e : { kod, cihaz: [...crypto.getRandomValues(new Uint8Array(5))].map((b) => b.toString(16).padStart(2, '0')).join(''), oz: e ? 0 : stars() };
+    let r; try { r = await post('albom', { ...(a.kod ? { kod: a.kod } : {}), cihaz: a.cihaz, oz: a.oz }); } catch (x) { if (a === e && x.sahe === 'kod') set('albom', null); throw x; }
+    const indi = albom(), artan = e && indi?.kod === r.kod ? indi.oz - a.oz : e ? 0 : stars() - a.oz; /* sorğu gedərkən qazanılan */ set('albom', { kod: r.kod, cihaz: a.cihaz, oz: a.oz + Math.max(0, artan) }); set('ulduz', r.ulduz + Math.max(0, artan)); return r;
+  };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && gt) { clearTimeout(gt); gt = 0; albomYaz().catch(() => {}); } });
+  if ($('card')) { /* oyun səhifəsi */
+    if (albom()) albomYaz().then(() => { if ($('st')) $('st').textContent = stars(); }, () => {});
+    new MutationObserver(() => { if (!albom() && stars() >= 3 && !$('card').querySelector('.alb-y')) $('card').insertAdjacentHTML('beforeend', '<a class="alb-y" href="oyunlar.html#stikerler">Yeni stikerin var! Albomunu saxla ki, itməsin</a>'); }).observe($('card'), { childList: true });
+  }
+
   /* STATİSTİKA: yalnız ümumi say gedir (səhifə, basılan düymə). Ad, nömrə, tanıdan nişan göndərilmir.
      "ilk": bu brauzer bu gün birinci dəfədir; tarix yalnız brauzerin özündə qalır. Paneli açan brauzer sayılmır */
   const say = (L) => { if (window.MKDEMO || navigator.webdriver || get('sahib', false)) return; try { fetch('/api/say', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'x-mk': '1' }, body: JSON.stringify(L) }).catch(() => {}); } catch { /* sayılmasa da olar */ } };
@@ -81,8 +96,8 @@ window.MK = (() => {
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented) return; if (e.target.closest?.('[data-open]')) return say([{ nov: 'forma', ad: 'acildi' }]);
     const a = e.target.closest?.('a[href]'); if (!a) return; const h = a.href, k = h.startsWith('tel:') ? 'zeng' : /instagram\.com/.test(h) ? 'instagram' : /google\.[a-z.]+\/maps/.test(h) ? 'xerite' : '';
-    if (h.startsWith('https://wa.me/')) say([{ nov: 'wa', ad: YER.find(([s]) => a.matches(s))?.[1] || 'diger', ilk: ilk('wa') }, ...(a.id === 'tk-wa' ? [...document.querySelectorAll('#tk-g [aria-pressed=true] b')].map((b) => ({ nov: 'teklif', ad: b.textContent })) : [])]);
+    if (/^https:\/\/wa\.me\/\d/.test(h)) say([{ nov: 'wa', ad: YER.find(([s]) => a.matches(s))?.[1] || 'diger', ilk: ilk('wa') }, ...(a.id === 'tk-wa' ? [...document.querySelectorAll('#tk-g [aria-pressed=true] b')].map((b) => ({ nov: 'teklif', ad: b.textContent })) : [])]);
     else if (k) say([{ nov: 'klik', ad: k }]);
   });
-  return { post, bilet, $, all, anim, clamp, esc, get, set, replay, tone, sfx, soundBtn, burst, stars, addStars, sum, fullscreen };
+  return { post, bilet, $, all, anim, clamp, esc, get, set, replay, tone, sfx, soundBtn, burst, stars, addStars, sum, fullscreen, albom, albomYaz, kodSade, kodGoster };
 })();

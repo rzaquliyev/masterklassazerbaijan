@@ -78,4 +78,9 @@ create table sayac (
   say int not null default 0, nefer int not null default 0,
   primary key (gun, nov, ad)
 );
+`, `
+create table albom (
+  kod text primary key, cihaz jsonb not null, acilis int not null default 0,
+  yaranib date not null, son date not null
+);
 `];

@@ -19,6 +19,8 @@ export function telefon(s) {
   return '+' + d;
 }
 const HERF = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', yeniKod = () => 'MK-' + Array.from({ length: 5 }, () => HERF[randomInt(HERF.length)]).join('');
+/* Albom kodu: 3 hərflik söz + 6 işarə, məsələn AYI-7K2P9M */
+const HEYVAN = ['AYI', 'ARI', 'FIL', 'QUS', 'NAR', 'GUL', 'TUT', 'QAR', 'DAG', 'BAL', 'TOP', 'ULD'];
 const saygilar = (v) => ({ ...v, qiymet: v.qiymet == null ? null : +v.qiymet });
 
 const T = `id, ad, tarix::text, saat, yas_min, yas_max, qiymet::float8, ev, sekil, boyuk, reng, metn, yer, dolu, hal, numune`;
@@ -118,7 +120,7 @@ export function xidmet(db) {
 
     /* Saxlanma müddəti bitəndə: son yazılışdan, son tədbirdən və son ad günündən razılıqdakı qədər vaxt keçibsə, silinir */
     async vaxtiBitenler() {
-      await db.q(`delete from jurnal where vaxt < now() - interval '180 days'`); await db.q(`delete from sayac where gun < $1::date - 800`, [bugun()]);
+      await db.q(`delete from jurnal where vaxt < now() - interval '180 days'`); await db.q(`delete from sayac where gun < $1::date - 800`, [bugun()]); await db.q(`delete from albom where son < $1::date - 365`, [bugun()]);
       const ay = (await s.param('huquqi')).saxlama_ay, r = await db.q(`select m.id from musteri m where not m.silinib and greatest(m.yaranib,
         (select max(greatest(q.yaranib, t.tarix::timestamptz)) from qeydiyyat q join tedbir t on t.id=q.tedbir_id where q.musteri_id=m.id),
         (select max(greatest(a.yaranib, a.tarix::timestamptz)) from adgunu a where a.musteri_id=m.id)) < now() - make_interval(months => $1::int)`, [ay]);
@@ -160,6 +162,17 @@ export function xidmet(db) {
       };
     },
 
+    /* ---------- STİKER ALBOMU: kod və ulduz. Kimin olduğu bilinmir ---------- */
+    /* Hər cihaz öz qazandığını yazır, cəmi onların toplamıdır: eyni sorğu iki dəfə gəlsə də ulduz ikiqat olmur */
+    async albomYarat(cihaz, oz) {
+      for (;;) { const kod = HEYVAN[randomInt(HEYVAN.length)] + Array.from({ length: 6 }, () => HERF[randomInt(HERF.length)]).join(''); if ((await db.q('insert into albom(kod, cihaz, yaranib, son) values ($1,$2,$3,$3) on conflict do nothing returning kod', [kod, JSON.stringify({ [cihaz]: oz }), bugun()])).length) return { kod, ulduz: oz }; }
+    },
+    async albomYaz(kod, cihaz, oz) {
+      const [a] = await db.q(`update albom set acilis = acilis + case when jsonb_exists(cihaz, $2) then 0 else 1 end, cihaz = cihaz || jsonb_build_object($2::text, greatest(coalesce((cihaz->>$2)::int, 0), $3::int)), son=$4
+        where kod=$1 and (jsonb_exists(cihaz, $2) or (select count(*) from jsonb_object_keys(cihaz)) < 40) returning cihaz`, [kod, cihaz, oz, bugun()]);
+      if (!a) throw new Xeta('Bu kodla albom tapılmadı. Hərfləri yoxlayın.', 404, 'kod'); return { kod, ulduz: Object.values(a.cihaz).reduce((x, y) => x + y, 0) };
+    },
+
     /* ---------- STATİSTİKA: gün, hadisə və say. Kimin etdiyi yazılmır ---------- */
     /* say: neçə dəfə, nefer: həmin gün bu brauzerdən birinci dəfə */
     async sayYaz(L) { for (const { nov, ad, ilk } of L) await db.q('insert into sayac(gun, nov, ad, say, nefer) values ($1,$2,$3,1,$4) on conflict (gun, nov, ad) do update set say=sayac.say+1, nefer=sayac.nefer+excluded.nefer', [bugun(), nov, ad, ilk ? 1 : 0]); },
@@ -171,6 +184,7 @@ export function xidmet(db) {
         bugun: g, basla: (await db.q('select min(gun)::text g from sayac'))[0].g, cem: await cem(n, 0), evvel: await cem(2 * n, n),
         gunler: await db.q(`select d::date::text gun, coalesce(sum(s.nefer) filter (where s.nov='baxis'),0)::int ziyaret, coalesce(sum(s.nefer) filter (where s.nov='wa'),0)::int wa from generate_series($1::date - $2::int + 1, $1::date, interval '1 day') d left join sayac s on s.gun=d::date group by d order by d`, [g, n]),
         wa: sec('wa'), teklif: sec('teklif'), sehife: sec('baxis'), menbe: sec('menbe').sort((a, b) => b.say - a.say), klik: sec('klik'), cihaz: sec('cihaz'),
+        albom: (await db.q('select count(*)::int cem, (count(*) filter (where acilis > 0))::int acilan, (count(*) filter (where son > $1::date - $2::int))::int aktiv from albom', [g, n]))[0],
       };
     },
 

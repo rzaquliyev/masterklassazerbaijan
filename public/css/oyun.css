@@ -55,3 +55,5 @@ a.gb{display:grid;place-items:center;text-decoration:none}
 .cc{width:var(--w);height:calc(var(--w)/.86);border:0;padding:0;background:none;position:relative;transform-style:preserve-3d;transition:transform .45s var(--out),opacity .3s;border-radius:18%/16%}.cc span{position:absolute;inset:0;border-radius:18%/16%;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;box-shadow:0 5px 0 rgba(120,30,70,.18)}
 .cc .f{background:radial-gradient(circle at 30% 30%,#FFC93C 0 13%,transparent 14%),radial-gradient(circle at 72% 40%,#3E9BE0 0 11%,transparent 12%),radial-gradient(circle at 42% 74%,#fff 0 12%,transparent 13%),#DD4A27}.cc .b{background:#fff;transform:rotateY(180deg)}.cc .b .ic{width:58%;height:58%}.cc.up{transform:rotateY(180deg)}.cc.ok{opacity:.42}.anim .cc.ok{animation:okk .5s var(--spring)}@keyframes okk{from{scale:1.14}}
 .anim .cc{animation:deal .5s var(--out) backwards;animation-delay:calc(var(--i)*35ms)}@keyframes deal{from{opacity:0;translate:0 60px;rotate:12deg}}
+
+.alb-y{display:block;font-size:16px;font-weight:700;line-height:1.35;color:#5B35A8;padding:10px;text-underline-offset:3px}

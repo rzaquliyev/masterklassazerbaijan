@@ -20,6 +20,7 @@ const S = {
   musteri: z.object({ ad: metn(80, 2), telefon: metn(30, 5), qeyd: metn(1000), reklam: z.boolean(), imza: bosdur(tarix), usaqlar: z.array(z.object({ ad: metn(60, 1), dogum: z.string().regex(/^(\d{4}-\d\d)?$/) })).max(10) }),
   adgunu: z.object({ hal: z.enum(['yeni', 'danisilir', 'tesdiq', 'kecirildi', 'legv']), tarix: bosdur(tarix), saat, say: bosdur(z.coerce.number().int().min(1).max(200)), qiymet: bosdur(z.coerce.number().min(0).max(99999)), qeyd: metn(1000) }),
   qovluq: z.object({ qrup: z.enum(['bayram', 'mekan']), ad: metn(60, 2), tarix: bosdur(tarix), gorun: z.boolean() }),
+  albom: z.object({ kod: z.string().regex(/^[A-Z]{3}[2-9A-Z]{6}$/).optional(), cihaz: z.string().regex(/^[a-f0-9]{10}$/), oz: z.number().int().min(0).max(20000) }),
   giris: z.object({ parol: z.string().min(1).max(200), kod: z.string().trim().min(6).max(20) }),
   hesab: z.object({ ad: metn(60, 2), parol: z.string().min(PAROL_MIN).max(200) }),
   gizli: z.string().regex(/^[A-Z2-7]{32}$/),
@@ -58,13 +59,19 @@ const hadiseler = z.array(z.object({ nov: z.string().max(20), ad: z.string().max
 
 /* ---------- HAMIYA AÇIQ: qeydiyyat formu və ümumi saylar ---------- */
 export function aciqYollar({ x, gizle }) {
-  const r = express.Router(), yaz = mehdud(8, 10), hami = mehdud(120, 10), sayan = mehdud(200, 10), sayCem = mehdud(6000, 10); r.use(qoruma);
+  const r = express.Router(), yaz = mehdud(8, 10), hami = mehdud(120, 10), sayan = mehdud(200, 10), sayCem = mehdud(6000, 10), alYaz = mehdud(150, 10), alSehv = mehdud(15, 10), alSehvCem = mehdud(400, 10), alYeni = mehdud(8, 60), alYeniCem = mehdud(500, 60); r.use(qoruma);
   r.get('/bilet', a(() => ({ bilet: gizle.bilet() })));
   /* Ünvan və cihaz yazılmır: robotu ayırmaq və həddi yoxlamaq üçün yalnız yaddaşda baxılır */
   r.post('/say', json, a(async (req) => {
     const ip = blok(unvan(req)), h = hadiseler.safeParse(req.body); if (!h.success || sayan.dolu(ip) || sayCem.dolu('*') || /bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|python/i.test(req.headers['user-agent'] || 'bot')) return;
     sayan.artir(ip); sayCem.artir('*'); const tk = h.data.some((x) => x.nov === 'teklif') ? ((await x.param('teklifler'))?.siyahi || []).map((t) => t.ad) : [];
     await x.sayYaz(h.data.filter((e) => (e.nov === 'teklif' ? tk : Object.hasOwn(SAY, e.nov) ? SAY[e.nov] : []).includes(e.ad)));
+  }));
+  /* Stiker albomu: kod yoxdursa yenisi yaranır, varsa ulduzlar birləşir. Səhv kod cəhdləri məhduddur */
+  r.post('/albom', json, a(async (req) => {
+    const ip = blok(unvan(req)), v = oxu(S.albom, req.body); if (alYaz.dolu(ip) || alSehv.dolu(ip) || alSehvCem.dolu('*')) throw new Xeta('Çox cəhd oldu. 10 dəqiqə sonra yenidən yoxlayın.', 429); alYaz.artir(ip);
+    if (v.kod) try { return await x.albomYaz(v.kod, v.cihaz, v.oz); } catch (e) { if (e.status === 404) { alSehv.artir(ip); alSehvCem.artir('*'); } throw e; }
+    if (alYeni.dolu(ip) || alYeniCem.dolu('*')) throw new Xeta('Çox albom yaradıldı. Bir az sonra yenidən yoxlayın.', 429); alYeni.artir(ip); alYeniCem.artir('*'); return x.albomYarat(v.cihaz, v.oz);
   }));
   r.post('/yazil', json, a(async (req) => {
     const ip = blok(unvan(req)); if (yaz.dolu(ip) || hami.dolu('*')) throw new Xeta('Çox sorğu göndərildi. 10 dəqiqə sonra yenidən yoxlayın və ya WhatsApp-da yazın.', 429);

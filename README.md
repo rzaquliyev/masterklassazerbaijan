@@ -36,6 +36,8 @@ Tədbir, təklif, bonus, yarışma, rəy, sual, nömrə, şəkil və video panel
 
 **Statistika:** paneldə `Statistika`. Saytın öz sayğacıdır, kənar xidmət yoxdur. `sayac` cədvəlində yalnız gün, hadisə və say var: ad, nömrə, IP yazılmır. Yeni düymə saymaq üçün adını `server/yollar.js` (`SAY`) və `public/js/core.js` (`YER`) siyahısına əlavə edin.
 
+**Stiker albomu:** ulduzlar brauzerdədir, istəyən kod alanda `albom` cədvəlinə düşür. Orada kod, cihaz nişanı ilə ulduz sayı və tarix var, ad və nömrə yoxdur. Hər cihaz öz sayını yazır, cəmi onların toplamıdır. 365 gün açılmayan albom silinir.
+
 **Qalereya:** paneldə `Qalereya` → qovluq (qrupu: Bayramlar və ya Məkanlar) → fotolar. Bir qovluqda 100, cəmi 1000 foto olur (`FOTO_HEDD`, `server/xidmet.js`). Foto yalnız valideyn icazəsi işarələnəndə qəbul olunur, silinəndə bazadan da silinir.
 
 ## Məlumatın qorunması
