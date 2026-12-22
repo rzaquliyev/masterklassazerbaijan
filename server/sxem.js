@@ -99,4 +99,6 @@ create table tebrik (
   musteri_id int not null references musteri on delete cascade, usaq text not null, il int not null,
   vaxt timestamptz not null default now(), primary key (musteri_id, usaq, il)
 );
+`, `
+alter table musteri add column dil text not null default 'az' check (dil in ('az','ru','en'));
 `];

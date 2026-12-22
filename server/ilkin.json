@@ -206,6 +206,220 @@
   },
   "tebrik": {
    "metn": "Salam, {valideyn}! Bu gün {uşaq} üçün xüsusi gündür. Ad günü mübarək! Ona sağlamlıq, sevinc və bol-bol rəng arzulayırıq.\nMasterklass Azerbaijan"
+  },
+  "tercume": {
+   "Mini Pizza Masterklası": {
+    "ru": "Мастер-класс «Мини-пицца»",
+    "en": "Mini Pizza Workshop"
+   },
+   "Uşaq öz mini pizzasını yayır, bəzəyir və bişirir.": {
+    "ru": "Ребёнок сам раскатывает, украшает и выпекает свою мини-пиццу.",
+    "en": "Children roll out, top and bake their own mini pizza."
+   },
+   "Gil ilə Fiqurlar": {
+    "ru": "Фигурки из глины",
+    "en": "Clay Figures"
+   },
+   "Gildən öz fiqurunu düzəldir və rəngləyir.": {
+    "ru": "Ребёнок лепит из глины свою фигурку и раскрашивает её.",
+    "en": "Children shape their own clay figure and paint it."
+   },
+   "Rəsm Masterklası": {
+    "ru": "Мастер-класс по рисованию",
+    "en": "Painting Workshop"
+   },
+   "Fırça və boya ilə öz rəsmini çəkir.": {
+    "ru": "Ребёнок рисует свою картину кистью и красками.",
+    "en": "Children paint their own picture with brush and colours."
+   },
+   "Peçenye Hazırlığı": {
+    "ru": "Готовим печенье",
+    "en": "Cookie Baking"
+   },
+   "Peçenye bişirir, üstünü rəngli şəkərlə bəzəyir.": {
+    "ru": "Ребёнок печёт печенье и украшает его цветным сахаром.",
+    "en": "Children bake cookies and decorate them with coloured sugar."
+   },
+   "ART kətan tablo": {
+    "ru": "ART-картина на холсте",
+    "en": "ART canvas painting"
+   },
+   "Magnoliya stəkan": {
+    "ru": "Десерт «Магнолия» в стакане",
+    "en": "Magnolia dessert cups"
+   },
+   "Bento tort": {
+    "ru": "Бенто-торт",
+    "en": "Bento cake"
+   },
+   "Akvarium": {
+    "ru": "Аквариум",
+    "en": "Aquarium"
+   },
+   "balıq və yemi hədiyyə": {
+    "ru": "рыбка и корм в подарок",
+    "en": "fish and food as a gift"
+   },
+   "Güzgü bəzəmə": {
+    "ru": "Декор зеркала",
+    "en": "Mirror decorating"
+   },
+   "Qələmdan bəzəmə": {
+    "ru": "Роспись пенала",
+    "en": "Pencil case decorating"
+   },
+   "Qələm qabı bəzəmə": {
+    "ru": "Декор подставки для карандашей",
+    "en": "Pencil holder decorating"
+   },
+   "Eko-çanta rəngləmə": {
+    "ru": "Роспись эко-сумки",
+    "en": "Tote bag painting"
+   },
+   "T-shirt rəngləmə": {
+    "ru": "Роспись футболки",
+    "en": "T-shirt painting"
+   },
+   "Kepka rəngləmə": {
+    "ru": "Роспись кепки",
+    "en": "Cap painting"
+   },
+   "Şlyapa rəngləmə": {
+    "ru": "Роспись шляпы",
+    "en": "Hat painting"
+   },
+   "Gül dibçəyi": {
+    "ru": "Цветочный горшок",
+    "en": "Flowerpot"
+   },
+   "gül": {
+    "ru": "цветок",
+    "en": "a flower"
+   },
+   "Quş yuvası rəngləmə": {
+    "ru": "Роспись скворечника",
+    "en": "Birdhouse painting"
+   },
+   "Gips fiqur rəngləmə": {
+    "ru": "Роспись гипсовой фигурки",
+    "en": "Plaster figure painting"
+   },
+   "Qəpik-pul qabı rəngləmə": {
+    "ru": "Роспись копилки",
+    "en": "Money box painting"
+   },
+   "Face art ustası": {
+    "ru": "Мастер аквагрима",
+    "en": "Face painter"
+   },
+   "Animator-aparıcı": {
+    "ru": "Аниматор-ведущий",
+    "en": "Entertainer and host"
+   },
+   "Oyun, əyləncə və şou proqramlar": {
+    "ru": "Игры, развлечения и шоу-программы",
+    "en": "Games, entertainment and shows"
+   },
+   "Bütün ləvazimat": {
+    "ru": "Все материалы",
+    "en": "All materials"
+   },
+   "Neçə yaşlı uşaqlar gələ bilər?": {
+    "ru": "Детям какого возраста можно прийти?",
+    "en": "What ages can come?"
+   },
+   "Master-klasslar 4–12 yaş üçündür. Hər tədbirin öz yaş aralığı var, onu tarixin yanında görəcəksiniz.": {
+    "ru": "Мастер-классы для детей 4–12 лет. У каждого мероприятия свой возраст, он указан рядом с датой.",
+    "en": "Our workshops are for ages 4–12. Each event has its own age range, shown next to the date."
+   },
+   "Özümüzlə nə gətirək?": {
+    "ru": "Что взять с собой?",
+    "en": "What should we bring?"
+   },
+   "Heç nə. Materialları studiya verir.": {
+    "ru": "Ничего. Все материалы даёт студия.",
+    "en": "Nothing. The studio provides the materials."
+   },
+   "Uşaq hazırladığını evə apara bilər?": {
+    "ru": "Можно ли забрать работу домой?",
+    "en": "Can my child take their work home?"
+   },
+   "Bəli, uşaq öz işini evə aparır.": {
+    "ru": "Да, ребёнок забирает свою работу домой.",
+    "en": "Yes, children take home what they make."
+   },
+   "Necə yazılaq?": {
+    "ru": "Как записаться?",
+    "en": "How do we sign up?"
+   },
+   "Tədbiri seçin, qısa formanı doldurun və hazır mesajı WhatsApp-da göndərin.": {
+    "ru": "Выберите мероприятие, заполните короткую форму и отправьте готовое сообщение в WhatsApp.",
+    "en": "Choose an event, fill in the short form and send the ready-made message on WhatsApp."
+   },
+   "6-cı gəlişə 50% endirim": {
+    "ru": "Скидка 50% на 6-е посещение",
+    "en": "50% off your 6th visit"
+   },
+   "Hər gəlişdə kartınıza bir möhür vurulur.": {
+    "ru": "За каждое посещение ставим штамп на вашу карту.",
+    "en": "You get a stamp on your card for every visit."
+   },
+   "Dostunu gətir": {
+    "ru": "Приведи друга",
+    "en": "Bring a friend"
+   },
+   "Dostunuz ilk dəfə gələndə hər iki uşağa 10% endirim.": {
+    "ru": "Когда ваш друг приходит впервые, скидка 10% обоим детям.",
+    "en": "When your friend comes for the first time, both children get 10% off."
+   },
+   "Ad günü ayı": {
+    "ru": "Месяц рождения",
+    "en": "Birthday month"
+   },
+   "Uşağın doğulduğu ayda bir master-klasa 20% endirim.": {
+    "ru": "Скидка 20% на один мастер-класс в месяц рождения ребёнка.",
+    "en": "20% off one workshop in your child’s birthday month."
+   },
+   "Bacı və qardaş": {
+    "ru": "Братья и сёстры",
+    "en": "Brothers and sisters"
+   },
+   "Eyni gündə gələn ikinci uşağa 15% endirim.": {
+    "ru": "Скидка 15% второму ребёнку, пришедшему в тот же день.",
+    "en": "15% off for a second child on the same day."
+   },
+   "Qış nağılı": {
+    "ru": "Зимняя сказка",
+    "en": "Winter tale"
+   },
+   "Bakı, Metropark ƏTM, 7-ci mərtəbə": {
+    "ru": "Баку, ТЦ Metropark, 7-й этаж",
+    "en": "Metropark Mall, 7th floor, Baku"
+   },
+   "ABŞ": {
+    "ru": "США",
+    "en": "USA"
+   },
+   "Mətbəx": {
+    "ru": "Кулинария",
+    "en": "Cooking"
+   },
+   "Gil": {
+    "ru": "Глина",
+    "en": "Clay"
+   },
+   "Rəsm": {
+    "ru": "Рисование",
+    "en": "Painting"
+   },
+   "Elm": {
+    "ru": "Наука",
+    "en": "Science"
+   },
+   "Salam, {valideyn}! Bu gün {uşaq} üçün xüsusi gündür. Ad günü mübarək! Ona sağlamlıq, sevinc və bol-bol rəng arzulayırıq.\nMasterklass Azerbaijan": {
+    "ru": "Здравствуйте, {valideyn}! {uşaq}, с днём рождения! Желаем здоровья, радости и много ярких красок.\nMasterklass Azerbaijan",
+    "en": "Hello, {valideyn}! Today is a special day for {uşaq}. Happy birthday! We wish you health, joy and lots of colour.\nMasterklass Azerbaijan"
+   }
   }
  },
  "tedbirler": [

@@ -6,6 +6,7 @@ import os from 'node:os';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { bazaAc } from './db.js';
+import { DILLER } from './tercume.js';
 import { xidmet, Xeta } from './xidmet.js';
 import { giris } from './giris.js';
 import { acarlar } from './qoruma.js';
@@ -45,13 +46,15 @@ export async function server({ db, prod = process.env.NODE_ENV === 'production',
   app.use('/api', aciqYollar({ x, gizle }));
 
   /* Baza qısa müddət cavab verməsə, sayt son məlumatla açıq qalır */
-  let sonData = '';
-  app.get('/js/data.js', async (req, res) => {
-    try { sonData = Object.entries(await x.sayt()).map(([k, v]) => `const ${k} = ${JSON.stringify(v)};`).join('\n'); } catch (e) { if (!sonData) throw e; console.error('Baza cavab vermir, son məlumat göstərilir:', e.code || e.message); }
-    res.set('Cache-Control', 'no-cache').type('js').send(sonData);
-  });
-  /* Qalereya ayrıca fayldadır: başqa səhifələr onu yükləmir */
-  app.get('/js/qalereya-data.js', async (req, res) => { res.set('Cache-Control', 'no-cache').type('js').send(`const QALEREYA = ${JSON.stringify(await x.qalereya())};`); });
+  const sonData = {}, fayl = (ad, dil) => `/js/${ad}${dil === 'az' ? '' : `-${dil}`}.js`;
+  for (const dil of DILLER) {
+    app.get(fayl('data', dil), async (req, res) => {
+      try { sonData[dil] = Object.entries(await x.sayt(dil)).map(([k, v]) => `const ${k} = ${JSON.stringify(v)};`).join('\n'); } catch (e) { if (!sonData[dil]) throw e; console.error('Baza cavab vermir, son məlumat göstərilir:', e.code || e.message); }
+      res.set('Cache-Control', 'no-cache').type('js').send(sonData[dil]);
+    });
+    /* Qalereya ayrıca fayldadır: başqa səhifələr onu yükləmir */
+    app.get(fayl('qalereya-data', dil), async (req, res) => { res.set('Cache-Control', 'no-cache').type('js').send(`const QALEREYA = ${JSON.stringify(await x.qalereya(dil))};`); });
+  }
   /* Yüklənən fayllar bazada durur, diskdə yalnız surəti var */
   const KES = fs.mkdtempSync(path.join(os.tmpdir(), 'mk-')), media = async (id, res, saat) => {
     const f = path.join(KES, id); let tip;
@@ -76,11 +79,14 @@ export async function server({ db, prod = process.env.NODE_ENV === 'production',
   app.use(`/${yol}`, panel);
 
   /* WhatsApp və Instagram paylaşma şəklini yalnız tam ünvanla oxuyur, ona görə domen səhifəyə burada yazılır */
-  const KOKU = prod ? `https://${domen[0]}` : '', SEHIFE = new Map(fs.readdirSync(PUBLIC).filter((f) => f.endsWith('.html') && f !== '404.html').map((f) => [f, fs.readFileSync(path.join(PUBLIC, f), 'utf8').replace('content="/img/paylas.jpg"', `content="${KOKU}/img/paylas.jpg"`)]));
-  app.use((req, res, next) => { const f = req.path === '/' ? 'index.html' : req.path.slice(1).replace(/\.html$/, '') + '.html'; if (!['GET', 'HEAD'].includes(req.method) || !SEHIFE.has(f)) return next(); res.set('Cache-Control', 'no-cache').type('html').send(SEHIFE.get(f)); });
+  /* Səhifələr üç qovluqdadır: / (az), /ru/, /en/ */
+  const KOKU = prod ? `https://${domen[0]}` : '', SEHIFE = new Map(['', 'ru/', 'en/'].filter((q) => fs.existsSync(path.join(PUBLIC, q))).flatMap((q) => fs.readdirSync(path.join(PUBLIC, q)).filter((f) => f.endsWith('.html')).map((f) => [q + f, fs.readFileSync(path.join(PUBLIC, q, f), 'utf8').replace(/(<meta property="og:image" content="|<link rel="alternate" hreflang="[a-z-]+" href=")\//g, `$1${KOKU}/`)])));
+  app.use((req, res, next) => {
+    if (!['GET', 'HEAD'].includes(req.method)) return next(); if (/^\/(ru|en)$/.test(req.path)) return res.redirect(301, `${req.path}/`);
+    const f = req.path.slice(1).replace(/^(ru\/|en\/)?$/, '$1index').replace(/\.html$/, '') + '.html'; if (!SEHIFE.has(f) || f.endsWith('404.html')) return next(); res.set('Cache-Control', 'no-cache').type('html').send(SEHIFE.get(f));
+  });
   app.use(fayllar);
-  app.use(express.static(PUBLIC, { extensions: ['html'], index: false, redirect: false, setHeaders: (res, f) => f.endsWith('.html') && res.set('Cache-Control', 'no-cache') }));
-  app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC, '404.html')));
+  app.use((req, res) => res.status(404).type('html').send(SEHIFE.get(`${req.path.match(/^\/((ru|en)\/)/)?.[1] || ''}404.html`)));
   app.use((e, req, res, next) => {
     if (res.headersSent) return next(e);
     let st = e instanceof URIError ? 400 : e.status || 500, m = e.message; if (!(e instanceof Xeta)) { m = st === 413 ? 'Fayl çox böyükdür.' : st < 500 ? 'Sorğu oxunmadı.' : 'Serverdə xəta oldu. Bir azdan yenidən yoxlayın.'; if (st >= 500) console.error(new Date().toISOString(), req.method, req.path.replace(yol, '…'), e.code || '', e.stack?.split('\n').slice(0, 3).join(' | ')); }

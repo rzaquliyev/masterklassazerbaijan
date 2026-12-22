@@ -4,6 +4,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import sharp from 'sharp';
 import { Xeta } from './xidmet.js';
+import { DILLER } from './tercume.js';
 import { mehdud, parolHash, parolYoxla } from './giris.js';
 import { parolGuclu, unvan, blok } from './qoruma.js';
 import { yeniGizli, kodYoxla, qr, link, ehtiyatlar, ehtiyatHash } from './ikiaddim.js';
@@ -11,24 +12,26 @@ import { yeniGizli, kodYoxla, qr, link, ehtiyatlar, ehtiyatHash } from './ikiadd
 const metn = (max, min = 0) => z.string().trim().min(min).max(max), id = z.coerce.number().int().positive().max(2147483647), tarix = z.string().regex(/^\d{4}-\d\d-\d\d$/).refine((d) => { const x = new Date(d + 'T00:00Z'); return !isNaN(x) && x.toISOString().startsWith(d); });
 const reng = z.string().regex(/^#[0-9A-Fa-f]{6}$/), sekil = z.string().regex(/^(img\/[\w-]+\.(webp|jpg|png)|media\/[a-f0-9]{24})$/), saat = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).or(z.literal(''));
 const dogum = z.string().refine((d) => d === '' || (/^\d{4}-\d\d$/.test(d) ? +d.slice(5) >= 1 && +d.slice(5) <= 12 && +d.slice(0, 4) > 1900 : /^(\d{4}-)?\d\d-\d\d$/.test(d) && tarix.safeParse(d.length === 5 ? `2024-${d}` : d).success)), HARADAN = ['sayt', 'whatsapp', 'instagram', 'zeng', 'studiya', 'diger'];
+const dilS = z.enum(DILLER);
 const bosdur = (s) => z.preprocess((v) => (v === '' || v === undefined ? null : v), s.nullable());
 export const PAROL_MIN = 12;
 const S = {
-  yazil: z.object({ nov: z.enum(['tedbir', 'adgunu']), tedbir_id: id.optional(), ad: metn(80, 2), telefon: metn(30, 5), yas: z.coerce.number().int().min(1).max(17), say: z.coerce.number().int().min(1).max(30), acar: z.uuid(), raziyam: z.literal(true), versiya: z.string().max(20), bilet: z.string().max(80), reklam: z.boolean().default(false), sirket: z.string().max(200).default(''), usaq: metn(60).default(''), dogum: z.string().max(5).pipe(dogum).default('') }).refine((v) => !v.dogum || v.usaq, { path: ['usaq'] }).refine((v) => v.nov === 'adgunu' || v.tedbir_id),
-  sorgu: z.object({ ad: metn(80, 2), telefon: metn(30, 5), teklif: z.array(metn(60, 1)).min(1).max(60), say: z.number().int().min(1).max(500), yer: metn(80), acar: z.uuid(), raziyam: z.literal(true), versiya: z.string().max(20), bilet: z.string().max(80), reklam: z.boolean().default(false), sirket: z.string().max(200).default('') }),
+  yazil: z.object({ dil: dilS.default('az'), nov: z.enum(['tedbir', 'adgunu']), tedbir_id: id.optional(), ad: metn(80, 2), telefon: metn(30, 5), yas: z.coerce.number().int().min(1).max(17), say: z.coerce.number().int().min(1).max(30), acar: z.uuid(), raziyam: z.literal(true), versiya: z.string().max(20), bilet: z.string().max(80), reklam: z.boolean().default(false), sirket: z.string().max(200).default(''), usaq: metn(60).default(''), dogum: z.string().max(5).pipe(dogum).default('') }).refine((v) => !v.dogum || v.usaq, { path: ['usaq'] }).refine((v) => v.nov === 'adgunu' || v.tedbir_id),
+  sorgu: z.object({ dil: dilS.default('az'), ad: metn(80, 2), telefon: metn(30, 5), teklif: z.array(metn(60, 1)).min(1).max(60), say: z.number().int().min(1).max(500), yer: metn(80), acar: z.uuid(), raziyam: z.literal(true), versiya: z.string().max(20), bilet: z.string().max(80), reklam: z.boolean().default(false), sirket: z.string().max(200).default('') }),
   sorguHal: z.object({ hal: z.enum(['yeni', 'qiymet', 'razi', 'geldi', 'itdi']) }),
   sorguDeyis: z.object({ hal: z.enum(['yeni', 'qiymet', 'razi', 'geldi', 'itdi']), movzu: metn(4000, 2), say: bosdur(z.coerce.number().int().min(1).max(500)), yer: metn(80), qiymet: bosdur(z.coerce.number().min(0).max(99999)), tarix: bosdur(tarix), qeyd: metn(1000) }),
-  musteriYeni: z.object({ ad: metn(80, 2), telefon: metn(30, 5), menbe: z.enum(HARADAN), reklam: z.boolean(), qeyd: metn(1000), movzu: metn(300), say: bosdur(z.coerce.number().int().min(1).max(500)), acar: z.uuid() }),
+  musteriYeni: z.object({ ad: metn(80, 2), telefon: metn(30, 5), menbe: z.enum(HARADAN), dil: dilS.default('az'), reklam: z.boolean(), qeyd: metn(1000), movzu: metn(300), say: bosdur(z.coerce.number().int().min(1).max(500)), acar: z.uuid() }),
   tebrik: z.object({ musteri_id: id, usaq: metn(60, 1), il: z.number().int().min(2020).max(2200), edilib: z.boolean() }),
   elave: z.object({ tedbir_id: id, ad: metn(80, 2), telefon: metn(30, 5), yas: bosdur(z.coerce.number().int().min(1).max(17)), say: z.coerce.number().int().min(1).max(30), hal: z.enum(['yeni', 'tesdiq']).default('tesdiq'), qeyd: metn(500).default(''), acar: z.uuid() }),
   qeyd: z.object({ hal: z.enum(['yeni', 'tesdiq', 'geldi', 'gelmedi', 'legv', 'gozleme']), say: z.coerce.number().int().min(1).max(30), qeyd: metn(500) }).partial(),
   tedbir: z.object({ ad: metn(80, 2), tarix, saat, yas_min: z.coerce.number().int().min(1).max(17), yas_max: z.coerce.number().int().min(1).max(17), qiymet: z.coerce.number().min(0).max(9999), ev: z.enum(['metbex', 'gil', 'resm', 'elm']), sekil, boyuk: sekil, reng, metn: metn(300), yer: bosdur(z.coerce.number().int().min(1).max(500)), hal: z.enum(['qaralama', 'aciq', 'legv']) }).refine((v) => v.yas_min <= v.yas_max, { path: ['yas_max'] }),
-  musteri: z.object({ ad: metn(80, 2), telefon: metn(30, 5), qeyd: metn(1000), reklam: z.boolean(), imza: bosdur(tarix), usaqlar: z.array(z.object({ ad: metn(60, 1), dogum })).max(10) }),
+  musteri: z.object({ ad: metn(80, 2), telefon: metn(30, 5), qeyd: metn(1000), reklam: z.boolean(), imza: bosdur(tarix), dil: dilS.optional(), usaqlar: z.array(z.object({ ad: metn(60, 1), dogum })).max(10) }),
   adgunu: z.object({ hal: z.enum(['yeni', 'danisilir', 'tesdiq', 'kecirildi', 'legv']), tarix: bosdur(tarix), saat, say: bosdur(z.coerce.number().int().min(1).max(200)), qiymet: bosdur(z.coerce.number().min(0).max(99999)), qeyd: metn(1000) }),
   qovluq: z.object({ qrup: z.enum(['bayram', 'mekan']), ad: metn(60, 2), tarix: bosdur(tarix), gorun: z.boolean() }),
   albom: z.object({ kod: z.string().regex(/^[A-Z]{3}[2-9A-Z]{6}$/).optional(), cihaz: z.string().regex(/^[a-f0-9]{10}$/), oz: z.number().int().min(0).max(20000) }),
   giris: z.object({ parol: z.string().min(1).max(200), kod: z.string().trim().min(6).max(20) }),
   hesab: z.object({ ad: metn(60, 2), parol: z.string().min(PAROL_MIN).max(200) }),
+  tercume: z.array(z.object({ az: z.string().min(1).max(600), ru: metn(900), en: metn(900) })).max(400),
   gizli: z.string().regex(/^[A-Z2-7]{32}$/),
 };
 const SAYT = {
@@ -60,7 +63,7 @@ const qoruma = (req, res, next) => {
 const SAY = {
   baxis: ['ana', 'master-klasslar', 'ad-gunu', 'oyunlar', 'yarismalar', 'qalereya', 'haqqimizda', 'elaqe', 'mexfilik', 'oyun-xerite', 'oyun-reng', 'oyun-cut'],
   wa: ['teklif', 'qeydiyyat', 'qeydiyyat-xeta', 'devetname', 'yarisma', 'aciqca', 'sual', 'tarix', 'elaqe', 'foto', 'diger'], klik: ['zeng', 'instagram', 'xerite'], forma: ['acildi'],
-  menbe: ['birbasa', 'instagram', 'facebook', 'tiktok', 'whatsapp', 'google', 'axtaris', 'diger'], cihaz: ['telefon', 'komputer'],
+  dil: DILLER, menbe: ['birbasa', 'instagram', 'facebook', 'tiktok', 'whatsapp', 'google', 'axtaris', 'diger'], cihaz: ['telefon', 'komputer'],
 };
 const hadiseler = z.array(z.object({ nov: z.string().max(20), ad: z.string().max(60), ilk: z.boolean().default(false) })).min(1).max(40);
 
@@ -83,7 +86,7 @@ export function aciqYollar({ x, gizle }) {
   r.post('/yazil', json, a(async (req) => {
     const ip = blok(unvan(req)); if (yaz.dolu(ip) || hami.dolu('*')) throw new Xeta('Çox sorğu göndərildi. 10 dəqiqə sonra yenidən yoxlayın və ya WhatsApp-da yazın.', 429);
     const v = oxu(S.yazil, req.body); yaz.artir(ip); hami.artir('*'); if (v.sirket) return { kod: 'MK-00000', hal: 'yeni' }; // gizli xananı yalnız robot doldurur
-    const rz = await x.raziliq(); if (v.versiya !== rz.versiya) throw new Xeta('Razılıq mətni yenilənib. Səhifəni təzələyib yenidən göndərin.', 409);
+    const rz = await x.raziliq(false, v.dil); if (v.versiya !== rz.versiya) throw new Xeta('Razılıq mətni yenilənib. Səhifəni təzələyib yenidən göndərin.', 409);
     if (v.nov === 'tedbir' && v.say > 6) throw new Xeta('Saytdan ən çox 6 uşaq yazılır. Böyük qrup üçün WhatsApp-da yazın.', 400, 'say');
     gizle.biletYoxla(v.bilet, v.acar);
     const saydir = () => x.sayYaz([{ nov: 'forma', ad: 'gonderildi' }]).catch(() => {}); // sayılmasa da qeydiyyat qalır
@@ -95,7 +98,7 @@ export function aciqYollar({ x, gizle }) {
   r.post('/sorgu', json, a(async (req) => {
     const ip = blok(unvan(req)); if (yaz.dolu(ip) || hami.dolu('*')) throw new Xeta('Çox sorğu göndərildi. 10 dəqiqə sonra yenidən yoxlayın və ya WhatsApp-da yazın.', 429);
     const v = oxu(S.sorgu, req.body); yaz.artir(ip); hami.artir('*'); if (v.sirket) return { ok: true };
-    const rz = await x.raziliq(true); if (v.versiya !== rz.versiya) throw new Xeta('Razılıq mətni yenilənib. Səhifəni təzələyib yenidən göndərin.', 409);
+    const rz = await x.raziliq(true, v.dil); if (v.versiya !== rz.versiya) throw new Xeta('Razılıq mətni yenilənib. Səhifəni təzələyib yenidən göndərin.', 409);
     const var_ = ((await x.param('teklifler'))?.siyahi || []).filter((t) => t.gorun).map((t) => t.ad), sec = [...new Set(v.teklif)]; if (!sec.every((t) => var_.includes(t))) throw new Xeta('Təkliflər yenilənib. Səhifəni təzələyib yenidən seçin.', 409);
     gizle.biletYoxla(v.bilet, v.acar);
     const { yeni } = await x.sorguYaz({ ...v, movzu: sec.join(', '), raziliq: { versiya: rz.versiya, metn: rz.bendler.join('\n'), reklam: v.reklam } });
@@ -163,6 +166,8 @@ export function panelYollari({ x, db, g, kod, gizle, unut }) {
   /* ---------- SAYT VƏ FAYLLAR ---------- */
   r.get('/sayt', a(async () => ({ ...(await x.paramlar()), raziliq: await x.raziliq() })));
   r.put('/sayt/:bolme', json, a(async (req) => { const b = oxu(z.enum(Object.keys(SAYT)), req.params.bolme), d = oxu(SAYT[b], req.body); await x.paramYaz(b, d); await qeyd(req, 'Saytı dəyişdi', { huquqi: 'Hüquqi məlumat', elaqe: 'Əlaqə', reyler: 'Rəylər', suallar: 'Suallar', yarisma: 'Yarışma', bonus: 'Bonus', teklifler: 'Təkliflər', tebrik: 'Təbrik mətni' }[b]); return d; }));
+  r.get('/tercume', a(() => x.tercumeler()));
+  r.put('/tercume', json, a(async (req) => { await x.tercumeYaz(oxu(S.tercume, req.body)); await qeyd(req, 'Saytı dəyişdi', 'Tərcümələr'); }));
   const saxla = async (tip, bayt) => { const i = randomBytes(12).toString('hex'); await db.q('insert into media(id, tip, bayt) values ($1,$2,$3)', [i, tip, bayt]); return `media/${i}`; };
   r.post('/sekil', express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '15mb' }), a(async (req) => {
     if (!sekildir(req.body)) throw new Xeta('Bu şəkil açılmadı. JPG, PNG və ya WebP seçin.');

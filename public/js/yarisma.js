@@ -1,8 +1,8 @@
 /* YARIŞMALAR: rəsm lövhəsi və şəxsi sərgi. Rəsmlər yalnız bu brauzerdə saxlanır. */
 {
-const { $, all, get, set, wa, gun, burst, sfx, replay, clamp } = MK, cv = $('art'), g = cv.getContext('2d', { willReadFrequently: true }), W = cv.width, H = cv.height;
-$('yr-m').textContent = YARISMA.movzu; $('yr-x').textContent = `${YARISMA.son ? `Son tarix ${gun(YARISMA.son)}` : ''}${YARISMA.mukafat ? `. Mükafat: ${YARISMA.mukafat}` : ''}`;
-$('yr-wa').href = wa(`Salam! "${YARISMA.movzu}" yarışması üçün rəsm göndərirəm.\nUşağın adı:\nYaşı:\n(rəsmi bu mesaja əlavə edin)`);
+const { _, $, all, get, set, wa, gun, burst, sfx, replay, clamp } = MK, cv = $('art'), g = cv.getContext('2d', { willReadFrequently: true }), W = cv.width, H = cv.height;
+$('yr-m').textContent = YARISMA.movzu; $('yr-x').textContent = [YARISMA.son && _('Son tarix {0}', gun(YARISMA.son)), YARISMA.mukafat && _('Mükafat: {0}', YARISMA.mukafat)].filter(Boolean).join('. ');
+$('yr-wa').href = wa(_('Salam! "{0}" yarışması üçün rəsm göndərirəm.\nUşağın adı:\nYaşı:\n(rəsmi bu mesaja əlavə edin)', YARISMA.movzu));
 let col = '#2F93DB', sz = 22, pen = null, sheet = 'bos', undo = [], dirty = false;
 /* Kağızın üstündəki konturlar boyanın üstündə qalır */
 const line = {
@@ -30,7 +30,7 @@ const PEG = $('pegt').innerHTML;
 let wall = get('sergi', []), open = -1;
 const show = (i) => { open = i; $('pic-img').src = wall[i]; $('pic-dl').href = wall[i]; $('pic').showModal(); };
 function frames(fresh) {
-  $('frames').innerHTML = wall.map((s, i) => `<button type="button" class="fr${fresh && i === 0 ? ' new' : ''}" data-i="${i}" aria-label="Rəsm ${wall.length - i}, aç">${PEG}<img src="${s}" width="800" height="600" alt=""></button>`).join('') + (wall.length < 6 ? `<div class="fr bosh">${PEG}${wall.length ? 'Növbəti rəsmin yeri' : 'İlk rəsmini çək, burada asılsın'}</div>` : '');
+  $('frames').innerHTML = wall.map((s, i) => `<button type="button" class="fr${fresh && i === 0 ? ' new' : ''}" data-i="${i}" aria-label="${_('Rəsm {0}, aç', wall.length - i)}">${PEG}<img src="${s}" width="800" height="600" alt=""></button>`).join('') + (wall.length < 6 ? `<div class="fr bosh">${PEG}${wall.length ? _('Növbəti rəsmin yeri') : _('İlk rəsmini çək, burada asılsın')}</div>` : '');
 }
 $('frames').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) show(+b.dataset.i); };
 $('pic-dl').hidden = window.top !== window;

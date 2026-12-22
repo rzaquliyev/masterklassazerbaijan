@@ -1,12 +1,12 @@
 /* ANA SƏHİFƏ: tədbir kartları, rəylər, video, boya dalğaları, fırça izi və rəsm sahəsi */
 {
-const { $, all, anim, clamp, esc, icon, gun, yas, siyahi, burst, replay, count } = MK;
+const { _, $, all, anim, clamp, esc, icon, gun, yas, siyahi, burst, replay, count } = MK;
 const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
 
-$('cards').innerHTML = !siyahi.length ? '<p class="bosdur">Yeni tarixlər tezliklə burada olacaq.</p>' : siyahi.map((t, i) => `
+$('cards').innerHTML = !siyahi.length ? `<p class="bosdur">${_('Yeni tarixlər tezliklə burada olacaq.')}</p>` : siyahi.map((t, i) => `
   <article class="card${t.kecib ? ' past' : ''}" style="--i:${i}">
     <div class="ph"><img src="${esc(t.sekil)}" width="600" height="400" loading="lazy" alt=""></div>
-    <span class="date" style="--c:${esc(t.reng)}">${icon('cal')}${t.kecib ? 'Keçirilib' : gun(t.tarix)}</span>
+    <span class="date" style="--c:${esc(t.reng)}">${icon('cal')}${t.kecib ? _('Keçirilib') : gun(t.tarix)}</span>
     <div class="card-b"><h3>${t.kecib ? esc(t.ad) : `<button type="button" data-open="${t.id}">${esc(t.ad)}</button>`}</h3>
       <div class="meta"><ul><li>${icon('age')}${yas(t)}</li><li>${icon('price')}${esc(t.qiymet)}&nbsp;AZN</li></ul><span class="go">${icon('go')}</span></div>
     </div>
@@ -41,7 +41,7 @@ document.querySelectorAll('[data-next]').forEach((b) => b.onclick = () => step($
 
 /* ---------- VİDEO ---------- */
 const video = $('video'), pause = $('pause');
-const sync = () => { pause.classList.toggle('paused', video.paused); pause.setAttribute('aria-label', video.paused ? 'Videonu oynat' : 'Videonu dayandır'); };
+const sync = () => { pause.classList.toggle('paused', video.paused); pause.setAttribute('aria-label', video.paused ? _('Videonu oynat') : _('Videonu dayandır')); };
 video.addEventListener('play', sync); video.addEventListener('pause', sync);
 pause.onclick = () => video.paused ? video.play().catch(() => {}) : video.pause();
 if (!anim) { video.autoplay = false; video.pause(); } else video.play().catch(() => {});

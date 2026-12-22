@@ -151,3 +151,5 @@
 .qf{top:92px;margin:26px 0 0;gap:6px}.qf-a{gap:2px;padding:4px}.qf-a button{min-height:46px;padding:0 13px 0 10px;font-size:16px;gap:6px}.qf-a .ic{font-size:20px}.qf-a small{font-size:14px}.qf-b{gap:8px;padding:5px 24px 10px}.qf-b button{min-height:44px;padding:0 17px;font-size:16px}.qd{padding:0 24px;scroll-margin-top:200px}.divar{gap:8px;margin-top:18px}.divar button{flex-basis:calc(var(--o)*108px);max-width:calc(var(--o)*320px);border-radius:14px}}
 @media(max-width:480px){.qf-a small{display:none}.qf-a button{padding:0 11px 0 8px;gap:5px}}
 @media(max-width:700px){.isiq img{--yn:10px;max-height:calc(100% - 190px)}.i-e,.i-n{top:auto!important;bottom:18px}.isiq p{bottom:21px;padding:0 84px;font-size:16px}}
+.fx b{white-space:nowrap}
+@media(max-width:560px){html[lang=ru] .bt{flex-wrap:wrap;row-gap:14px}html[lang=ru] .bt .btn{width:100%;justify-content:center}html[lang=ru] .mx h1{font-size:clamp(28px,8.6vw,40px)}}

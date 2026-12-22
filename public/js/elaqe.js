@@ -1,6 +1,6 @@
 /* ƏLAQƏ: fırça yolu çəkir, ata ilə qızı yol boyu gedir. Dayanacağa toxunanda ora qayıdırlar. */
 {
-const { $, all, anim, wa, replay, clamp, sfx, burst } = MK, box = $('yol'), svg = $('route'), [a, b] = all('path.r-a,path.r-b', svg), tip = svg.querySelector('.tip'), walk = $('walk'), stops = all('.stop');
+const { _, $, all, anim, wa, replay, clamp, sfx, burst } = MK, box = $('yol'), svg = $('route'), [a, b] = all('path.r-a,path.r-b', svg), tip = svg.querySelector('.tip'), walk = $('walk'), stops = all('.stop');
 let L = 0, at = [], pos = 0, raf = 0, seen = false;
 function lay() {
   const r = box.getBoundingClientRect(), big = innerWidth > 1180, c = stops.map((s, i) => { const q = (s.querySelector('span') || s.querySelector('img')).getBoundingClientRect(), k = i === 3 ? .5 : .5; return [q.left - r.left + q.width * k, q.top - r.top + q.height * (i === 3 ? .62 : .5)]; });
@@ -23,7 +23,7 @@ function go(to, T) {
 }
 stops.forEach((s, i) => { s.onclick = () => { sfx.step(); go(i === 3 ? 1 : at[i] / L, 1100); }; });
 const start = () => { lay(); go(1, 5200); }; addEventListener('resize', lay); if (walk.complete) start(); else walk.onload = start; document.fonts?.ready.then(lay);
-if (IS_SAATI) { $('saat').hidden = false; $('saat').textContent = `İş saatları: ${IS_SAATI}`; }
+if (IS_SAATI) { $('saat').hidden = false; $('saat').textContent = _('İş saatları: {0}', IS_SAATI); }
 $('sor').oninput = () => { $('s-e').textContent = ''; $('s-t').removeAttribute('aria-invalid'); $('s-wa').hidden = true; };
-$('sor').onsubmit = (e) => { e.preventDefault(); const t = $('s-t').value.trim(), ad = $('s-ad').value.trim(); if (!t) { $('s-e').textContent = 'Sualınızı yazın.'; $('s-t').setAttribute('aria-invalid', true); return $('s-t').focus(); } $('s-wa').href = wa(`Salam!${ad ? ` Mən ${ad}.` : ''}\nMövzu: ${$('s-m').value}\n${t}`); $('s-wa').hidden = false; if (anim) replay($('sor'), 'sent'); $('s-wa').focus(); };
+$('sor').onsubmit = (e) => { e.preventDefault(); const t = $('s-t').value.trim(), ad = $('s-ad').value.trim(); if (!t) { $('s-e').textContent = _('Sualınızı yazın.'); $('s-t').setAttribute('aria-invalid', true); return $('s-t').focus(); } $('s-wa').href = wa(`${ad ? _('Salam! Mən {0}.', ad) : _('Salam!')}\n${_('Sualın mövzusu')}: ${$('s-m').value}\n${t}`); $('s-wa').hidden = false; if (anim) replay($('sor'), 'sent'); $('s-wa').focus(); };
 }

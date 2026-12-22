@@ -1,4 +1,8 @@
 /* 1rem = maketdəki 10 piksel. Kompüterdə bütün səhifə ekranın eninə uyğun böyüyüb-kiçilir. */
+/* Quicksand-da kiril hərfi yoxdur: rus dilində ona ən yaxın yumru şrift (Nunito) yalnız kiril hərfləri üçün yüklənir */
+@font-face{font-family:Quicksand;font-weight:500;font-display:swap;size-adjust:103%;src:url(../fonts/nunito-cyrillic-600.woff2) format("woff2");unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}
+@font-face{font-family:Quicksand;font-weight:600;font-display:swap;size-adjust:103%;src:url(../fonts/nunito-cyrillic-600.woff2) format("woff2");unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}
+@font-face{font-family:Quicksand;font-weight:700;font-display:swap;size-adjust:103%;src:url(../fonts/nunito-cyrillic-700.woff2) format("woff2");unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}
 @font-face{font-family:Quicksand;font-weight:500;font-display:swap;src:url(../fonts/quicksand-latin-ext-500.woff2) format("woff2");unicode-range:U+100-130,U+132-2FF}
 @font-face{font-family:Quicksand;font-weight:500;font-display:swap;src:url(../fonts/quicksand-latin-500.woff2) format("woff2");unicode-range:U+0-FF,U+131,U+2000-206F}
 @font-face{font-family:Quicksand;font-weight:600;font-display:swap;src:url(../fonts/quicksand-latin-ext-600.woff2) format("woff2");unicode-range:U+100-130,U+132-2FF}
@@ -37,7 +41,7 @@ main,.end{max-width:102.4rem;margin-inline:auto}
 .video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .video:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(15,17,34,.62));pointer-events:none}
 .bar{position:fixed;z-index:20;inset:0 0 auto;pointer-events:none}.bar>*>*{pointer-events:auto}
-.top{position:relative;max-width:102.4rem;margin:auto;padding:1.8rem 3.6rem 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1.4rem;color:var(--ink)}
+.top{position:relative;max-width:102.4rem;margin:auto;padding:1.8rem 3.6rem 0;display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;gap:1.4rem;color:var(--ink)}
 .logo{justify-self:start;display:flex;align-items:center;background:rgba(255,251,247,.95);border-radius:1.8rem;padding:.2rem 1.4rem .2rem .5rem;text-decoration:none;line-height:1}
 .logo-mark{width:6.2rem;height:auto;margin:-.7rem .8rem -.7rem -.2rem;border-radius:50%;box-shadow:0 .3rem 1rem rgba(60,45,20,.28)}.logo span{position:relative}
 .logo b{display:block;font-size:2.05rem;letter-spacing:-.02em}.logo i{display:block;font:600 1.3rem/1 Quicksand,sans-serif;margin:.2rem 0 0}
@@ -147,7 +151,7 @@ h1{font-size:4.3rem;line-height:1.1}
 /* Planşet və telefon */
 @media(max-width:1180px){
 html{font-size:13px}
-.top{grid-template-columns:1fr auto auto;padding:14px 16px 0;gap:10px}
+.top{grid-template-columns:1fr auto auto auto;padding:14px 16px 0;gap:10px}
 .logo-mark{width:58px;margin:-6px 9px -6px -2px}.logo b{font-size:20px}.logo i{font-size:13px}
 .reg{font-size:15px;padding:13px 16px}.reg-ar{display:none}
 .nav-on{display:none}.nav a[aria-current]{color:#A81722;background:#FFD0CF;border-color:#F7A6A6}
@@ -179,3 +183,9 @@ section[hidden]{display:none!important}
 /* Menyuda yalnız loqo: ad onun içində yazılıb */
 .top .logo{background:none;padding:0}.top .logo span{display:none}.top .logo-mark{width:7.8rem;margin:-1rem 0 -1.4rem}
 @media(max-width:1180px){.top .logo-mark{width:70px;margin:-6px 0 -10px}}
+/* Dil düyməsi */
+.dil{position:relative;justify-self:end}.dil summary{list-style:none;display:grid;place-items:center;width:4rem;height:4rem;border-radius:50%;background:rgba(255,251,247,.95);font-weight:700;font-size:1.2rem;cursor:pointer;transition:box-shadow .3s}.dil summary::-webkit-details-marker{display:none}.dil summary:focus-visible{outline:3px solid #1F6FB2;outline-offset:2px}.bar.off .dil summary{box-shadow:0 .5rem 1.8rem rgba(60,40,30,.16)}
+.dil ul{position:absolute;right:0;width:max-content;top:calc(100% + .7rem);list-style:none;margin:0;padding:.6rem;background:#FFFBF7;border-radius:1.6rem;box-shadow:0 1rem 3rem rgba(40,30,20,.24);display:grid;gap:.2rem}.dil a{display:flex;align-items:center;min-height:3.4rem;padding:0 1.5rem;border-radius:1.1rem;text-decoration:none;font-weight:700;font-size:1.2rem;white-space:nowrap}.dil a:hover{background:#F4EAE1}.dil a[aria-current]{background:#FFD0CF;color:#A81722}
+.anim .dil[open] ul{animation:dilac .22s var(--out)}@keyframes dilac{from{opacity:0;translate:0 -6px}}
+@media(max-width:1180px){.dil summary{width:48px;height:48px;font-size:15px}.dil ul{padding:7px;border-radius:20px;top:56px;left:-8px;right:auto}.dil a{min-height:46px;padding:0 18px;border-radius:14px;font-size:17px}}
+@media(max-width:374px){.reg-cal{display:none}}@media(max-width:339px){.top .logo-mark{width:50px}.top{gap:7px}}

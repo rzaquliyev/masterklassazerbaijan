@@ -28,7 +28,7 @@ test('nömrə eyni şəklə düşür', () => {
   assert.equal(telefon('+90 532 111 22 33'), '+905321112233'); for (const n of ['', '123', '05581999', '+994 55 819']) assert.throws(() => telefon(n), n);
 });
 test('admin yolları girişsiz bağlıdır', async () => {
-  for (const y of ['icmal', 'tedbir', 'qeydiyyat', 'musteri', 'musteri/1', 'adgunu', 'sayt', 'tehlukesizlik', 'csv/musteri', 'qalereya', 'qalereya/1', 'statistika', 'sorgu', 'tebrik', 'csv/sorgu']) assert.equal((await c('GET', '/api/' + y)).s, 401, y);
+  for (const y of ['icmal', 'tedbir', 'qeydiyyat', 'musteri', 'musteri/1', 'adgunu', 'sayt', 'tehlukesizlik', 'csv/musteri', 'qalereya', 'qalereya/1', 'statistika', 'sorgu', 'tebrik', 'tercume', 'csv/sorgu']) assert.equal((await c('GET', '/api/' + y)).s, 401, y);
   assert.equal((await c('POST', '/api/tedbir', TD)).s, 401); assert.equal((await c('DELETE', '/api/musteri/1')).s, 401);
 });
 test('panelin ünvanı saytda görünmür, adi ünvanlarda panel yoxdur', async () => {
@@ -257,6 +257,29 @@ test('uşağın ad günü saytdan düşür və təbrik siyahısı düz hesablan�
 test('müştəri silinəndə sorğu və təbriklər də silinir, sorğu müddəti uzadır', async () => {
   const [m] = await xid.musteriler('Türkanə'); await db.q(`update musteri set yaranib = now() - interval '5 years' where id=$1`, [m.id]); await xid.vaxtiBitenler(); assert.ok(await xid.musteri(m.id)); await db.q(`update sorgu set yaranib = now() - interval '5 years', tarix = null where musteri_id=$1`, [m.id]);
   await xid.vaxtiBitenler(); await assert.rejects(xid.musteri(m.id)); assert.equal((await db.q('select count(*)::int n from sorgu where musteri_id=$1', [m.id]))[0].n, 0);
+});
+test('rus və ingilis səhifələri: mətn, məlumat və ünvanlar', async () => {
+  for (const [d, l, s] of [['ru', /Записаться/, /Мастер-классы/], ['en', /Sign Up/, /Workshops/]]) {
+    const r = await c('GET', `/${d}`); assert.equal(r.s, 301); assert.equal(r.r.headers.get('location'), `/${d}/`); const h = await c('GET', `/${d}/`); assert.equal(h.s, 200); assert.match(h.t, new RegExp(`<html lang="${d}"`)); assert.match(h.t, l); assert.match(h.t, s);
+    for (const y of ['index', 'master-klasslar', 'ad-gunu', 'oyunlar', 'yarismalar', 'qalereya', 'haqqimizda', 'elaqe', 'mexfilik', 'oyun-cut', 'oyun-reng', 'oyun-xerite']) {
+      const q = await c('GET', `/${d}/${y}`); assert.equal(q.s, 200, y); assert.equal((await c('GET', `/${d}/${y}.html`)).t, q.t); const m = q.t.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<details class="dil">[\s\S]*?<\/details>/, ''); assert.doesNotMatch(m, /[əƏğĞ]/, `${d}/${y}`);
+      for (const [, u] of q.t.matchAll(/(?:src|href|poster)="(\.\.\/(?:img|css|js|fonts)\/[^"]+)"/g)) assert.equal((await c('GET', new URL(u, `http://x/${d}/${y}`).pathname)).s, 200, u);
+    }
+    const j = (await c('GET', `/js/data-${d}.js`)).t; const o = new Function(j + ';return { TEKLIFLER, RAZILIQ, SUALLAR, EVLER, TEDBIRLER }')(); assert.doesNotMatch(JSON.stringify([o.TEKLIFLER.siyahi.map((t) => t.ad), o.TEKLIFLER.daxil, o.RAZILIQ.sorgu, o.EVLER, o.SUALLAR.filter((x) => x[1])]), /[əƏ]/); assert.ok(o.TEKLIFLER.siyahi.every((t) => t.az && t.sekil.startsWith('../')));
+    const y = await c('GET', `/${d}/yoxdur`); assert.equal(y.s, 404); assert.match(y.t, new RegExp(`<base href="/${d}/">`)); assert.equal((await c('GET', `/${d}/admin`)).s, 404);
+  }
+  assert.match((await c('GET', '/')).t, /hreflang="ru" href="\/ru\/"/); assert.equal((await c('GET', '/fr/')).s, 404);
+});
+test('rus dilində yazılan müştəri: razılıq öz dilində, təklif azərbaycanca düşür', async () => {
+  const k = { cookie: sahib }, rz = await xid.raziliq(true, 'ru'); assert.notEqual(rz.versiya, (await xid.raziliq(true)).versiya); assert.equal((await c('POST', '/api/sorgu#', await SO({ dil: 'ru', telefon: '0501112299' }), yeniIp())).s, 409); assert.equal((await c('POST', '/api/sorgu#', await SO({ dil: 'fr' }), yeniIp())).s, 400);
+  const v = await SO({ dil: 'ru', telefon: '0501112299', ad: 'Ольга', versiya: rz.versiya }); assert.equal((await c('POST', '/api/sorgu#', v, yeniIp())).s, 200); const [m] = await xid.musteriler('0501112299'), t = await xid.musteri(m.id); assert.equal(t.dil, 'ru'); assert.match(t.raziliqlar[0].metn, /Цель: ответить/); assert.equal(t.sorgular[0].movzu, v.teklif[0]); assert.equal(t.sorgular[0].dil, 'ru');
+  assert.equal((await c('PUT', `/api/musteri/${m.id}`, { ad: m.ad, telefon: m.telefon, qeyd: '', reklam: false, imza: null, usaqlar: [] }, k)).j.dil, 'ru'); assert.equal((await c('PUT', `/api/musteri/${m.id}`, { ad: m.ad, telefon: m.telefon, qeyd: '', reklam: false, imza: null, dil: 'en', usaqlar: [] }, k)).j.dil, 'en');
+});
+test('tərcümələr paneldə dəyişir və sayta düşür', async () => {
+  const k = { cookie: sahib }, ad = 'Yeni şam dükanı', id = (await c('POST', '/api/tedbir', { ...TD, ad, metn: '', yer: '' }, k)).j.id, oxu = async (d) => new Function((await c('GET', d === 'az' ? '/js/data.js' : `/js/data-${d}.js`)).t + ';return TEDBIRLER')().find((t) => t.id === id).ad; assert.equal(await oxu('ru'), ad);
+  const n = (await c('GET', '/api/icmal', null, k)).j.tercumesiz; assert.ok((await c('GET', '/api/tercume', null, k)).j[0].metn.some((x) => x.az === ad && !x.ru)); assert.equal((await c('PUT', '/api/tercume', [{ az: ad, ru: 'Свечная мастерская', en: 'Candle making' }], k)).s, 200);
+  assert.deepEqual([await oxu('az'), await oxu('ru'), await oxu('en')], [ad, 'Свечная мастерская', 'Candle making']); assert.equal((await c('GET', '/api/icmal', null, k)).j.tercumesiz, n - 1); assert.ok((await xid.param('tercume'))['Bento tort'].ru);
+  await c('PUT', '/api/tercume', [{ az: ad, ru: '', en: '' }], k); assert.equal(await oxu('en'), ad); assert.equal((await c('PUT', '/api/tercume', [{ az: '', ru: 'x', en: '' }], k)).s, 400);
 });
 test('parol və telefon dəyişəndə köhnəsi işləmir', async () => { await pencere();
   assert.equal((await c('POST', '/api/parol', { kohne: 'səhv', parol: 'buludlu-traktor-81-nar' }, { cookie: sahib })).j.sahe, 'kohne'); assert.equal((await c('POST', '/api/parol', { kohne: 'dəniz-kürəkən-47-limon', parol: 'buludlu-traktor-81-nar' }, { cookie: sahib })).s, 200);

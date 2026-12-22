@@ -2,7 +2,7 @@
 
 Masterklass Azerbaijan: uşaq master-klass studiyasının saytı, müştəri bazası və sahibin paneli. Əvvəl `README.md` faylını oxu. Köhnə "Plastilin şəhəri" saytı `kohne-sayt` budağındadır, onun dizayn qaydaları artıq keçərli deyil.
 
-- **Dil:** bütün mətn Azərbaycan dilində, qiymət AZN, saat qurşağı `Asia/Baku`.
+- **Dil:** sayt üç dildədir (az, ru, en), panel və kod Azərbaycan dilindədir. Yeni mətn yazanda rusca və ingiliscəsini də əlavə et. Qiymət AZN, saat qurşağı `Asia/Baku`.
 - **Texnologiya:** Express + PostgreSQL (`studiya` sxemi), səhifələr sadə HTML/CSS/JS. Yeni kitabxana əlavə etməzdən əvvəl soruş.
 - **Dizayn mənbəyi ana səhifədir:** Quicksand, pastel keçidlər, sarı fırça xətti, əl cizgisi bəzəklər, yumru kartlar.
 - **Panel:** yalnız bir sahib. Saytda, kodda və loqda panelin ünvanı göstərilmir. `/admin` 404 qalmalıdır.

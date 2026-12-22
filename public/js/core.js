@@ -1,6 +1,10 @@
 /* ORTAQ KÖMƏKÇİLƏR: bütün səhifələr və oyunlar istifadə edir */
 window.MK = (() => {
   const $ = (id) => document.getElementById(id), all = (q, r = document) => [...r.querySelectorAll(q)];
+  /* DİL: mətnlər Azərbaycan dilindədir, /ru/ və /en/ səhifələrində js/luget-*.js əvəz edir. {0}, {1} dəyişən yerləridir */
+  const dil = document.documentElement.lang || 'az', L = window.LUGET || {}, kok = document.documentElement.dataset.kok || '';
+  const _ = (s, ...a) => { const t = Object.hasOwn(L, s) ? L[s] : s; return typeof t === 'function' ? t(...a) : a.length ? t.replace(/\{(\d)\}/g, (m, i) => a[i]) : t; };
+  const AY = L['@ay'] || ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'İyun', 'İyul', 'Avqust', 'Sentyabr', 'Oktyabr', 'Noyabr', 'Dekabr'], AYG = L['@ayg'] || AY.map((x) => x.toLocaleLowerCase('az')), HG = L['@hg'] || ['bazar', 'bazar ertəsi', 'çərşənbə axşamı', 'çərşənbə', 'cümə axşamı', 'cümə', 'şənbə'];
   const anim = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,7 +27,7 @@ window.MK = (() => {
     step: () => tone(600, .06, 'triangle', .07), bad: () => tone(150, .16, 'square', .04), put: () => tone(330, .1), pop: () => { tone(880, .08); tone(1320, .14, 'sine', .11, .07); },
     pick: () => { tone(523, .1); tone(784, .16, 'sine', .11, .08); }, win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, .28, 'triangle', .12, i * .12)),
   };
-  const soundBtn = (b) => { const p = () => { b.setAttribute('aria-pressed', !sound); b.setAttribute('aria-label', sound ? 'Səsi söndür' : 'Səsi aç'); b.classList.toggle('mute', !sound); }; b.onclick = () => { sound = !sound; set('ses', sound); p(); sfx.step(); }; p(); };
+  const soundBtn = (b) => { const p = () => { b.setAttribute('aria-pressed', !sound); b.setAttribute('aria-label', sound ? _('Səsi söndür') : _('Səsi aç')); b.classList.toggle('mute', !sound); }; b.onclick = () => { sound = !sound; set('ses', sound); p(); sfx.step(); }; p(); };
 
   /* Boya və ulduz səpintisi */
   const COL = ['#FFC62E', '#F9765A', '#E4469B', '#8B6BE8', '#3E9BE0', '#4FB89F']; let bits = [], on = false;
@@ -62,9 +66,9 @@ window.MK = (() => {
   /* Serverə yazır. Sınaq səhifəsində server yoxdur, məlumat yalnız bu brauzerdə qalır (demo.js) */
   const bilet = async () => { if (window.MKDEMO) return ''; try { return (await (await fetch('/api/bilet')).json()).bilet; } catch { return ''; } };
   const post = async (yol, govde) => {
-    if (window.MKDEMO) return window.MKDEMO.api('POST', yol, govde);
-    let r, d; try { r = await fetch(`/api/${yol}`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'x-mk': '1' }, body: JSON.stringify(govde) }); d = await r.json(); } catch { throw new Error('Sorğu getmədi. İnterneti yoxlayıb yenidən göndərin.'); }
-    if (!r.ok) throw Object.assign(new Error(d.xeta), { sahe: d.sahe }); return d;
+    if (window.MKDEMO) return window.MKDEMO.api('POST', yol, govde).catch((e) => { e.message = _(e.message); throw e; });
+    let r, d; try { r = await fetch(`/api/${yol}`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'x-mk': '1' }, body: JSON.stringify(govde) }); d = await r.json(); } catch { throw new Error(_('Sorğu getmədi. İnterneti yoxlayıb yenidən göndərin.')); }
+    if (!r.ok) throw Object.assign(new Error(_(d.xeta)), { sahe: d.sahe }); return d;
   };
   /* STİKER ALBOMU. Kod serverdədir, "oz" bu cihazda qazanılan ulduzdur. Kodsuz çağırılsa: albom varsa yenilənir, yoxdursa yenisi yaranır */
   const kodSade = (s) => String(s).replace(/[İı]/g, 'I').toUpperCase().replace(/[^A-Z0-9]/g, ''), kodGoster = (k) => `${k.slice(0, 3)}-${k.slice(3)}`;
@@ -76,7 +80,7 @@ window.MK = (() => {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && gt) { clearTimeout(gt); gt = 0; albomYaz().catch(() => {}); } });
   if ($('card')) { /* oyun səhifəsi */
     if (albom()) albomYaz().then(() => { if ($('st')) $('st').textContent = stars(); }, () => {});
-    new MutationObserver(() => { if (!albom() && stars() >= 3 && !$('card').querySelector('.alb-y')) $('card').insertAdjacentHTML('beforeend', '<a class="alb-y" href="oyunlar.html#stikerler">Yeni stikerin var! Albomunu saxla ki, itməsin</a>'); }).observe($('card'), { childList: true });
+    new MutationObserver(() => { if (!albom() && stars() >= 3 && !$('card').querySelector('.alb-y')) $('card').insertAdjacentHTML('beforeend', `<a class="alb-y" href="oyunlar.html#stikerler">${_('Yeni stikerin var! Albomunu saxla ki, itməsin')}</a>`); }).observe($('card'), { childList: true });
   }
 
   /* STATİSTİKA: yalnız ümumi say gedir (səhifə, basılan düymə). Ad, nömrə, tanıdan nişan göndərilmir.
@@ -89,15 +93,15 @@ window.MK = (() => {
     const t = `${q} ${h} ${/Instagram/.test(u) ? 'instagram' : /FBAN|FBAV/.test(u) ? 'facebook' : /musical_ly|TikTok/i.test(u) ? 'tiktok' : ''}`;
     return ['instagram', 'facebook', 'tiktok', 'whatsapp', 'google'].find((x) => t.includes(x)) || (/yandex|bing|duckduckgo|yahoo/.test(t) ? 'axtaris' : t.trim() ? 'diger' : 'birbasa');
   };
-  const ac_ = () => { const i = ilk('baxis'); say([{ nov: 'baxis', ad: sehife, ilk: i }, ...(i ? [{ nov: 'menbe', ad: menbe() }, { nov: 'cihaz', ad: matchMedia('(pointer: coarse)').matches ? 'telefon' : 'komputer' }] : [])]); };
+  const ac_ = () => { const i = ilk('baxis'); say([{ nov: 'baxis', ad: sehife, ilk: i }, ...(i ? [{ nov: 'menbe', ad: menbe() }, { nov: 'dil', ad: dil }, { nov: 'cihaz', ad: matchMedia('(pointer: coarse)').matches ? 'telefon' : 'komputer' }] : [])]); };
   if (document.visibilityState === 'visible') ac_(); else document.addEventListener('visibilitychange', ac_, { once: true });
   /* WhatsApp düyməsinin hansı olduğu */
   const YER = [['#sr-wa,#sr-kec', 'teklif'], ['#wa', 'qeydiyyat'], ['#e-form a', 'qeydiyyat-xeta'], ['#bd-wa', 'devetname'], ['#yr-wa', 'yarisma'], ['#s-wa', 'aciqca'], ['#ch-wa', 'sual'], ['.mk-card a, .fan-m a', 'tarix'], ['.q-sil a', 'foto'], ['.ways a', 'elaqe']];
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented) return; if (e.target.closest?.('[data-open]')) return say([{ nov: 'forma', ad: 'acildi' }]);
     const a = e.target.closest?.('a[href]'); if (!a) return; const h = a.href, k = h.startsWith('tel:') ? 'zeng' : /instagram\.com/.test(h) ? 'instagram' : /google\.[a-z.]+\/maps/.test(h) ? 'xerite' : '';
-    if (/^https:\/\/wa\.me\/\d/.test(h)) say([{ nov: 'wa', ad: YER.find(([s]) => a.matches(s))?.[1] || 'diger', ilk: ilk('wa') }, ...(a.id === 'sr-kec' ? [...document.querySelectorAll('#tk-g [aria-pressed=true] b')].map((b) => ({ nov: 'teklif', ad: b.textContent })) : [])]);
+    if (/^https:\/\/wa\.me\/\d/.test(h)) say([{ nov: 'wa', ad: YER.find(([s]) => a.matches(s))?.[1] || 'diger', ilk: ilk('wa') }, ...(a.id === 'sr-kec' ? [...document.querySelectorAll('#tk-g [aria-pressed=true] b')].map((b) => ({ nov: 'teklif', ad: b.dataset.az || b.textContent })) : [])]);
     else if (k) say([{ nov: 'klik', ad: k }]);
   });
-  return { post, bilet, $, all, anim, clamp, esc, get, set, replay, tone, sfx, soundBtn, burst, stars, addStars, sum, fullscreen, albom, albomYaz, kodSade, kodGoster };
+  return { _, dil, kok, AY, AYG, HG, post, bilet, $, all, anim, clamp, esc, get, set, replay, tone, sfx, soundBtn, burst, stars, addStars, sum, fullscreen, albom, albomYaz, kodSade, kodGoster };
 })();

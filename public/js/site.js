@@ -1,31 +1,36 @@
 /* BÜTÜN SƏHİFƏLƏR: menyu, qeydiyyat pəncərəsi, bölmələrin açılması, düymə toxunuşları */
 {
-const { $, all, anim, clamp, esc, replay } = MK;
+const { _, dil, AY, AYG, $, all, anim, clamp, esc, replay } = MK;
 const icon = (n) => $('t-ic').content.querySelector(`[data-i="${n}"]`).innerHTML;
-const AYLAR = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'İyun', 'İyul', 'Avqust', 'Sentyabr', 'Oktyabr', 'Noyabr', 'Dekabr'];
-const gun = (d) => `${+d.slice(8)} ${AYLAR[d.slice(5, 7) - 1]}`;
+const gun = (d) => `${+d.slice(8)} ${(dil === 'az' ? AY : AYG)[d.slice(5, 7) - 1]}`;
 const bugun = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baku' }).format(new Date());
 const siyahi = TEDBIRLER.map((t) => ({ ...t, kecib: t.tarix < bugun })).sort((a, b) => a.kecib - b.kecib || (a.tarix < b.tarix ? -1 : 1));
 const aciq = siyahi.filter((t) => !t.kecib);
 
-const yerMetn = (t, say = 1) => t?.qalan == null ? '' : t.qalan < say ? (t.qalan ? `Cəmi ${t.qalan} yer qalıb. ${say} uşaq üçün gözləmə siyahısına yazılacaqsınız.` : 'Yerlər dolub. Gözləmə siyahısına yazılacaqsınız.') : t.qalan <= 5 ? `${t.qalan} yer qalıb.` : '';
-const yas = (t) => `${t.yas[0]}–${t.yas[1]} yaş`;
+const yerMetn = (t, say = 1) => t?.qalan == null ? '' : t.qalan < say ? (t.qalan ? _('Cəmi {0} yer qalıb. {1} uşaq üçün gözləmə siyahısına yazılacaqsınız.', t.qalan, say) : _('Yerlər dolub. Gözləmə siyahısına yazılacaqsınız.')) : t.qalan <= 5 ? _('{0} yer qalıb.', t.qalan) : '';
+const yas = (t) => _('{0}–{1} yaş', ...t.yas);
 const reg = document.querySelector('.reg');
 
 /* ---------- TELEFON MENYUSU ---------- */
 const burger = $('burger'), nav = $('nav'), small = matchMedia('(max-width:1180px)');
 const menu = (on) => {
-  nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', on ? 'Menyunu bağla' : 'Menyu');
+  nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', on ? _('Menyunu bağla') : _('Menyu'));
 };
 burger.onclick = () => { const on = !nav.classList.contains('open'); menu(on); if (on) nav.querySelector('a').focus({ preventScroll: true }); };
 nav.onclick = (e) => e.target.closest('a') && menu(false);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { menu(false); burger.focus(); } });
 document.addEventListener('pointerdown', (e) => { if (nav.classList.contains('open') && !e.target.closest('.bar')) menu(false); });
 
+/* ---------- DİL: seçiləndə eyni bölmədə qalır ---------- */
+{
+  const d = document.querySelector('.dil'); d.querySelectorAll('a').forEach((x) => { const h = x.getAttribute('href'); x.addEventListener('click', () => { x.href = h + location.search + location.hash; }); });
+  document.addEventListener('pointerdown', (e) => { if (d.open && !d.contains(e.target)) d.open = false; }); d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && d.open) { d.open = false; d.firstElementChild.focus(); } });
+}
+
 /* ---------- PƏNCƏRƏLƏR VƏ QEYDİYYAT ---------- */
 const modal = $('modal'), form = $('form'), done = $('done');
 const wa = (t) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
-$('f-class').innerHTML = [...aciq.map((t) => `<option value="${t.id}">${esc(t.ad)}, ${gun(t.tarix)}${t.saat ? `, ${t.saat}` : ''}</option>`), '<option value="adgunu">Ad günü tədbiri</option>'].join('');
+$('f-class').innerHTML = [...aciq.map((t) => `<option value="${t.id}">${esc(t.ad)}, ${gun(t.tarix)}${t.saat ? `, ${t.saat}` : ''}</option>`), `<option value="adgunu">${_('Ad günü tədbiri')}</option>`].join('');
 const showForm = (on) => { form.hidden = !on; done.hidden = on; };
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-open],[data-close]');
@@ -37,17 +42,17 @@ document.addEventListener('click', (e) => {
 document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => e.target === d && d.close()));
 const uuid = () => crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
 $('raz-m').innerHTML = RAZILIQ.bendler.map((b) => `<li>${esc(b)}</li>`).join('');
-$('f-gun').innerHTML = '<option value="">–</option>' + [...Array(31)].map((_, i) => `<option value="${String(i + 1).padStart(2, 0)}">${i + 1}</option>`).join('');
-$('f-ay').innerHTML = '<option value="">–</option>' + AYLAR.map((a, i) => `<option value="${String(i + 1).padStart(2, 0)}">${a}</option>`).join('');
+$('f-gun').innerHTML = '<option value="">–</option>' + [...Array(31)].map((x_, i) => `<option value="${String(i + 1).padStart(2, 0)}">${i + 1}</option>`).join('');
+$('f-ay').innerHTML = '<option value="">–</option>' + AY.map((a, i) => `<option value="${String(i + 1).padStart(2, 0)}">${a}</option>`).join('');
 /* Ad günü istəyə bağlıdır: ya tam yazılır, ya heç yazılmır */
 const adGunu = () => {
   const g = $('f-gun').value, a = $('f-ay').value, u = $('f-usaq').value.trim(), el = (g || a) && !u ? $('f-usaq') : !g !== !a || (g && +g > new Date(Date.UTC(2024, +a, 0)).getUTCDate()) ? (g ? $('f-ay') : $('f-gun')) : null;
-  $('e-usaq').textContent = el?.id === 'f-usaq' ? 'Uşağın adını da yazın.' : ''; $('e-gun').textContent = el && el.id !== 'f-usaq' ? (g && a ? 'Bu ayda belə gün yoxdur.' : 'Günü və ayı birlikdə seçin.') : '';
+  $('e-usaq').textContent = el?.id === 'f-usaq' ? _('Uşağın adını da yazın.') : ''; $('e-gun').textContent = el && el.id !== 'f-usaq' ? (g && a ? _('Bu ayda belə gün yoxdur.') : _('Günü və ayı birlikdə seçin.')) : '';
   ['f-usaq', 'f-gun', 'f-ay'].forEach((i) => $(i).setAttribute('aria-invalid', $(i) === el)); return el;
 };
 let bilet = null, acar = uuid(); // eyni açarla iki dəfə göndərilən forma bir dəfə yazılır
 const yer = () => { $('f-yer').textContent = yerMetn(aciq.find((t) => t.id == $('f-class').value), +$('f-count').value || 1); };
-const XETA = { 'f-name': 'Adınızı yazın.', 'f-tel': 'Nömrəni tam yazın, məsələn 055 123 45 67.', 'f-age': '3 ilə 16 arasında yazın.', 'f-count': '1 ilə 30 arasında yazın.', 'f-raz': 'Davam etmək üçün razılıq işarəsini qoyun.' };
+const XETA = { 'f-name': _('Adınızı yazın.'), 'f-tel': _('Nömrəni tam yazın, məsələn 055 123 45 67.'), 'f-age': _('3 ilə 16 arasında yazın.'), 'f-count': _('1 ilə 30 arasında yazın.'), 'f-raz': _('Davam etmək üçün razılıq işarəsini qoyun.') };
 const telOk = (v) => { const n = v.replace(/\D/g, '').length; return n >= 9 && n <= 15; };
 const mark = (el, bad, m) => { el.setAttribute('aria-invalid', bad); $(el.id.replace('f-', 'e-')).textContent = bad ? m || XETA[el.id] : ''; };
 form.oninput = (e) => { XETA[e.target.id] && mark(e.target, false); if (e.target.closest('.adg') && document.querySelector('.adg [aria-invalid=true]')) adGunu(); $('e-form').textContent = ''; yer(); };
@@ -59,22 +64,22 @@ form.onsubmit = async (e) => {
     for (const el of bad) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
     return;
   }
-  const t = aciq.find((x) => x.id == $('f-class').value), ad = $('f-name').value.trim(), y = $('f-age').value, n = $('f-count').value, tedbir = t ? `${t.ad}, ${gun(t.tarix)}` : 'Ad günü tədbiri';
-  const mesaj = (k) => wa(`Salam! ${k ? `Saytda qeydiyyatdan keçdim${k.startsWith('MK') ? `, kodum ${k}` : ''}.` : 'Qeydiyyatdan keçmək istəyirəm.'}\nTədbir: ${tedbir}\nValideyn: ${ad}\nUşağın yaşı: ${y}\nUşaq sayı: ${n}`);
+  const t = aciq.find((x) => x.id == $('f-class').value), ad = $('f-name').value.trim(), y = $('f-age').value, n = $('f-count').value, tedbir = t ? `${t.ad}, ${gun(t.tarix)}` : _('Ad günü tədbiri');
+  const mesaj = (k) => wa(`${!k ? _('Salam! Qeydiyyatdan keçmək istəyirəm.') : k.startsWith('MK') ? _('Salam! Saytda qeydiyyatdan keçdim, kodum {0}.', k) : _('Salam! Saytda qeydiyyatdan keçdim.')}\n${_('Tədbir: {0}\nValideyn: {1}\nUşağın yaşı: {2}\nUşaq sayı: {3}', tedbir, ad, y, n)}`);
   go.disabled = true; go.classList.add('gozle');
   try {
     /* Bilet formanın açıldığını sübut edir. Yenisi alınıbsa, server 2 saniyə gözlədir. */
     let bl = bilet && await bilet; if (!bl) { bl = await (bilet = MK.bilet()); if (!window.MKDEMO) await new Promise((r) => setTimeout(r, 2200)); }
-    const r = await MK.post('yazil', { nov: t ? 'tedbir' : 'adgunu', tedbir_id: t?.id, ad, telefon: $('f-tel').value, yas: +y, say: +n, usaq: $('f-usaq').value.trim(), dogum: $('f-gun').value && `${$('f-ay').value}-${$('f-gun').value}`, raziyam: $('f-raz').checked, versiya: RAZILIQ.versiya, bilet: bl, reklam: $('f-rek').checked, sirket: $('f-sir').value, acar });
-    $('done-t').textContent = r.hal === 'gozleme' ? 'Gözləmə siyahısındasınız' : t ? 'Yazıldınız!' : 'Sorğunuz çatdı!';
-    $('sum').textContent = r.hal === 'gozleme' ? `${tedbir}\nHazırda yer yoxdur. Yer açılanda sizə yazacağıq.\nKodunuz: ${r.kod}` : t ? `${tedbir}\nKodunuz: ${r.kod}\n\nTəsdiq üçün kodu WhatsApp-da göndərin.` : 'Gün və proqram üçün sizinlə əlaqə saxlayacağıq. Daha tez cavab üçün WhatsApp-da yazın.';
-    if (window.MKDEMO) { $('done-t').textContent = 'Az qaldı!'; $('sum').textContent = `${tedbir}\n\nBu, saytın sınaq nüsxəsidir: yeriniz hələ tutulmayıb. Yazılmaq üçün mesajı WhatsApp-da göndərin.`; }
+    const r = await MK.post('yazil', { dil, nov: t ? 'tedbir' : 'adgunu', tedbir_id: t?.id, ad, telefon: $('f-tel').value, yas: +y, say: +n, usaq: $('f-usaq').value.trim(), dogum: $('f-gun').value && `${$('f-ay').value}-${$('f-gun').value}`, raziyam: $('f-raz').checked, versiya: RAZILIQ.versiya, bilet: bl, reklam: $('f-rek').checked, sirket: $('f-sir').value, acar });
+    $('done-t').textContent = r.hal === 'gozleme' ? _('Gözləmə siyahısındasınız') : t ? _('Yazıldınız!') : _('Sorğunuz çatdı!');
+    $('sum').textContent = r.hal === 'gozleme' ? _('{0}\nHazırda yer yoxdur. Yer açılanda sizə yazacağıq.\nKodunuz: {1}', tedbir, r.kod) : t ? _('{0}\nKodunuz: {1}\n\nTəsdiq üçün kodu WhatsApp-da göndərin.', tedbir, r.kod) : _('Gün və proqram üçün sizinlə əlaqə saxlayacağıq. Daha tez cavab üçün WhatsApp-da yazın.');
+    if (window.MKDEMO) { $('done-t').textContent = _('Az qaldı!'); $('sum').textContent = _('{0}\n\nBu, saytın sınaq nüsxəsidir: yeriniz hələ tutulmayıb. Yazılmaq üçün mesajı WhatsApp-da göndərin.', tedbir); }
     $('wa').href = window.MKDEMO ? mesaj() : mesaj(r.kod || 'adgunu'); acar = uuid(); bilet = null; if (t?.qalan != null && r.hal !== 'gozleme') t.qalan = Math.max(0, t.qalan - n);
     showForm(false); $('done-t').focus(); if (anim && !window.MKDEMO) { const q = modal.getBoundingClientRect(); MK.burst(q.left + q.width / 2, q.top + 60, 60); }
   } catch (x) {
-    if (/köhnəlib|artıq göndərilib/.test(x.message)) bilet = null;
+    if (!x.sahe) bilet = null;
     const el = { telefon: $('f-tel'), ad: $('f-name'), yas: $('f-age'), say: $('f-count') }[x.sahe];
-    if (el) { mark(el, true, x.message); el.focus(); } else { $('e-form').innerHTML = `${esc(x.message)} <a href="${esc(mesaj())}" target="_blank" rel="noopener">WhatsApp-da yazın</a>`; }
+    if (el) { mark(el, true, x.message); el.focus(); } else { $('e-form').innerHTML = `${esc(x.message)} <a href="${esc(mesaj())}" target="_blank" rel="noopener">${_('WhatsApp-da bizə yazın')}</a>`; }
   } finally { go.disabled = false; go.classList.remove('gozle'); }
 };
 /* Səhifələrdəki bütün nömrələr bir yerdən gəlir */

@@ -1,9 +1,9 @@
 /* ÇATDIRILMA XƏRİTƏSİ: EKRAN VƏ İDARƏ. Qaydalar xerite-qayda.js faylındadır.
    Bütün şəkil bir SVG koordinat sistemindədir (hər xana 100 vahid), ona görə hədiyyə heç bir ölçüdə xanadan kənara çıxa bilməz. */
 {
-const { $, all, anim, esc, get, set, replay, sfx, soundBtn, burst, addStars, stars, fullscreen } = MK, { Xerite, seviyye } = XQ;
+const { _, $, all, anim, esc, get, set, replay, sfx, soundBtn, burst, addStars, stars, fullscreen } = MK, { Xerite, seviyye } = XQ;
 const map = $('map'), NS = 'http://www.w3.org/2000/svg', wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const S = { lvl: 0, solo: false, ad: 'Balaca kuryer', faza: 'menu', x: null, yol: [], ipucu: 0, hesab: 0, cur: 0, pas: false };
+const S = { lvl: 0, solo: false, ad: _('Balaca kuryer'), faza: 'menu', x: null, yol: [], ipucu: 0, hesab: 0, cur: 0, pas: false };
 const mx = (c) => (c % S.x.n) * 100 + 50, my = (c) => (c / S.x.n | 0) * 100 + 50;
 const use = (id, c, cls = '', s = 88) => `<g class="obj ${cls}" data-c="${c}"><use href="#${id}" x="${mx(c) - s / 2}" y="${my(c) - s / 2}" width="${s}" height="${s}"/></g>`;
 
@@ -41,32 +41,32 @@ let msgT;
 const say = (h, p, bad) => { $('say-h').textContent = h; $('say-p').textContent = p; $('say-p').classList.toggle('no', !!bad); };
 function panel() {
   const x = S.x, qar = S.faza === 'qar', yol = S.faza === 'yol', fin = S.yol.at(-1) === x.yolka;
-  $('lv').textContent = `Səviyyə ${S.lvl + 1}`; $('st').textContent = stars();
-  $('jar').innerHTML = qar ? `<span>Qar yığını <b>${x.qar.size} / ${x.s.qar}</b></span>` : `<span>Addım <b>${S.yol.length - 1}</b></span>${x.konfet.length ? `<span>Konfet <b>${x.konfet.filter((k) => S.yol.includes(k)).length} / ${x.konfet.length}</b></span>` : ''}${S.ipucu ? `<span>İpucu <b>${S.ipucu}</b></span>` : ''}`;
-  $('b1').textContent = qar ? 'Təmizlə' : 'Geri al'; $('b1').disabled = qar ? !x.qar.size : !yol || S.yol.length < 2;
+  $('lv').textContent = _('Səviyyə {0}', S.lvl + 1); $('st').textContent = stars();
+  $('jar').innerHTML = qar ? `<span>${_('Qar yığını')} <b>${x.qar.size} / ${x.s.qar}</b></span>` : `<span>${_('Addım')} <b>${S.yol.length - 1}</b></span>${x.konfet.length ? `<span>${_('Konfet')} <b>${x.konfet.filter((k) => S.yol.includes(k)).length} / ${x.konfet.length}</b></span>` : ''}${S.ipucu ? `<span>${_('İpucu')} <b>${S.ipucu}</b></span>` : ''}`;
+  $('b1').textContent = qar ? _('Təmizlə') : _('Geri al'); $('b1').disabled = qar ? !x.qar.size : !yol || S.yol.length < 2;
   $('b2').hidden = qar; $('b2').disabled = !yol || fin;
-  $('go').textContent = qar ? 'Hazırdır' : 'Yola sal'; $('go').disabled = qar ? !x.qar.size || !x.qalan() : !yol || !fin;
+  $('go').textContent = qar ? _('Hazırdır') : _('Yola sal'); $('go').disabled = qar ? !x.qar.size || !x.qalan() : !yol || !fin;
 }
 function text() {
   const x = S.x;
-  if (S.faza === 'qar') return x.qalan() ? say('Valideynin növbəsi', `Boş xanaya toxunun, qar yağsın. ${x.s.yeni}`) : say('Yol tam bağlandı', 'Bir qar yığınını götürün.', 1);
-  if (S.faza === 'yol') return S.yol.at(-1) === x.yolka ? say('Yol hazırdır!', 'İndi hədiyyəni yola sal.') : say(`Növbə: ${S.ad}`, x.mavi >= 0 && !S.yol.includes(x.mavi) ? 'Evdən yol çək. Əvvəl mavi hədiyyəni götür.' : x.mavi >= 0 ? 'Mavi hədiyyə səndədir! İndi yolkaya get.' : 'Barmağını evdən yolkaya qədər sürüşdür.');
+  if (S.faza === 'qar') return x.qalan() ? say(_('Valideynin növbəsi'), `${_('Boş xanaya toxunun, qar yağsın.')} ${_(x.s.yeni)}`) : say(_('Yol tam bağlandı'), _('Bir qar yığınını götürün.'), 1);
+  if (S.faza === 'yol') return S.yol.at(-1) === x.yolka ? say(_('Yol hazırdır!'), _('İndi hədiyyəni yola sal.')) : say(_('Növbə: {0}', S.ad), x.mavi >= 0 && !S.yol.includes(x.mavi) ? _('Evdən yol çək. Əvvəl mavi hədiyyəni götür.') : x.mavi >= 0 ? _('Mavi hədiyyə səndədir! İndi yolkaya get.') : _('Barmağını evdən yolkaya qədər sürüşdür.'));
 }
-function note(p) { say(S.faza === 'yol' ? S.ad : 'Diqqət', p, 1); clearTimeout(msgT); msgT = setTimeout(text, 2400); }
+function note(p) { say(S.faza === 'yol' ? S.ad : _('Diqqət'), p, 1); clearTimeout(msgT); msgT = setTimeout(text, 2400); }
 const nope = (c) => { sfx.bad(); const o = map.querySelector(`.obj[data-c="${c}"],.snow[data-c="${c}"]`); if (o) replay(o, 'no'); };
 const refresh = () => { clearTimeout(msgT); road(); panel(); text(); };
 
 /* ---------- Gediş ---------- */
 function tapQar(c) {
   const q = S.x.qar; if (S.x.dolu(c)) return nope(c);
-  if (q.has(c)) q.delete(c); else if (q.size >= S.x.s.qar) { nope(c); return note(`Bu səviyyədə ən çox ${S.x.s.qar} qar yığını olar.`); } else q.add(c);
+  if (q.has(c)) q.delete(c); else if (q.size >= S.x.s.qar) { nope(c); return note(_('Bu səviyyədə ən çox {0} qar yığını olar.', S.x.s.qar)); } else q.add(c);
   sfx.put(); snow(); refresh();
 }
 function stepTo(c, tap) {
   const x = S.x, r = x.addim(S.yol, c), i = S.yol.indexOf(c);
   if (r === 'ok') { S.yol.push(c); c === x.mavi ? sfx.pick() : x.konfet.includes(c) ? sfx.pop() : c === x.yolka ? sfx.pick() : sfx.step(); cursor(c); refresh(); return true; }
   if (r === 'geri' || (tap && i >= 0 && r !== 'eyni')) { S.yol.length = r === 'geri' ? S.yol.length - 1 : i + 1; sfx.step(); cursor(S.yol.at(-1)); refresh(); return true; }
-  if (tap && r === 'qar') { nope(c); note('Burada qar var, keçmək olmur.'); } else if (r === 'mavi') { if (tap || S.last !== c) { nope(c); note('Əvvəl mavi hədiyyəni götür!'); } S.last = c; } else if (tap && r === 'uzaq') { sfx.bad(); note('Yolun ucundakı qonşu xanaya toxun.'); }
+  if (tap && r === 'qar') { nope(c); note(_('Burada qar var, keçmək olmur.')); } else if (r === 'mavi') { if (tap || S.last !== c) { nope(c); note(_('Əvvəl mavi hədiyyəni götür!')); } S.last = c; } else if (tap && r === 'uzaq') { sfx.bad(); note(_('Yolun ucundakı qonşu xanaya toxun.')); }
   return false;
 }
 const cellAt = (e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(map.getScreenCTM().inverse()), n = S.x.n, c = Math.floor(p.x / 100), r = Math.floor(p.y / 100); return { c: c < 0 || r < 0 || c >= n || r >= n ? -1 : r * n + c, x: p.x, y: p.y }; };
@@ -97,13 +97,13 @@ map.addEventListener('keydown', (e) => {
   else if ((e.key === 'Enter' || e.key === ' ') && S.faza === 'qar') { e.preventDefault(); tapQar(S.cur); }
 });
 function hint() {
-  const y = S.x.qalan(S.yol); if (!y) { sfx.bad(); return note('Buradan çıxış yoxdur. "Geri al" düyməsinə bas.'); }
+  const y = S.x.qalan(S.yol); if (!y) { sfx.bad(); return note(_('Buradan çıxış yoxdur. "Geri al" düyməsinə bas.')); }
   S.ipucu++; panel(); const t = $('tipc'); t.setAttribute('x', mx(y[1]) - 47); t.setAttribute('y', my(y[1]) - 47); replay(t, 'isiq'); sfx.put();
 }
 
 /* ---------- Yola salmaq ---------- */
 async function send() {
-  S.faza = 'gedir'; panel(); say('Hədiyyə yoldadır!', 'Yolkaya çatana qədər gözlə.');
+  S.faza = 'gedir'; panel(); say(_('Hədiyyə yoldadır!'), _('Yolkaya çatana qədər gözlə.'));
   const p = map.querySelector('.r2'), L = p.getTotalLength() - 40, sled = $('sled'), k = S.yol.length - 1; let shown = 0;
   sled.innerHTML = '<g id="sled-b"><use href="#s-kirsa" x="-46" y="-52" width="92" height="92"/></g>';
   const visit = (i) => { const c = S.yol[i]; if (c === S.x.mavi) { sfx.pick(); map.querySelector('.mavi')?.classList.add('got'); $('sled-b').insertAdjacentHTML('afterbegin', '<use href="#s-mavi" x="-30" y="-66" width="42" height="42"/>'); } else if (S.x.konfet.includes(c)) { sfx.pop(); map.querySelector(`.konfet[data-c="${c}"]`)?.classList.add('got'); } else if (i < k) sfx.step(); };
@@ -128,28 +128,28 @@ over.addEventListener('cancel', (e) => S.faza === 'menu' && e.preventDefault());
 const art = (...i) => `<svg class="art" viewBox="0 0 ${i.length * 100} 100" aria-hidden="true">${i.map((s, k) => `<use href="#${s}" x="${k * 100 + 4}" y="4" width="92" height="92"/>`).join('')}</svg>`;
 function menu() {
   S.faza = 'menu'; const m = Math.min(4, get('xerite', 0));
-  open(`${art('s-ev', 's-kirsa', 's-yolka')}<h2>Çatdırılma xəritəsi</h2><p>Hədiyyəni evdən yolkaya ən qısa yolla çatdır. Qar olan xanadan keçmək olmur.</p>
-  <fieldset class="pick"><legend class="vh">Kim oynayır</legend><label><input type="radio" name="kim" value="0" ${S.solo ? '' : 'checked'}><span>Valideyn və uşaq</span></label><label><input type="radio" name="kim" value="1" ${S.solo ? 'checked' : ''}><span>Tək oynayıram</span></label></fieldset>
-  <label for="ad">Uşağın adı<input id="ad" maxlength="14" autocomplete="off" placeholder="məsələn, Ayan…" value="${esc(get('ad', ''))}"></label>
-  <fieldset class="pick"><legend class="vh">Səviyyə</legend>${[0, 1, 2, 3, 4].map((i) => `<label><input type="radio" name="lv" value="${i}" ${i === m ? 'checked' : ''} ${i > m ? 'disabled' : ''} aria-label="Səviyyə ${i + 1}"><span>${i + 1}</span></label>`).join('')}</fieldset>
-  <button class="gb main" data-a="start">Başla</button><button class="gb" data-a="fsstart">Tam ekranda başla</button>`);
+  open(`${art('s-ev', 's-kirsa', 's-yolka')}<h2>${_('Çatdırılma xəritəsi')}</h2><p>${_('Hədiyyəni evdən yolkaya ən qısa yolla çatdır. Qar olan xanadan keçmək olmur.')}</p>
+  <fieldset class="pick"><legend class="vh">${_('Kim oynayır')}</legend><label><input type="radio" name="kim" value="0" ${S.solo ? '' : 'checked'}><span>${_('Valideyn və uşaq')}</span></label><label><input type="radio" name="kim" value="1" ${S.solo ? 'checked' : ''}><span>${_('Tək oynayıram')}</span></label></fieldset>
+  <label for="ad">${_('Uşağın adı')}<input id="ad" maxlength="14" autocomplete="off" placeholder="${_('məsələn, Ayan…')}" value="${esc(get('ad', ''))}"></label>
+  <fieldset class="pick"><legend class="vh">${_('Səviyyə')}</legend>${[0, 1, 2, 3, 4].map((i) => `<label><input type="radio" name="lv" value="${i}" ${i === m ? 'checked' : ''} ${i > m ? 'disabled' : ''} aria-label="${_('Səviyyə {0}', i + 1)}"><span>${i + 1}</span></label>`).join('')}</fieldset>
+  <button class="gb main" data-a="start">${_('Başla')}</button><button class="gb" data-a="fsstart">${_('Tam ekranda başla')}</button>`);
 }
 function begin() {
   S.x = new Xerite(S.lvl); S.yol = [S.x.ev]; S.ipucu = 0; S.sol = false; S.faza = 'qar'; draw();
   if (S.solo) { S.x.qarYagsin(); snow(); S.faza = 'yol'; road(); }
   panel(); text(); if (over.open) over.close(); map.classList.toggle('place', !S.solo);
 }
-function pass() { S.faza = 'novbe'; panel(); open(`${art('s-qar', 's-kirsa')}<h2>Növbə: ${esc(S.ad)}</h2><p>Qar yağdı! Telefonu və ya planşeti ${esc(S.ad)} götürsün.</p><button class="gb main" data-a="kid">Mən hazıram</button>`); }
+function pass() { S.faza = 'novbe'; panel(); open(`${art('s-qar', 's-kirsa')}<h2>${esc(_('Növbə: {0}', S.ad))}</h2><p>${esc(_('Qar yağdı! Telefonu və ya planşeti {0} götürsün.', S.ad))}</p><button class="gb main" data-a="kid">${_('Mən hazıram')}</button>`); }
 function result(r) {
   const s = S.yol.length - 1, q = S.x.enQisa();
-  S.faza = 'bitdi'; open(`<div class="big-stars" role="img" aria-label="${r.esas} ulduz">${[0, 1, 2].map((i) => `<svg viewBox="0 0 24 24" class="${i < r.esas ? 'on' : ''}" style="--i:${i}"><use href="#s-star"/></svg>`).join('')}</div>
-  <h2>${s <= q ? 'Ən qısa yolu tapdın!' : 'Hədiyyə çatdı!'}</h2><p>${esc(S.ad)}: ${s} addım, ən qısa yol ${q} addımdır.${r.bonus ? ` Konfet üçün +${r.bonus} ulduz.` : ''}</p><p><b>Bu oyunda ${S.hesab} ulduz topladın.</b></p>
-  <button class="gb main" data-a="next">Növbəti səviyyə</button><div class="g-row"><button class="gb" data-a="again">Yenidən</button><button class="gb" data-a="menu">Menyu</button></div>`);
+  S.faza = 'bitdi'; open(`<div class="big-stars" role="img" aria-label="${_('{0} ulduz', r.esas)}">${[0, 1, 2].map((i) => `<svg viewBox="0 0 24 24" class="${i < r.esas ? 'on' : ''}" style="--i:${i}"><use href="#s-star"/></svg>`).join('')}</div>
+  <h2>${s <= q ? _('Ən qısa yolu tapdın!') : _('Hədiyyə çatdı!')}</h2><p>${esc(_('{0}: {1} addım, ən qısa yol {2} addımdır.', S.ad, s, q))}${r.bonus ? ` ${_('Konfet üçün +{0} ulduz.', r.bonus)}` : ''}</p><p><b>${_('Bu oyunda {0} ulduz topladın.', S.hesab)}</b></p>
+  <button class="gb main" data-a="next">${_('Növbəti səviyyə')}</button><div class="g-row"><button class="gb" data-a="again">${_('Yenidən')}</button><button class="gb" data-a="menu">${_('Menyu')}</button></div>`);
 }
 card.addEventListener('click', async (e) => {
   const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
   if (a === 'start' || a === 'fsstart') {
-    S.solo = card.querySelector('[name=kim]:checked').value === '1'; S.lvl = +card.querySelector('[name=lv]:checked').value; const ad = $('ad').value.trim(); set('ad', ad); S.ad = ad || 'Balaca kuryer'; S.hesab = 0;
+    S.solo = card.querySelector('[name=kim]:checked').value === '1'; S.lvl = +card.querySelector('[name=lv]:checked').value; const ad = $('ad').value.trim(); set('ad', ad); S.ad = ad || _('Balaca kuryer'); S.hesab = 0;
     if (a === 'fsstart') await fullscreen(); sfx.step(); begin();
   } else if (a === 'kid') { S.faza = 'yol'; over.close(); map.classList.remove('place'); refresh(); quiet(); }
   else if (a === 'next') { S.lvl++; begin(); } else if (a === 'menu') menu();
