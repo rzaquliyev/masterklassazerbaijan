@@ -66,8 +66,9 @@ export async function server({ db, prod = process.env.NODE_ENV === 'production',
   const unut = (idler) => { for (const i of idler) for (const f of ['', '.t']) fs.rmSync(path.join(KES, i + f), { force: true }); };
   const fayllar = express.Router();
   fayllar.get('/media/:id', (req, res) => { res.set('X-Robots-Tag', 'noindex'); return media(req.params.id, res, 'public, max-age=86400'); });
-  for (const [y, k] of [['/video/mekan.mp4', 'fayl'], ['/img/poster.jpg', 'poster']]) fayllar.get(y, async (req, res, next) => { const v = await x.param('video'); if (!v?.[k]) return next(); await media(v[k].slice(6), res, 'no-cache'); });
-  fayllar.use(express.static(PUBLIC, { index: false, redirect: false, setHeaders: (res, f) => res.set('Cache-Control', /\.(woff2)$/.test(f) ? 'public, max-age=31536000' : /\.(webp|jpg|mp4|svg)$/.test(f) ? 'public, max-age=3600' : 'no-cache') }));
+  /* video: kompüter üçün üfüqi, video_tel: telefon üçün şaquli. Yalnız biri yüklənibsə, hər ekranda o oynayır; heç biri yoxdursa, saytın öz faylları */
+  for (const [y, p, k] of [['/video/mekan.mp4', ['video', 'video_tel'], 'fayl'], ['/img/poster.jpg', ['video', 'video_tel'], 'poster'], ['/video/mekan-tel.mp4', ['video_tel', 'video'], 'fayl'], ['/img/poster-tel.jpg', ['video_tel', 'video'], 'poster']]) fayllar.get(y, async (req, res, next) => { const v = (await x.param(p[0])) || (await x.param(p[1])); if (!v?.[k]) return next(); await media(v[k].slice(6), res, 'no-cache'); });
+  fayllar.use(express.static(PUBLIC, { index: false, redirect: false, setHeaders: (res, f) => res.set('Cache-Control', /video|poster/.test(path.basename(f) + path.basename(path.dirname(f))) ? 'no-cache' : /\.(woff2)$/.test(f) ? 'public, max-age=31536000' : /\.(webp|jpg|mp4|svg)$/.test(f) ? 'public, max-age=3600' : 'no-cache') }));
 
   /* Panel yalnız gizli ünvandadır. Saytda ona keçid yoxdur, /admin adi "tapılmadı" səhifəsidir */
   const panel = express.Router();
@@ -81,9 +82,10 @@ export async function server({ db, prod = process.env.NODE_ENV === 'production',
   /* WhatsApp və Instagram paylaşma şəklini yalnız tam ünvanla oxuyur, ona görə domen səhifəyə burada yazılır */
   /* Səhifələr üç qovluqdadır: / (az), /ru/, /en/ */
   const KOKU = prod ? `https://${domen[0]}` : '', SEHIFE = new Map(['', 'ru/', 'en/'].filter((q) => fs.existsSync(path.join(PUBLIC, q))).flatMap((q) => fs.readdirSync(path.join(PUBLIC, q)).filter((f) => f.endsWith('.html')).map((f) => [q + f, fs.readFileSync(path.join(PUBLIC, q, f), 'utf8').replace(/(<meta property="og:image" content="|<link rel="alternate" hreflang="[a-z-]+" href=")\//g, `$1${KOKU}/`)])));
-  app.use((req, res, next) => {
+  let yazi = true; const anaSehife = async (h) => { try { yazi = (await x.param('video_qeyd')) !== false; } catch { /* baza cavab vermir: son hal qalır */ } return yazi ? h : h.replace(/ *<span class="video-q">[^<]*<\/span>\n?/, ''); };
+  app.use(async (req, res, next) => {
     if (!['GET', 'HEAD'].includes(req.method)) return next(); if (/^\/(ru|en)$/.test(req.path)) return res.redirect(301, `${req.path}/`);
-    const f = req.path.slice(1).replace(/^(ru\/|en\/)?$/, '$1index').replace(/\.html$/, '') + '.html'; if (!SEHIFE.has(f) || f.endsWith('404.html')) return next(); res.set('Cache-Control', 'no-cache').type('html').send(SEHIFE.get(f));
+    const f = req.path.slice(1).replace(/^(ru\/|en\/)?$/, '$1index').replace(/\.html$/, '') + '.html'; if (!SEHIFE.has(f) || f.endsWith('404.html')) return next(); res.set('Cache-Control', 'no-cache').type('html').send(f.endsWith('index.html') ? await anaSehife(SEHIFE.get(f)) : SEHIFE.get(f));
   });
   app.use(fayllar);
   app.use((req, res) => res.status(404).type('html').send(SEHIFE.get(`${req.path.match(/^\/((ru|en)\/)/)?.[1] || ''}404.html`)));

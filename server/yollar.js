@@ -195,14 +195,18 @@ export function panelYollari({ x, db, g, kod, gizle, unut }) {
   r.post('/qalereya/:id/bitdi', json, a(async (req) => { const q = await x.qovluq(no(req)); await qeyd(req, 'Foto əlavə etdi, valideyn icazəsini təsdiqlədi', `${q.ad}, ${oxu(z.object({ say: id }), req.body).say} foto`); }));
   r.post('/foto/:id/uz', a((req) => x.fotoUz(no(req))));
   r.delete('/foto/:id', a(async (req) => { unut(await x.fotoSil(no(req))); await qeyd(req, 'Fotonu sildi', `№${no(req)}`); }));
-  r.post('/video', express.raw({ type: 'video/mp4', limit: '26mb' }), a(async (req) => {
-    if (!Buffer.isBuffer(req.body) || req.body.toString('latin1', 4, 8) !== 'ftyp') throw new Xeta('MP4 video seçin.');
-    const kohne = await x.param('video'), v = { fayl: await saxla('video/mp4', req.body), poster: null }; await x.paramYaz('video', v); if (kohne) await db.q('delete from media where id = any($1)', [[kohne.fayl, kohne.poster].filter(Boolean).map((f) => f.slice(6))]); await qeyd(req, 'Videonu dəyişdi'); return v;
+  /* Ana səhifənin videosu: tel (şaquli, telefon) və des (üfüqi, kompüter) ayrıca yüklənir */
+  const VP = { tel: 'video_tel', des: 'video' }, VA = { tel: 'telefon', des: 'kompüter' }, vnov = (req) => oxu(z.enum(['tel', 'des']), req.params.nov), kohneSil = async (v) => { if (v) { const L = [v.fayl, v.poster].filter(Boolean).map((f) => f.slice(6)); await db.q('delete from media where id = any($1)', [L]); unut(L); } };
+  r.post('/video/:nov', express.raw({ type: 'video/mp4', limit: '26mb' }), a(async (req) => {
+    const n = vnov(req); if (!Buffer.isBuffer(req.body) || req.body.toString('latin1', 4, 8) !== 'ftyp') throw new Xeta('MP4 video seçin.');
+    const kohne = await x.param(VP[n]), v = { fayl: await saxla('video/mp4', req.body), poster: null }; await x.paramYaz(VP[n], v); await kohneSil(kohne); await qeyd(req, 'Videonu dəyişdi', VA[n]); return v;
   }));
-  r.post('/poster', express.raw({ type: 'image/jpeg', limit: '5mb' }), a(async (req) => {
-    const v = await x.param('video'); if (!v || !sekildir(req.body)) throw new Xeta('Əvvəl videonu yükləyin.'); let b; try { b = await sharp(req.body).resize(1920, 1080, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 78 }).toBuffer(); } catch { throw new Xeta('Videonun ilk kadrı oxunmadı.'); }
-    v.poster = await saxla('image/jpeg', b); await x.paramYaz('video', v); return v;
+  r.post('/poster/:nov', express.raw({ type: 'image/jpeg', limit: '5mb' }), a(async (req) => {
+    const n = vnov(req), v = await x.param(VP[n]); if (!v || !sekildir(req.body)) throw new Xeta('Əvvəl videonu yükləyin.'); let b; try { b = await sharp(req.body).resize(1920, 1920, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 78 }).toBuffer(); } catch { throw new Xeta('Videonun ilk kadrı oxunmadı.'); }
+    v.poster = await saxla('image/jpeg', b); await x.paramYaz(VP[n], v); return v;
   }));
+  r.delete('/video/:nov', a(async (req) => { const n = vnov(req), v = await x.param(VP[n]); await x.paramYaz(VP[n], null); await kohneSil(v); await qeyd(req, 'Videonu sildi', VA[n]); }));
+  r.put('/video', json, a(async (req) => { await x.paramYaz('video_qeyd', oxu(z.object({ qeyd: z.boolean() }), req.body).qeyd); await qeyd(req, 'Saytı dəyişdi', 'Video yazısı'); }));
   r.get('/csv/:ne', tezeKod, a(async (req, res) => {
     const vaxt = (d) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Baku', dateStyle: 'short', timeStyle: 'short' }).format(new Date(d)).replace(',', '').replaceAll('/', '.'), tel = (t) => String(t || '').replace(/^\+(994)(\d\d)(\d{3})(\d\d)(\d\d)$/, '$1 $2 $3 $4 $5').replace(/^\+/, ''), gun = (d) => (d ? d.split('-').reverse().join('.') : ''), SH = { yeni: 'Yeni', qiymet: 'Qiymət verildi', razi: 'Razılaşdı', geldi: 'Gəldi', itdi: 'Alınmadı' }, MB = { sayt: 'Sayt', whatsapp: 'WhatsApp', instagram: 'Instagram', zeng: 'Zəng', studiya: 'Studiya', diger: 'Digər' }, H = { yeni: 'Yeni', tesdiq: 'Təsdiqlənib', geldi: 'Gəldi', gelmedi: 'Gəlmədi', legv: 'Ləğv', gozleme: 'Gözləmə' };
     const [bas, setir] = req.params.ne === 'musteri'

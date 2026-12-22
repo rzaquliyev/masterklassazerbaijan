@@ -48,9 +48,10 @@
   </header>
 </div>
 
-<!-- 1. VİDEO: öz videonuzu video/mekan.mp4 adı ilə əvəz edin -->
+<!-- 1. VİDEO: paneldən dəyişir. Geniş ekran üfüqi videonu, telefon şaquli videonu götürür -->
 <section class="video" aria-label="Məkanın videosu">
-  <video id="video" src="video/mekan.mp4" poster="img/poster.jpg" autoplay muted loop playsinline aria-label="Master-klass məkanından video"></video>
+  <video id="video" autoplay muted loop playsinline aria-label="Master-klass məkanından video"><source media="(min-aspect-ratio:4/5)" src="video/mekan.mp4" type="video/mp4"><source src="video/mekan-tel.mp4" type="video/mp4"></video>
+  <span class="video-q">Təsviri video</span>
   <div class="video-text">
     <p aria-label="Məkanımıza xoş gəldiniz!"><span class="w"><i>Məkanımıza</i></span> <span class="w"><i>xoş</i></span> <span class="w"><i>gəldiniz!</i></span></p>
   </div>

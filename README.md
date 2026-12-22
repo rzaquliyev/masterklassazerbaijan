@@ -40,6 +40,8 @@ Tədbir, təklif, bonus, yarışma, rəy, sual, nömrə, şəkil və video panel
 
 **Ad günü təbriki:** uşağın adı, günü və ayı formada istəyə bağlıdır. `Bu gün` ekranı həmin günü göstərir, `Təbrik et` hazır mesajı WhatsApp-da açır, göndərməyi siz basırsınız. Mətn `Ad günləri` → `Təbrik mətni` ilə dəyişir. Kimin təbrik edildiyi `tebrik` cədvəlindədir.
 
+**Ana səhifənin videosu:** paneldə `Saytın məzmunu` → `Video`. Telefon üçün şaquli, kompüter üçün üfüqi video ayrıca yüklənir (MP4, H.264, 25 MB-a qədər). Hər ikisi tam ekran oynayır. Yalnız biri yüklənibsə, hər ekranda o oynayır. `public/video/` qovluğundakı iki fayl müvəqqəti Yeni il videosudur. "Təsviri video" yazısı paneldən götürülür.
+
 **Dillər:** sayt üç dildədir: `/` (azərbaycanca), `/ru/`, `/en/`. Panel azərbaycancadır. Səhifələrin rusca və ingiliscəsi `public/ru`, `public/en` qovluqlarındadır, skriptlərin mətni `public/js/luget-ru.js` və `luget-en.js` faylındadır. Paneldə yazdığınız mətnlər (tədbir, təklif, sual) `Saytın məzmunu` → `Tərcümələr` bölməsində çevrilir, tərcüməsi olmayan mətn azərbaycanca qalır. Razılıq mətninin tərcüməsi `server/raziliq.js` faylındadır, müştərinin verdiyi razılıq oxuduğu dildə saxlanır. Hazır WhatsApp mesajları müştərinin dilində açılır.
 
 **Loqo:** `public/img/loqo.webp` (böyük), `loqo-k.webp` (menyu), `ikon.png` və `ikon-180.png` (brauzer və telefon nişanı), `paylas.jpg` (linki paylaşanda çıxan şəkil).
