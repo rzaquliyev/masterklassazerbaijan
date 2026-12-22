@@ -91,6 +91,11 @@ const E = {
     const d = await api('GET', 'adgunu'); E.adgunu.d = d;
     return `${bas('Ad günləri', 'Saytda "Ad günü tədbiri" seçənlər bura düşür.')}${d.length ? `<ul class="sir">${d.map((a) => `<li><div><b><a href="#musteri/${a.musteri_id}">${esc(a.ad)}</a></b> <span class="soft">${tel(a.telefon)}</span><p>${a.tarix ? vaxt(a) : 'Gün seçilməyib'}${a.say ? `, ${a.say} uşaq` : ''}${a.yas ? `, uşaq ${a.yas} yaşında` : ''}${a.qiymet != null ? `, ${a.qiymet} AZN` : ''}. ${evvel(a.yaranib)}</p>${a.qeyd ? `<p>${esc(a.qeyd)}</p>` : ''}</div><div class="duz">${hal(a.hal, AH)}${wa(a.telefon, mesaj.salam(a) + ' Ad günü tədbiri üçün yazırıq.')}<button class="d k" type="button" data-ag="${a.id}">${ic('qelem')}Dəyiş</button></div></li>`).join('')}</ul>` : bos('Hələ ad günü sorğusu yoxdur.')}`;
   },
+  async qalereya(id) {
+    if (id) return qovluqBir(id);
+    const d = await api('GET', 'qalereya'), st = (q) => `<li><a href="#qalereya/${q.id}">${q.uz ? `<img src="${esc(q.uz)}" alt="">` : `<i>${ic('sekil')}</i>`}<b>${esc(q.ad)}</b><p>${[q.tarix ? gun(q.tarix) : '', `${q.say} foto`].filter(Boolean).join(', ')}</p>${q.gorun ? (q.say ? '' : '<span class="h">Boş, saytda görünmür</span>') : '<span class="h qaralama">Gizli</span>'}</a></li>`;
+    return `${bas('Qalereya', 'Hər bayram və ya məkan üçün bir qovluq açın, fotoları içinə yükləyin.', `<button class="d a" type="button" data-qov="0">${ic('arti')}Yeni qovluq</button>`)}${Object.entries(QR).map(([k, t]) => { const l = d.filter((q) => q.qrup === k); return `<section class="bl"><h2>${t} ${l.length ? `<small>${l.length}</small>` : ''}</h2>${l.length ? `<ul class="qv">${l.map(st).join('')}</ul>` : bos(k === 'bayram' ? 'Məsələn: Yeni il, Novruz, 8 Mart, Uşaqların Müdafiəsi Günü.' : 'Məsələn: Metropark ƏTM, məktəb, bağça, restoran.')}</section>`; }).join('')}`;
+  },
   async sayt(b = 'elaqe') { return saytEkran(b); },
   async giris() {
     const d = await api('GET', 'tehlukesizlik');
@@ -114,6 +119,34 @@ async function tedbirBir(id) {
   <section class="bl"><h2>Yazılanlar <small>${akt.length}</small></h2>${akt.length ? `<ul class="sir">${akt.map(st).join('')}</ul>` : bos('Hələ yazılan yoxdur.')}</section>
   ${goz.length ? `<section class="bl"><h2>Gözləmə siyahısı <small>${goz.length}</small></h2><ul class="sir">${goz.map(st).join('')}</ul></section>` : ''}${lg.length ? `<section class="bl"><h2>Ləğv edənlər</h2><ul class="sir">${lg.map(st).join('')}</ul></section>` : ''}
   <div class="duz">${t.hal !== 'legv' && !(t.tarix < bugun()) ? `<button class="d qr" type="button" data-tlegv="${t.id}">Tədbiri ləğv et</button>` : ''}${L.length ? '' : `<button class="d qr" type="button" data-tsil="${t.id}">${ic('sil')}Sil</button>`}</div>`;
+}
+/* ---------- QALEREYA ---------- */
+const QR = { bayram: 'Bayramlar', mekan: 'Məkanlar' };
+async function qovluqBir(id) {
+  const q = await api('GET', `qalereya/${id}`); qovluqBir.q = q;
+  return `${bas(esc(q.ad), `${QR[q.qrup]}${q.tarix ? `, ${gun(q.tarix)}` : ''}. ${q.foto.length} foto${q.gorun ? '' : '. Saytda gizlidir'}`, `<button class="d" type="button" data-qov="${q.id}">${ic('qelem')}Dəyiş</button>${q.foto.length ? `<a class="d" href="${demo ? 'qalereya.html' : '/qalereya'}#q-${q.id}" ${demo ? '' : 'target="_blank" rel="noopener"'}>${ic('goz')}Saytda bax</a>` : ''}`, ['qalereya', 'Qalereya'])}
+  <section class="bl yuk" id="yuk"><label class="tik"><input type="checkbox" id="icz">Fotolarda üzü görünən uşaqların valideynləri yazılı icazə verib</label><div class="duz"><label class="d a sec" id="sec">${ic('arti')}Foto əlavə et<input type="file" id="ftos" accept="image/jpeg,image/png,image/webp" multiple disabled></label><span class="soft" id="fhal" role="status">İcazəni işarələyin, sonra bir neçə fotonu birdən seçin.</span></div><div class="ged" id="ged" hidden><i></i></div></section>
+  <section class="bl">${q.foto.length ? `<ul class="ft">${q.foto.map((f, i) => `<li><img src="${esc(f.kicik)}" loading="lazy" alt="${i + 1}-ci foto">${i ? '' : '<span class="h">Üz qabığı</span>'}<div>${i ? `<button type="button" data-fuz="${f.id}" aria-label="${i + 1}-ci fotonu üz qabığı et" title="Üz qabığı et">${ic('uz')}</button>` : ''}<button type="button" data-fsil="${f.id}" aria-label="${i + 1}-ci fotonu sil" title="Sil">${ic('sil')}</button></div></li>`).join('')}</ul>` : bos('Qovluq boşdur. İlk fotodan sonra saytda görünəcək.')}</section>
+  <button class="d qr" type="button" data-qsil="${q.id}">${ic('sil')}Qovluğu sil</button>`;
+}
+/* Fotolar bir-bir gedir: biri alınmasa, qalanları dayanmır */
+async function fotoYukle(L) {
+  const q = qovluqBir.q, h = $('fhal'), F = [...L].filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type)), xt = []; let n = 0, son = ''; if (!$('icz')?.checked) return xeber('Əvvəl valideyn icazəsini işarələyin.', true);
+  if (!F.length) return xeber('JPG, PNG və ya WebP şəkil seçin. iPhone fotosu HEIC-dirsə, onu telefonun özündən yükləyin.', true); if (fotoYukle.ged) return; fotoYukle.ged = true;
+  $('ftos').disabled = $('icz').disabled = true; $('ged').hidden = false; const say = (i) => { if (!h.isConnected) return; h.textContent = `${i + 1} / ${F.length} yüklənir. Səhifəni bağlamayın.`; $('ged').style.setProperty('--f', `${i / F.length * 100}%`); };
+  try {
+    for (const [i, f] of F.entries()) { say(i); try { await (demo ? demoFoto(q.id, f) : api('POST', `qalereya/${q.id}/foto?icaze=1`, f)); n++; } catch (e) { xt.push(f.name); son = e.message; if (e.sahe === 'dolu' || !men) break; } }
+    if (n && men && !demo) await api('POST', `qalereya/${q.id}/bitdi`, { say: n }).catch(() => {});
+  } finally { fotoYukle.ged = false; }
+  if (!men) return; xeber(xt.length ? `${n} foto yükləndi. ${xt.length} foto alınmadı (${xt.slice(0, 3).join(', ')}): ${son}` : `${n} foto yükləndi${q.gorun ? ', saytda görünür' : ''}.`, !!xt.length); if (location.hash === `#qalereya/${q.id}`) goster();
+}
+async function demoFoto(id, f) { const b = await createImageBitmap(f), k = Math.min(1, 520 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); const u = c.toDataURL('image/webp', .7); return api('POST', `qalereya/${id}`, { kicik: u, boyuk: u, en: c.width, hund: c.height }); }
+async function qovluqPen(id) {
+  const q = id ? qovluqBir.q : { qrup: 'bayram', ad: '', tarix: '', gorun: true };
+  penAc(id ? 'Qovluğu dəyiş' : 'Yeni foto qovluğu', `<div class="f"><div class="lb">Qrup<div class="gel" role="radiogroup" aria-label="Qrup">${Object.entries(QR).map(([k, t]) => `<label><input type="radio" name="qrup" value="${k}"${k === q.qrup ? ' checked' : ''}>${t}</label>`).join('')}</div></div><label>Qovluğun adı<input name="ad" value="${esc(q.ad)}" maxlength="60" list="qad" placeholder="Bayramın və ya məkanın adı"></label><datalist id="qad">${['Yeni il', 'Novruz', '8 Mart', 'Uşaqların Müdafiəsi Günü', 'Halloween', 'Metropark ƏTM', 'Məktəb', 'Bağça', 'Restoran'].map((x) => `<option value="${x}">`).join('')}</datalist><label>Tarix<input name="tarix" type="date" value="${esc(q.tarix)}"><small>Boş qala bilər. Yeni qovluqlar saytda əvvəl görünür.</small></label><label class="tik"><input type="checkbox" name="gorun"${q.gorun ? ' checked' : ''}>Saytda görünsün</label></div>`, id ? 'Saxla' : 'Yarat', async (f) => {
+    const v = { qrup: f.elements.qrup.value, ad: deyer(f, 'ad'), tarix: deyer(f, 'tarix') || null, gorun: deyer(f, 'gorun') }; if (v.ad.length < 2) throw Object.assign(new Error('Qovluğun adını yazın.'), { sahe: 'ad' });
+    const r = await api(id ? 'PUT' : 'POST', `qalereya${id ? `/${id}` : ''}`, v); xeber(id ? 'Saxlandı.' : 'Qovluq hazırdır, fotoları əlavə edin.'); location.hash === `#qalereya/${r.id}` ? goster() : (location.hash = `#qalereya/${r.id}`);
+  });
 }
 const BOYA = ['#D4343F', '#2A7DB8', '#A46A00', '#2F8A73', '#7650C6', '#C4561A', '#B8447A'];
 async function musteriBir(id) {
@@ -253,6 +286,10 @@ $('esas').addEventListener('click', async (e) => {
   if (d.msil) { if (await sorus('Müştərinin məlumatı silinsin?', 'Ad, nömrə, uşaqlar və qeyd bazadan silinəcək. Bunu geri qaytarmaq olmur.', 'Sil')) isle(async () => { await api('DELETE', `musteri/${d.msil}`); xeber('Məlumat silindi.'); location.hash = '#musteri'; }); return; }
   if (d.mdeyis) return musteriPen(); if (d.ag) return agPen(d.ag); if ('telefon' in d) return telefonPen(); if ('parol' in d) return parolPen(); if (d.vereq) return demo ? xeber('Sınaqda çap açılmır. Real paneldə imza üçün vərəq çap olunur.') : isle(() => vereq(d.vereq), b);
   if ('basqa' in d) return isle(async () => { await api('POST', 'basqacihazlar'); xeber('Başqa cihazlardan çıxıldı.'); goster(); }, b);
+  if ('qov' in d) return isle(() => qovluqPen(+d.qov), b);
+  if (d.fuz) return isle(async () => { await api('POST', `foto/${d.fuz}/uz`); goster(); }, b);
+  if (d.fsil) { if (await sorus('Foto silinsin?', 'Saytdan və bazadan silinəcək. Bunu geri qaytarmaq olmur.', 'Sil')) isle(async () => { await api('DELETE', `foto/${d.fsil}`); xeber('Foto silindi.'); goster(); }); return; }
+  if (d.qsil) { const q = qovluqBir.q; if (await sorus('Qovluq silinsin?', `"${q.ad}" və içindəki ${q.foto.length} foto saytdan və bazadan silinəcək. Bunu geri qaytarmaq olmur.`, 'Sil')) isle(async () => { await api('DELETE', `qalereya/${d.qsil}`); xeber('Qovluq silindi.'); location.hash = '#qalereya'; }); return; }
   if (d.sb) { location.hash = `#sayt/${d.sb}`; return; }
   if ('setsil' in d) { b.closest('li').remove(); return; }
   if ('yuxari' in d) { const l = b.closest('li'); l.previousElementSibling?.before(l); b.focus(); return; }
@@ -261,7 +298,11 @@ $('esas').addEventListener('click', async (e) => {
 });
 $('esas').addEventListener('change', (e) => {
   const s = e.target; if (s.dataset.hal) isle(async () => { try { await halYaz(s.dataset.hal, s.value); xeber(`${HAL[s.value]}: saxlandı.`); } finally { goster(); } }); if (s.id === 'vfayl') videoYukle(s);
+  if (s.id === 'icz') { $('ftos').disabled = !s.checked; $('fhal').textContent = s.checked ? 'Bir neçə fotonu birdən seçə bilərsiniz.' : 'İcazəni işarələyin, sonra bir neçə fotonu birdən seçin.'; } if (s.id === 'ftos') { const L = [...s.files]; s.value = ''; if (L.length) isle(() => fotoYukle(L)); }
 });
+/* Fotoları qovluqdan sürüşdürüb atmaq olur; başqa yerə düşən fayl səhifəni açıb əvəz etmir */
+for (const h of ['dragover', 'drop']) document.addEventListener(h, (e) => { if (!e.dataTransfer?.types.includes('Files')) return; const y = e.target.closest?.('#yuk'); if (y || h === 'drop' || !e.target.closest?.('[type=file]')) e.preventDefault(); $('yuk')?.classList.toggle('uste', h === 'dragover' && !!y); if (h === 'drop' && y) isle(() => fotoYukle(e.dataTransfer.files)); });
+addEventListener('beforeunload', (e) => { if (fotoYukle.ged) e.preventDefault(); });
 let at; $('esas').addEventListener('input', (e) => { if (e.target.id === 'axtar') { clearTimeout(at); at = setTimeout(() => isle(() => siyahi(location.hash.slice(1))), 250); } const x = $('sf')?.querySelector('.xe'); if (x) x.textContent = ''; });
 $('esas').addEventListener('submit', async (e) => {
   e.preventDefault(); const f = e.target, b = f.dataset.b, d = f.querySelector('.saxla .d'); if (!d || d.disabled) return; d.disabled = true;

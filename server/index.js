@@ -50,6 +50,8 @@ export async function server({ db, prod = process.env.NODE_ENV === 'production',
     try { sonData = Object.entries(await x.sayt()).map(([k, v]) => `const ${k} = ${JSON.stringify(v)};`).join('\n'); } catch (e) { if (!sonData) throw e; console.error('Baza cavab vermir, son məlumat göstərilir:', e.code || e.message); }
     res.set('Cache-Control', 'no-cache').type('js').send(sonData);
   });
+  /* Qalereya ayrıca fayldadır: başqa səhifələr onu yükləmir */
+  app.get('/js/qalereya-data.js', async (req, res) => { res.set('Cache-Control', 'no-cache').type('js').send(`const QALEREYA = ${JSON.stringify(await x.qalereya())};`); });
   /* Yüklənən fayllar bazada durur, diskdə yalnız surəti var */
   const KES = fs.mkdtempSync(path.join(os.tmpdir(), 'mk-')), media = async (id, res, saat) => {
     const f = path.join(KES, id); let tip;
@@ -57,15 +59,17 @@ export async function server({ db, prod = process.env.NODE_ENV === 'production',
     if (fs.existsSync(f)) tip = fs.readFileSync(f + '.t', 'utf8'); else { const [m] = await db.q('select tip, bayt from media where id=$1', [id]); if (!m) throw new Xeta('Tapılmadı.', 404); tip = m.tip; fs.writeFileSync(f + '.t', tip); fs.writeFileSync(f + '.y', m.bayt); fs.renameSync(f + '.y', f); }
     res.type(tip); res.sendFile(f, { dotfiles: 'allow', cacheControl: false, headers: { 'Cache-Control': saat } });
   };
+  /* Silinən foto serverin surətindən də silinir; brauzerlərdə ən çox bir gün, axtarış sistemində isə heç qalmır */
+  const unut = (idler) => { for (const i of idler) for (const f of ['', '.t']) fs.rmSync(path.join(KES, i + f), { force: true }); };
   const fayllar = express.Router();
-  fayllar.get('/media/:id', (req, res) => media(req.params.id, res, 'public, max-age=31536000, immutable'));
+  fayllar.get('/media/:id', (req, res) => { res.set('X-Robots-Tag', 'noindex'); return media(req.params.id, res, 'public, max-age=86400'); });
   for (const [y, k] of [['/video/mekan.mp4', 'fayl'], ['/img/poster.jpg', 'poster']]) fayllar.get(y, async (req, res, next) => { const v = await x.param('video'); if (!v?.[k]) return next(); await media(v[k].slice(6), res, 'no-cache'); });
   fayllar.use(express.static(PUBLIC, { index: false, redirect: false, setHeaders: (res, f) => res.set('Cache-Control', /\.(woff2)$/.test(f) ? 'public, max-age=31536000' : /\.(webp|jpg|mp4|svg)$/.test(f) ? 'public, max-age=3600' : 'no-cache') }));
 
   /* Panel yalnız gizli ünvandadır. Saytda ona keçid yoxdur, /admin adi "tapılmadı" səhifəsidir */
   const panel = express.Router();
   panel.use((req, res, next) => { res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }); next(); });
-  panel.use('/api', panelYollari({ x, db, g, kod, gizle }));
+  panel.use('/api', panelYollari({ x, db, g, kod, gizle, unut }));
   panel.get('/', (req, res) => (req.originalUrl.split('?')[0].endsWith('/') ? res.sendFile(path.join(ADMIN, 'admin.html'), { cacheControl: false }) : res.redirect(`/${yol}/`)));
   panel.use('/admin', express.static(ADMIN, { index: false, redirect: false, cacheControl: false }));
   panel.use(fayllar);

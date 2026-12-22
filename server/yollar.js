@@ -19,6 +19,7 @@ const S = {
   tedbir: z.object({ ad: metn(80, 2), tarix, saat, yas_min: z.coerce.number().int().min(1).max(17), yas_max: z.coerce.number().int().min(1).max(17), qiymet: z.coerce.number().min(0).max(9999), ev: z.enum(['metbex', 'gil', 'resm', 'elm']), sekil, boyuk: sekil, reng, metn: metn(300), yer: bosdur(z.coerce.number().int().min(1).max(500)), hal: z.enum(['qaralama', 'aciq', 'legv']) }).refine((v) => v.yas_min <= v.yas_max, { path: ['yas_max'] }),
   musteri: z.object({ ad: metn(80, 2), telefon: metn(30, 5), qeyd: metn(1000), reklam: z.boolean(), imza: bosdur(tarix), usaqlar: z.array(z.object({ ad: metn(60, 1), dogum: z.string().regex(/^(\d{4}-\d\d)?$/) })).max(10) }),
   adgunu: z.object({ hal: z.enum(['yeni', 'danisilir', 'tesdiq', 'kecirildi', 'legv']), tarix: bosdur(tarix), saat, say: bosdur(z.coerce.number().int().min(1).max(200)), qiymet: bosdur(z.coerce.number().min(0).max(99999)), qeyd: metn(1000) }),
+  qovluq: z.object({ qrup: z.enum(['bayram', 'mekan']), ad: metn(60, 2), tarix: bosdur(tarix), gorun: z.boolean() }),
   giris: z.object({ parol: z.string().min(1).max(200), kod: z.string().trim().min(6).max(20) }),
   hesab: z.object({ ad: metn(60, 2), parol: z.string().min(PAROL_MIN).max(200) }),
   gizli: z.string().regex(/^[A-Z2-7]{32}$/),
@@ -31,7 +32,7 @@ const SAYT = {
   yarisma: z.object({ movzu: metn(80, 1), son: tarix.or(z.literal('')), mukafat: metn(160) }),
   bonus: z.object({ TESDIQ: z.boolean(), ulduz: z.number().int().min(3).max(99), kart: z.object({ gelis: z.number().int().min(3).max(7), hediyye: metn(100, 1), izah: metn(200) }), digerleri: z.array(z.object({ ikon: z.enum(['dost', 'tort', 'qardas']), ad: metn(60, 1), izah: metn(200, 1) })).max(3) }),
 };
-const SEHV = { ad: 'Adı yazın (ən azı 2 hərf).', telefon: 'Nömrəni tam yazın, məsələn 055 123 45 67.', yas: 'Yaş 1 ilə 17 arasında olmalıdır.', say: 'Uşaq sayı 1 ilə 30 arasında olmalıdır.', raziyam: 'Davam etmək üçün razılıq işarəsini qoyun.', tedbir_id: 'Tədbiri seçin.', tarix: 'Tarixi seçin.', son: 'Tarixi düzgün seçin.', saat: 'Saatı 15:00 kimi yazın.', yas_min: 'Yaş 1 ilə 17 arasında olmalıdır.', yas_max: 'Son yaş ilk yaşdan kiçik ola bilməz.', qiymet: 'Qiyməti rəqəmlə yazın.', yer: 'Yer sayı 1 və ya daha çox olmalıdır.', parol: `Parol ən azı ${PAROL_MIN} simvol olmalıdır.`, voen: 'VÖEN 10 rəqəmdir. Yoxdursa, boş qoyun.', unvan: 'Ünvanı yazın.', saxlama_ay: 'Müddət 1 ilə 36 ay arasında olmalıdır.', kod: '6 rəqəmli kodu yazın.', imza: 'Tarixi düzgün seçin.', whatsapp: 'Nömrəni 994 ilə başlayan rəqəmlərlə yazın.', gelis: 'Kartda 3 ilə 7 arasında xana ola bilər.', rey: 'Rəyin mətnini yazın.', dogum: 'Doğum ayını seçin.' };
+const SEHV = { ad: 'Adı yazın (ən azı 2 hərf).', telefon: 'Nömrəni tam yazın, məsələn 055 123 45 67.', yas: 'Yaş 1 ilə 17 arasında olmalıdır.', say: 'Uşaq sayı 1 ilə 30 arasında olmalıdır.', raziyam: 'Davam etmək üçün razılıq işarəsini qoyun.', tedbir_id: 'Tədbiri seçin.', tarix: 'Tarixi seçin.', son: 'Tarixi düzgün seçin.', saat: 'Saatı 15:00 kimi yazın.', yas_min: 'Yaş 1 ilə 17 arasında olmalıdır.', yas_max: 'Son yaş ilk yaşdan kiçik ola bilməz.', qiymet: 'Qiyməti rəqəmlə yazın.', yer: 'Yer sayı 1 və ya daha çox olmalıdır.', parol: `Parol ən azı ${PAROL_MIN} simvol olmalıdır.`, voen: 'VÖEN 10 rəqəmdir. Yoxdursa, boş qoyun.', unvan: 'Ünvanı yazın.', saxlama_ay: 'Müddət 1 ilə 36 ay arasında olmalıdır.', kod: '6 rəqəmli kodu yazın.', imza: 'Tarixi düzgün seçin.', whatsapp: 'Nömrəni 994 ilə başlayan rəqəmlərlə yazın.', gelis: 'Kartda 3 ilə 7 arasında xana ola bilər.', rey: 'Rəyin mətnini yazın.', dogum: 'Doğum ayını seçin.', qrup: 'Qrupu seçin.' };
 const oxu = (sx, v) => { const r = sx.safeParse(v); if (r.success) return r.data; const p = r.error.issues[0].path, son = [...p].reverse().find((x) => typeof x === 'string'); throw new Xeta(SEHV[son] || 'Məlumatı yoxlayın: boş və ya səhv xana var.', 400, son); };
 
 const json = express.json({ limit: '200kb' }), a = (fn) => async (req, res) => { const c = await fn(req, res); if (!res.headersSent) res.json(c ?? { ok: true }); };
@@ -60,7 +61,7 @@ export function aciqYollar({ x, gizle }) {
 }
 
 /* ---------- PANEL: gizli ünvanın altında ---------- */
-export function panelYollari({ x, db, g, kod, gizle }) {
+export function panelYollari({ x, db, g, kod, gizle, unut }) {
   const r = express.Router(); r.use(qoruma);
   const qur = mehdud(15, 60), adminVar = async () => (await db.q('select 1 from admin limit 1')).length > 0, qeyd = (req, h, n) => x.jurnal(h, n);
   const haradan = (req) => `${/iPhone|iPad/.test(req.headers['user-agent']) ? 'iPhone' : /Android/.test(req.headers['user-agent']) ? 'Android' : /Mac/.test(req.headers['user-agent']) ? 'Mac' : /Windows/.test(req.headers['user-agent']) ? 'Windows' : 'cihaz'}, ${unvan(req)}`;
@@ -118,6 +119,25 @@ export function panelYollari({ x, db, g, kod, gizle }) {
       return { sekil: await saxla('image/webp', k), boyuk: await saxla('image/webp', b) };
     } catch (e) { if (e.code) throw e; throw new Xeta('Bu şəkil açılmadı. Başqa fayl seçin.'); }
   }));
+  /* ---------- QALEREYA ---------- */
+  r.get('/qalereya', a(() => x.qovluqlar()));
+  r.get('/qalereya/:id', a((req) => x.qovluq(no(req))));
+  r.post('/qalereya', json, a(async (req) => { const q = await x.qovluqYaz(null, oxu(S.qovluq, req.body)); await qeyd(req, 'Foto qovluğu yaratdı', q.ad); return q; }));
+  r.put('/qalereya/:id', json, a(async (req) => { const q = await x.qovluqYaz(no(req), oxu(S.qovluq, req.body)); await qeyd(req, 'Foto qovluğunu dəyişdi', q.ad); return q; }));
+  r.delete('/qalereya/:id', a(async (req) => { const q = await x.qovluq(no(req)); unut(await x.qovluqSil(q.id)); await qeyd(req, 'Foto qovluğunu sildi', `${q.ad}, ${q.foto.length} foto`); }));
+  /* Uşaq fotosu yalnız valideyn icazəsi təsdiqlənəndə qəbul olunur */
+  r.post('/qalereya/:id/foto', express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '20mb' }), a(async (req) => {
+    if (req.query.icaze !== '1') throw new Xeta('Əvvəl valideyn icazəsini təsdiqləyin.', 400, 'icaze');
+    if (!Buffer.isBuffer(req.body)) throw new Xeta('JPG, PNG və ya WebP şəkil seçin.'); const q = no(req); await x.fotoYeri(q); let f;
+    try { // yenidən yazılır: çəkiliş yeri və cihaz məlumatı fotoda qalmır
+      const sh = sharp(req.body, { limitInputPixels: 80e6 }).rotate(), [k, b] = await Promise.all([sh.clone().resize(900, 900, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer(), sh.clone().resize(1800, 1800, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true })]);
+      f = { kicik: k, boyuk: b.data, en: b.info.width, hund: b.info.height };
+    } catch { throw new Xeta('Bu şəkil açılmadı. Başqa fayl seçin.'); }
+    return x.fotoElave(q, f);
+  }));
+  r.post('/qalereya/:id/bitdi', json, a(async (req) => { const q = await x.qovluq(no(req)); await qeyd(req, 'Foto əlavə etdi, valideyn icazəsini təsdiqlədi', `${q.ad}, ${oxu(z.object({ say: id }), req.body).say} foto`); }));
+  r.post('/foto/:id/uz', a((req) => x.fotoUz(no(req))));
+  r.delete('/foto/:id', a(async (req) => { unut(await x.fotoSil(no(req))); await qeyd(req, 'Fotonu sildi', `№${no(req)}`); }));
   r.post('/video', express.raw({ type: 'video/mp4', limit: '26mb' }), a(async (req) => {
     if (!Buffer.isBuffer(req.body) || req.body.toString('latin1', 4, 8) !== 'ftyp') throw new Xeta('MP4 video seçin.');
     const kohne = await x.param('video'), v = { fayl: await saxla('video/mp4', req.body), poster: null }; await x.paramYaz('video', v); if (kohne) await db.q('delete from media where id = any($1)', [[kohne.fayl, kohne.poster].filter(Boolean).map((f) => f.slice(6))]); await qeyd(req, 'Videonu dəyişdi'); return v;

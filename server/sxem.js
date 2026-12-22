@@ -58,4 +58,18 @@ create table jurnal (
   id int generated always as identity primary key,
   hadise text not null, hedef text not null default '', vaxt timestamptz not null default now()
 );
+`, `
+create table qovluq (
+  id int generated always as identity primary key,
+  qrup text not null check (qrup in ('bayram','mekan')), ad text not null, tarix date,
+  gorun boolean not null default true, yaranib timestamptz not null default now()
+);
+create table foto (
+  id int generated always as identity primary key,
+  qovluq_id int not null references qovluq on delete cascade,
+  kicik text not null references media, boyuk text not null references media,
+  en int not null check (en > 0), hund int not null check (hund > 0),
+  sira int not null default 0, yaranib timestamptz not null default now()
+);
+create index foto_qovluq on foto (qovluq_id, sira, id);
 `];

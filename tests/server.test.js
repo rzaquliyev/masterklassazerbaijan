@@ -28,7 +28,7 @@ test('nömrə eyni şəklə düşür', () => {
   assert.equal(telefon('+90 532 111 22 33'), '+905321112233'); for (const n of ['', '123', '05581999', '+994 55 819']) assert.throws(() => telefon(n), n);
 });
 test('admin yolları girişsiz bağlıdır', async () => {
-  for (const y of ['icmal', 'tedbir', 'qeydiyyat', 'musteri', 'musteri/1', 'adgunu', 'sayt', 'tehlukesizlik', 'csv/musteri']) assert.equal((await c('GET', '/api/' + y)).s, 401, y);
+  for (const y of ['icmal', 'tedbir', 'qeydiyyat', 'musteri', 'musteri/1', 'adgunu', 'sayt', 'tehlukesizlik', 'csv/musteri', 'qalereya', 'qalereya/1']) assert.equal((await c('GET', '/api/' + y)).s, 401, y);
   assert.equal((await c('POST', '/api/tedbir', TD)).s, 401); assert.equal((await c('DELETE', '/api/musteri/1')).s, 401);
 });
 test('panelin ünvanı saytda görünmür, adi ünvanlarda panel yoxdur', async () => {
@@ -127,6 +127,20 @@ test('şəkil yenidən yazılır, məkan məlumatı qalmır; başqa fayl keçmir
   const j = await sharp({ create: { width: 2000, height: 1500, channels: 3, background: '#fa0' } }).withExif({ IFD0: { Copyright: 'GIZLI' }, IFD3: { GPSLatitudeRef: 'N' } }).jpeg().toBuffer(), y = (b, t) => c('POST', '/api/sekil', b, { cookie: sahib, xam: true, bas: { 'Content-Type': t } });
   const r = await y(j, 'image/jpeg'); assert.equal(r.s, 200); const b = Buffer.from(await (await fetch(`${U}/${r.j.boyuk}`)).arrayBuffer()), m = await sharp(b).metadata(); assert.deepEqual([m.format, m.width, m.exif], ['webp', 1600, undefined]);
   assert.equal((await y(Buffer.from('<svg onload=x>'), 'image/png')).s, 400); assert.equal((await y(Buffer.from('x'), 'text/html')).s, 400); assert.equal((await c('GET', '/media/../server/db.js')).s, 404);
+});
+test('qalereya: qovluq, icazə, gizlətmək, üz qabığı, silmək', async () => {
+  const S = { cookie: sahib }, data = async () => new Function((await c('GET', '/js/qalereya-data.js')).t + ';return QALEREYA')(), foto = async (id, en, hund, sorgu = '?icaze=1', o = S) => c('POST', `/api/qalereya/${id}/foto${sorgu}`, await sharp({ create: { width: en, height: hund, channels: 3, background: '#3af' } }).withExif({ IFD3: { GPSLatitudeRef: 'N' } }).jpeg().toBuffer(), { ...o, xam: true, bas: { 'Content-Type': 'image/jpeg' } });
+  assert.deepEqual(await data(), []); const V = { qrup: 'bayram', ad: 'Novruz', tarix: '2026-03-20', gorun: true };
+  for (const o of [{ qrup: 'x' }, { ad: '' }, { tarix: '2026-02-31' }]) assert.equal((await c('POST', '/api/qalereya', { ...V, ...o }, S)).s, 400);
+  const q = (await c('POST', '/api/qalereya', V, S)).j, m = (await c('POST', '/api/qalereya', { ...V, qrup: 'mekan', ad: 'Metropark ƏTM', tarix: '' }, S)).j; assert.deepEqual(await data(), [], 'boş qovluq saytda görünmür');
+  assert.equal((await foto(q.id, 100, 80, '?icaze=1', {})).s, 401); assert.equal((await foto(q.id, 100, 80, '')).j.sahe, 'icaze'); assert.equal((await foto(999, 100, 80)).s, 404);
+  const a = (await foto(q.id, 3000, 2000)).j, b = (await foto(q.id, 800, 1200)).j; assert.deepEqual([a.en, a.hund, b.en, b.hund], [1800, 1200, 800, 1200]); await foto(m.id, 400, 400);
+  const s = Buffer.from(await (await fetch(`${U}/${a.boyuk}`)).arrayBuffer()), md = await sharp(s).metadata(); assert.deepEqual([md.format, md.exif], ['webp', undefined]); assert.equal((await c('GET', `/${a.kicik}`)).r.headers.get('x-robots-tag'), 'noindex');
+  let d = await data(); assert.deepEqual(d.map((x) => [x.qrup, x.ad, x.foto.length]), [['bayram', 'Novruz', 2], ['mekan', 'Metropark ƏTM', 1]]); assert.ok(!('gorun' in d[0])); assert.equal(d[0].foto[0].b, a.boyuk);
+  assert.equal((await c('POST', `/api/foto/${b.id}/uz`, null, S)).s, 200); assert.equal((await data())[0].foto[0].b, b.boyuk); assert.equal((await c('GET', '/api/qalereya', null, S)).j.find((x) => x.id === q.id).uz, b.kicik);
+  assert.equal((await c('PUT', `/api/qalereya/${m.id}`, { ...V, qrup: 'mekan', ad: 'Metropark', gorun: false }, S)).s, 200); assert.equal((await data()).length, 1); assert.equal((await c('POST', `/api/qalereya/${q.id}/bitdi`, { say: 2 }, S)).s, 200);
+  assert.equal((await c('DELETE', `/api/foto/${b.id}`, null, S)).s, 200); assert.equal((await c('GET', `/${b.boyuk}`)).s, 404); assert.equal((await c('GET', `/${b.kicik}`)).s, 404);
+  assert.equal((await c('DELETE', `/api/qalereya/${q.id}`, null, S)).s, 200); assert.equal((await c('GET', `/${a.boyuk}`)).s, 404, 'silinən qovluğun fotosu açılmır'); assert.deepEqual(await data(), []); await c('DELETE', `/api/qalereya/${m.id}`, null, S); assert.equal((await db.q('select count(*)::int n from foto'))[0].n, 0); assert.equal((await c('DELETE', `/api/qalereya/${q.id}`, null, S)).s, 404);
 });
 test('video yüklənir və hissə-hissə oxunur', async () => {
   const v = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypmp42'), Buffer.alloc(5000, 7)]); assert.equal((await c('POST', '/api/video', v, { cookie: sahib, xam: true, bas: { 'Content-Type': 'video/mp4' } })).s, 200);

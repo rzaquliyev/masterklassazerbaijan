@@ -1,8 +1,10 @@
 /* QAYDALAR: yer sayı, qeydiyyat, müştəri. Yer hesabı yalnız burada aparılır. */
-import { randomInt, createHash } from 'node:crypto';
+import { randomInt, randomBytes, createHash } from 'node:crypto';
 import { raziliqMetni } from './raziliq.js';
 
 export class Xeta extends Error { constructor(mesaj, status = 400, sahe) { super(mesaj); this.status = status; this.sahe = sahe; } }
+/* Bazanın diski dolmasın deyə hədd var. Bir foto iki ölçüdə təxminən 300 KB-dır */
+export const FOTO_HEDD = { qovluq: 100, cemi: 1000 };
 export const YER_TUTAN = ['yeni', 'tesdiq', 'geldi', 'gelmedi'];
 /* Hansı mətnə razılıq verildiyi bazada qalır; mətn dəyişəndə versiya özü dəyişir */
 export const razilasma = (p) => { const bendler = raziliqMetni(p); return { versiya: createHash('sha256').update(bendler.join('\n')).digest('hex').slice(0, 10), bendler }; };
@@ -22,6 +24,8 @@ const saygilar = (v) => ({ ...v, qiymet: v.qiymet == null ? null : +v.qiymet });
 const T = `id, ad, tarix::text, saat, yas_min, yas_max, qiymet::float8, ev, sekil, boyuk, reng, metn, yer, dolu, hal, numune`;
 const Q = `q.id, q.kod, q.tedbir_id, q.musteri_id, q.ad, q.yas, q.say, q.hal, q.qeyd, q.menbe, q.yaranib, m.telefon, t.ad tedbir, t.tarix::text, t.saat
   from qeydiyyat q join musteri m on m.id=q.musteri_id join tedbir t on t.id=q.tedbir_id`;
+
+const QV = 'q.id, q.qrup, q.ad, q.tarix::text, q.gorun', mediaSil = async (t, r) => { const i = r.flatMap((x) => [x.kicik, x.boyuk]); await t.q('delete from media where id = any($1)', [i]); return i; };
 
 export function xidmet(db) {
   async function musteriTap(t, { ad, tel, reklam }) {
@@ -153,6 +157,37 @@ export function xidmet(db) {
         /* Tədbir keçib, gəliş yazılmayıb */
         yarimciq: await db.q(`select t.id, t.ad, t.tarix::text, count(*)::int say from tedbir t join qeydiyyat q on q.tedbir_id=t.id where t.hal='aciq' and t.tarix < $1 and t.tarix > $1::date - 30 and q.hal in ('yeni','tesdiq') group by t.id order by t.tarix desc`, [g]),
       };
+    },
+
+    /* ---------- QALEREYA: foto qovluqları ---------- */
+    qovluqlar: () => db.q(`select ${QV}, count(f.id)::int say, 'media/' || (array_agg(f.kicik order by f.sira, f.id))[1] uz from qovluq q left join foto f on f.qovluq_id=q.id group by q.id order by q.tarix desc nulls last, q.id desc`),
+    async qovluq(id) {
+      const [q] = await db.q(`select ${QV} from qovluq q where id=$1`, [id]); if (!q) throw new Xeta('Qovluq tapılmadı.', 404);
+      return { ...q, foto: await db.q(`select id, 'media/' || kicik kicik, 'media/' || boyuk boyuk, en, hund from foto where qovluq_id=$1 order by sira, id`, [id]) };
+    },
+    async qovluqYaz(id, v) {
+      const d = [v.qrup, v.ad, v.tarix || null, v.gorun], [r] = id ? await db.q('update qovluq set qrup=$1, ad=$2, tarix=$3, gorun=$4 where id=$5 returning id', [...d, id]) : await db.q('insert into qovluq(qrup, ad, tarix, gorun) values ($1,$2,$3,$4) returning id', d);
+      if (!r) throw new Xeta('Qovluq tapılmadı.', 404); return s.qovluq(r.id);
+    },
+    async fotoYeri(id, t = db) {
+      const [n] = await t.q('select (select count(*)::int from foto where qovluq_id=q.id) qovluq, (select count(*)::int from foto) cemi from qovluq q where id=$1', [id]); if (!n) throw new Xeta('Qovluq tapılmadı.', 404);
+      if (n.qovluq >= FOTO_HEDD.qovluq) throw new Xeta(`Bir qovluqda ən çox ${FOTO_HEDD.qovluq} foto olur. Yeni qovluq açın.`, 409, 'dolu');
+      if (n.cemi >= FOTO_HEDD.cemi) throw new Xeta(`Qalereyada ən çox ${FOTO_HEDD.cemi} foto olur. Köhnələri silin.`, 409, 'dolu');
+    },
+    fotoElave: (id, { kicik, boyuk, en, hund }) => db.tx(async (t) => {
+      await t.q('select 1 from qovluq where id=$1 for update', [id]); await s.fotoYeri(id, t); const yaz = async (b) => { const i = randomBytes(12).toString('hex'); await t.q(`insert into media(id, tip, bayt) values ($1,'image/webp',$2)`, [i, b]); return i; };
+      const k = await yaz(kicik), b = await yaz(boyuk), [f] = await t.q('insert into foto(qovluq_id, kicik, boyuk, en, hund, sira) values ($1,$2,$3,$4,$5,(select coalesce(max(sira),0)+1 from foto where qovluq_id=$1)) returning id', [id, k, b, en, hund]);
+      return { id: f.id, kicik: `media/${k}`, boyuk: `media/${b}`, en, hund };
+    }),
+    /* Üz qabığı birinci fotodur */
+    async fotoUz(id) { if (!(await db.q('update foto f set sira=(select min(sira)-1 from foto where qovluq_id=f.qovluq_id) where id=$1 returning id', [id])).length) throw new Xeta('Foto tapılmadı.', 404); },
+    /* Fayl da bazadan silinir. Silinən faylların adını qaytarır */
+    fotoSil: (id) => db.tx(async (t) => { const r = await t.q('delete from foto where id=$1 returning kicik, boyuk', [id]); if (!r.length) throw new Xeta('Foto tapılmadı.', 404); return mediaSil(t, r); }),
+    qovluqSil: (id) => db.tx(async (t) => { const r = await t.q('delete from foto where qovluq_id=$1 returning kicik, boyuk', [id]); if (!(await t.q('delete from qovluq where id=$1 returning id', [id])).length) throw new Xeta('Qovluq tapılmadı.', 404); return mediaSil(t, r); }),
+    /* Saytdakı qalereya: gizli və boş qovluq düşmür */
+    async qalereya() {
+      const f = await db.q(`select f.qovluq_id, 'media/' || f.kicik k, 'media/' || f.boyuk b, f.en, f.hund from foto f join qovluq q on q.id=f.qovluq_id where q.gorun order by f.sira, f.id`), m = new Map(); for (const { qovluq_id: q, ...x } of f) m.set(q, [...(m.get(q) || []), x]);
+      return (await db.q(`select ${QV} from qovluq q where gorun order by q.tarix desc nulls last, q.id desc`)).filter((q) => m.has(q.id)).map(({ gorun, ...q }) => ({ ...q, foto: m.get(q.id) }));
     },
 
     /* ---------- SAYT ---------- */

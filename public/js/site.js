@@ -80,7 +80,7 @@ form.onsubmit = async (e) => {
   const links = all('.nav>a'), on = document.createElement('div'); on.className = 'nav-on'; on.setAttribute('aria-hidden', 'true'); on.inert = true; on.innerHTML = nav.innerHTML; nav.append(on);
   links.forEach((a, i) => a.style.setProperty('--i', i));
   const now = links.find((a) => a.hasAttribute('aria-current')), pill = (a) => { on.style.setProperty('--l', `${a.offsetLeft}px`); on.style.setProperty('--r', `${nav.clientWidth - a.offsetLeft - a.offsetWidth}px`); };
-  const home = () => now && pill(now); home(); document.fonts?.ready.then(home); addEventListener('resize', home);
+  const home = () => now?.offsetWidth && pill(now); home(); document.fonts?.ready.then(home); addEventListener('resize', home);
   links.forEach((a) => a.addEventListener('pointerenter', () => pill(a))); nav.addEventListener('pointerleave', home);
 }
 const wiggle = () => anim && replay(reg, 'ding');

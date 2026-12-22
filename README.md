@@ -34,6 +34,8 @@ Cədvəllər bazada ayrıca `studiya` sxemində yaranır. Eyni bazadakı köhnə
 
 Tədbir, bonus, yarışma, rəy, sual, nömrə, şəkil və video paneldən dəyişir.
 
+**Qalereya:** paneldə `Qalereya` → qovluq (qrupu: Bayramlar və ya Məkanlar) → fotolar. Bir qovluqda 100, cəmi 1000 foto olur (`FOTO_HEDD`, `server/xidmet.js`). Foto yalnız valideyn icazəsi işarələnəndə qəbul olunur, silinəndə bazadan da silinir.
+
 ## Məlumatın qorunması
 - Müştəri məlumatı yalnız PostgreSQL-dədir. Yüklənən şəkil və video da oradadır, ona görə bir ehtiyat surəti hamısına çatır.
 - Ehtiyat surəti: `pg_dump "$DATABASE_URL" --schema=studiya -Fc -f ehtiyat.dump`. Qaytarmaq: `pg_restore -d "$DATABASE_URL" --clean --if-exists ehtiyat.dump`.
