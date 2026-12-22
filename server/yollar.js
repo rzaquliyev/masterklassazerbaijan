@@ -114,7 +114,7 @@ export function panelYollari({ x, db, g, kod, gizle }) {
   r.post('/sekil', express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '15mb' }), a(async (req) => {
     if (!Buffer.isBuffer(req.body)) throw new Xeta('JPG, PNG və ya WebP şəkil seçin.');
     try { // yenidən yazılır: çəkiliş yeri və cihaz məlumatı şəkildə qalmır
-      const s = sharp(req.body, { limitInputPixels: 80e6 }).rotate(), [k, b] = await Promise.all([s.clone().resize(700, 467, { fit: 'cover', position: 'attention' }).webp({ quality: 80 }).toBuffer(), s.clone().resize(1600, 1600, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer()]);
+      const s = sharp(req.body, { limitInputPixels: 80e6 }).rotate(), [k, b] = await Promise.all([s.clone().resize(1080, 720, { fit: 'cover', position: 'attention' }).webp({ quality: 84 }).toBuffer(), s.clone().resize(1600, 1600, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 86 }).toBuffer()]);
       return { sekil: await saxla('image/webp', k), boyuk: await saxla('image/webp', b) };
     } catch (e) { if (e.code) throw e; throw new Xeta('Bu şəkil açılmadı. Başqa fayl seçin.'); }
   }));

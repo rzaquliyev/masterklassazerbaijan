@@ -163,7 +163,7 @@ async function videoYukle(inp) {
 }
 
 /* ---------- PƏNCƏRƏLƏR ---------- */
-const HAZIR = [['img/pizza.webp', 'img/ev-metbex.webp'], ['img/gil.webp', 'img/foto-gil.webp'], ['img/resm.webp', 'img/foto-resm.webp'], ['img/pecenye.webp', 'img/ev-metbex.webp'], ['img/foto-elm.webp', 'img/foto-elm.webp'], ['img/foto-oyun.webp', 'img/foto-oyun.webp']], RENG = ['#FBB427', '#F98A6E', '#E458A8', '#B79CF0', '#78CAB4', '#7FB9EA'];
+const HAZIR = [['img/pizza.webp', 'img/ev-metbex.webp'], ['img/gil.webp', 'img/foto-gil.webp'], ['img/resm.webp', 'img/foto-resm.webp'], ['img/pecenye.webp', 'img/donut.webp'], ['img/foto-elm.webp', 'img/foto-elm.webp'], ['img/foto-oyun.webp', 'img/foto-oyun.webp']], RENG = ['#FBB427', '#F98A6E', '#E458A8', '#B79CF0', '#78CAB4', '#7FB9EA'];
 async function sekilYukle(f) {
   if (!demo) return api('POST', 'sekil', f);
   const b = await createImageBitmap(f), k = Math.min(1, 900 / b.width), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); const u = c.toDataURL('image/webp', .75); return { sekil: u, boyuk: u };

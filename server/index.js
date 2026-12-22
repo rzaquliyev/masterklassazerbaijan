@@ -60,7 +60,7 @@ export async function server({ db, prod = process.env.NODE_ENV === 'production',
   const fayllar = express.Router();
   fayllar.get('/media/:id', (req, res) => media(req.params.id, res, 'public, max-age=31536000, immutable'));
   for (const [y, k] of [['/video/mekan.mp4', 'fayl'], ['/img/poster.jpg', 'poster']]) fayllar.get(y, async (req, res, next) => { const v = await x.param('video'); if (!v?.[k]) return next(); await media(v[k].slice(6), res, 'no-cache'); });
-  fayllar.use(express.static(PUBLIC, { index: false, redirect: false, setHeaders: (res, f) => res.set('Cache-Control', /\.(woff2)$/.test(f) ? 'public, max-age=31536000' : /\.(webp|jpg|mp4|svg)$/.test(f) ? 'public, max-age=86400' : 'no-cache') }));
+  fayllar.use(express.static(PUBLIC, { index: false, redirect: false, setHeaders: (res, f) => res.set('Cache-Control', /\.(woff2)$/.test(f) ? 'public, max-age=31536000' : /\.(webp|jpg|mp4|svg)$/.test(f) ? 'public, max-age=3600' : 'no-cache') }));
 
   /* Panel yalnız gizli ünvandadır. Saytda ona keçid yoxdur, /admin adi "tapılmadı" səhifəsidir */
   const panel = express.Router();
