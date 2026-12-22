@@ -35,6 +35,10 @@ const SAYT = {
 const SEHV = { ad: 'Adı yazın (ən azı 2 hərf).', telefon: 'Nömrəni tam yazın, məsələn 055 123 45 67.', yas: 'Yaş 1 ilə 17 arasında olmalıdır.', say: 'Uşaq sayı 1 ilə 30 arasında olmalıdır.', raziyam: 'Davam etmək üçün razılıq işarəsini qoyun.', tedbir_id: 'Tədbiri seçin.', tarix: 'Tarixi seçin.', son: 'Tarixi düzgün seçin.', saat: 'Saatı 15:00 kimi yazın.', yas_min: 'Yaş 1 ilə 17 arasında olmalıdır.', yas_max: 'Son yaş ilk yaşdan kiçik ola bilməz.', qiymet: 'Qiyməti rəqəmlə yazın.', yer: 'Yer sayı 1 və ya daha çox olmalıdır.', parol: `Parol ən azı ${PAROL_MIN} simvol olmalıdır.`, voen: 'VÖEN 10 rəqəmdir. Yoxdursa, boş qoyun.', unvan: 'Ünvanı yazın.', saxlama_ay: 'Müddət 1 ilə 36 ay arasında olmalıdır.', kod: '6 rəqəmli kodu yazın.', imza: 'Tarixi düzgün seçin.', whatsapp: 'Nömrəni 994 ilə başlayan rəqəmlərlə yazın.', gelis: 'Kartda 3 ilə 7 arasında xana ola bilər.', rey: 'Rəyin mətnini yazın.', dogum: 'Doğum ayını seçin.', qrup: 'Qrupu seçin.' };
 const oxu = (sx, v) => { const r = sx.safeParse(v); if (r.success) return r.data; const p = r.error.issues[0].path, son = [...p].reverse().find((x) => typeof x === 'string'); throw new Xeta(SEHV[son] || 'Məlumatı yoxlayın: boş və ya səhv xana var.', 400, son); };
 
+/* Yalnız JPG, PNG, WebP: faylın adına və ya növünə yox, öz baytlarına baxılır. Pozuq SVG kitabxananı çökdürə bilir, ona görə o yol tam bağlıdır */
+sharp.block({ operation: ['VipsForeignLoad'] }); sharp.unblock({ operation: ['VipsForeignLoadJpeg', 'VipsForeignLoadPng', 'VipsForeignLoadWebp'] });
+const sekildir = (b) => Buffer.isBuffer(b) && b.length > 100 && (b.readUIntBE(0, 3) === 0xffd8ff || b.readUInt32BE(0) === 0x89504e47 || (b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP'));
+
 const json = express.json({ limit: '200kb' }), a = (fn) => async (req, res) => { const c = await fn(req, res); if (!res.headersSent) res.json(c ?? { ok: true }); };
 /* Başqa saytdan göndərilən sorğu keçmir */
 const qoruma = (req, res, next) => {
@@ -113,7 +117,7 @@ export function panelYollari({ x, db, g, kod, gizle, unut }) {
   r.put('/sayt/:bolme', json, a(async (req) => { const b = oxu(z.enum(Object.keys(SAYT)), req.params.bolme), d = oxu(SAYT[b], req.body); await x.paramYaz(b, d); await qeyd(req, 'Saytı dəyişdi', { huquqi: 'Hüquqi məlumat', elaqe: 'Əlaqə', reyler: 'Rəylər', suallar: 'Suallar', yarisma: 'Yarışma', bonus: 'Bonus' }[b]); return d; }));
   const saxla = async (tip, bayt) => { const i = randomBytes(12).toString('hex'); await db.q('insert into media(id, tip, bayt) values ($1,$2,$3)', [i, tip, bayt]); return `media/${i}`; };
   r.post('/sekil', express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '15mb' }), a(async (req) => {
-    if (!Buffer.isBuffer(req.body)) throw new Xeta('JPG, PNG və ya WebP şəkil seçin.');
+    if (!sekildir(req.body)) throw new Xeta('Bu şəkil açılmadı. JPG, PNG və ya WebP seçin.');
     try { // yenidən yazılır: çəkiliş yeri və cihaz məlumatı şəkildə qalmır
       const s = sharp(req.body, { limitInputPixels: 80e6 }).rotate(), [k, b] = await Promise.all([s.clone().resize(1080, 720, { fit: 'cover', position: 'attention' }).webp({ quality: 84 }).toBuffer(), s.clone().resize(1600, 1600, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 86 }).toBuffer()]);
       return { sekil: await saxla('image/webp', k), boyuk: await saxla('image/webp', b) };
@@ -128,7 +132,7 @@ export function panelYollari({ x, db, g, kod, gizle, unut }) {
   /* Uşaq fotosu yalnız valideyn icazəsi təsdiqlənəndə qəbul olunur */
   r.post('/qalereya/:id/foto', express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '20mb' }), a(async (req) => {
     if (req.query.icaze !== '1') throw new Xeta('Əvvəl valideyn icazəsini təsdiqləyin.', 400, 'icaze');
-    if (!Buffer.isBuffer(req.body)) throw new Xeta('JPG, PNG və ya WebP şəkil seçin.'); const q = no(req); await x.fotoYeri(q); let f;
+    if (!sekildir(req.body)) throw new Xeta('Bu şəkil açılmadı. JPG, PNG və ya WebP seçin.'); const q = no(req); await x.fotoYeri(q); let f;
     try { // yenidən yazılır: çəkiliş yeri və cihaz məlumatı fotoda qalmır
       const sh = sharp(req.body, { limitInputPixels: 80e6 }).rotate(), [k, b] = await Promise.all([sh.clone().resize(900, 900, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer(), sh.clone().resize(1800, 1800, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true })]);
       f = { kicik: k, boyuk: b.data, en: b.info.width, hund: b.info.height };
@@ -143,7 +147,7 @@ export function panelYollari({ x, db, g, kod, gizle, unut }) {
     const kohne = await x.param('video'), v = { fayl: await saxla('video/mp4', req.body), poster: null }; await x.paramYaz('video', v); if (kohne) await db.q('delete from media where id = any($1)', [[kohne.fayl, kohne.poster].filter(Boolean).map((f) => f.slice(6))]); await qeyd(req, 'Videonu dəyişdi'); return v;
   }));
   r.post('/poster', express.raw({ type: 'image/jpeg', limit: '5mb' }), a(async (req) => {
-    const v = await x.param('video'); if (!v || !Buffer.isBuffer(req.body)) throw new Xeta('Əvvəl videonu yükləyin.'); let b; try { b = await sharp(req.body).resize(1920, 1080, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 78 }).toBuffer(); } catch { throw new Xeta('Videonun ilk kadrı oxunmadı.'); }
+    const v = await x.param('video'); if (!v || !sekildir(req.body)) throw new Xeta('Əvvəl videonu yükləyin.'); let b; try { b = await sharp(req.body).resize(1920, 1080, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 78 }).toBuffer(); } catch { throw new Xeta('Videonun ilk kadrı oxunmadı.'); }
     v.poster = await saxla('image/jpeg', b); await x.paramYaz('video', v); return v;
   }));
   r.get('/csv/:ne', tezeKod, a(async (req, res) => {
