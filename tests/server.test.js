@@ -120,8 +120,15 @@ test('müştəri dəyişir, sonra məlumatı tam silinir', async () => {
   assert.ok(!JSON.stringify([await db.q('select * from musteri'), await db.q('select * from qeydiyyat'), await db.q('select * from jurnal')]).match(/Ələkbər|551112233/)); assert.equal((await db.q('select count(*)::int n from raziliq where musteri_id=$1', [m.id]))[0].n, 0);
 });
 test('sayt bölmələri saxlanır', async () => {
-  const p = (await c('GET', '/api/sayt', null, { cookie: sahib })).j; for (const b of ['elaqe', 'bonus', 'yarisma', 'reyler', 'suallar']) assert.equal((await c('PUT', `/api/sayt/${b}`, p[b], { cookie: sahib })).s, 200, b);
+  const p = (await c('GET', '/api/sayt', null, { cookie: sahib })).j; for (const b of ['elaqe', 'bonus', 'yarisma', 'reyler', 'suallar', 'teklifler']) assert.equal((await c('PUT', `/api/sayt/${b}`, p[b], { cookie: sahib })).s, 200, b);
   assert.equal((await c('PUT', '/api/sayt/elaqe', { whatsapp: '994501112233', is_saati: '</script>' }, { cookie: sahib })).s, 200); assert.match((await c('GET', '/js/data.js')).t, /994501112233/); const hq = { ad: 'Sınaq MMC', voen: '1234567891', unvan: 'Bakı, Nizami küç. 1', saxlama_ay: 6, xaric: '' }; assert.equal((await c('PUT', '/api/sayt/huquqi', { ...hq, voen: '12' }, { cookie: sahib })).j.sahe, 'voen'); await c('PUT', '/api/sayt/huquqi', hq, { cookie: sahib }); const rz = await xid.raziliq(); assert.notEqual(rz.versiya, RV); assert.match(rz.bendler.join(), /Sınaq MMC \(VÖEN 1234567891\)/); assert.match(rz.bendler.join(), /6 ay/); assert.doesNotMatch(rz.bendler.join(), /kənardakı/); assert.equal((await c('PUT', '/api/sayt/video', {}, { cookie: sahib })).s, 400);
+});
+test('təkliflər: saytda görünür, gizli qalan düşmür, işləyən bazaya bir dəfə yazılır', async () => {
+  const oxu = async () => new Function((await c('GET', '/js/data.js')).t + ';return TEKLIFLER')(), p = (await c('GET', '/api/sayt', null, { cookie: sahib })).j.teklifler, yaz = (v) => c('PUT', '/api/sayt/teklifler', v, { cookie: sahib });
+  assert.equal(p.siyahi.length, 15); assert.equal((await oxu()).siyahi.length, 15); for (const t of p.siyahi) assert.equal((await c('GET', '/' + t.sekil)).s, 200, t.sekil);
+  assert.equal((await yaz({ ...p, siyahi: [{ ...p.siyahi[0], gorun: false }, { ...p.siyahi[1], ad: 'Yeni ad' }] })).s, 200); const y = await oxu(); assert.deepEqual(y.siyahi.map((t) => t.ad), ['Yeni ad']); assert.ok(!('gorun' in y.siyahi[0]));
+  assert.equal((await yaz({ ...p, siyahi: [{ ...p.siyahi[0], sekil: 'https://x.az/a.png' }] })).s, 400); assert.equal((await yaz({ ...p, siyahi: [{ ...p.siyahi[0], ad: '' }] })).j.sahe, 'ad');
+  const d = { param: { teklifler: p, elaqe: {} }, tedbirler: [] }; await xid.ilkin(d); assert.equal((await oxu()).siyahi[0].ad, 'Yeni ad', 'dəyişdirilənə toxunmur'); await db.q("delete from param where ad='teklifler'"); assert.deepEqual((await oxu()).siyahi, []); await xid.ilkin(d); assert.equal((await oxu()).siyahi.length, 15);
 });
 test('şəkil yenidən yazılır, məkan məlumatı qalmır; başqa fayl keçmir', async () => {
   const j = await sharp({ create: { width: 2000, height: 1500, channels: 3, background: '#fa0' } }).withExif({ IFD0: { Copyright: 'GIZLI' }, IFD3: { GPSLatitudeRef: 'N' } }).jpeg().toBuffer(), y = (b, t) => c('POST', '/api/sekil', b, { cookie: sahib, xam: true, bas: { 'Content-Type': t } });

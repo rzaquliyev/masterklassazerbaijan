@@ -203,11 +203,12 @@ export function xidmet(db) {
         WHATSAPP: p.elaqe.whatsapp, HUQUQI: p.huquqi, RAZILIQ: rz, IS_SAATI: p.elaqe.is_saati, EVLER: { metbex: 'Mətbəx', gil: 'Gil', resm: 'Rəsm', elm: 'Elm' },
         TEDBIRLER: t.map((x) => ({ id: x.id, ad: x.ad, tarix: x.tarix, saat: x.saat, yas: [x.yas_min, x.yas_max], qiymet: x.qiymet, ev: x.ev, sekil: x.sekil, boyuk: x.boyuk, reng: x.reng, metn: x.metn, qalan: x.yer == null ? null : x.yer - x.dolu })),
         REYLER: p.reyler.filter((r) => r.gorun).map(({ gorun, ...r }) => r), BONUS: p.bonus, YARISMA: p.yarisma, SUALLAR: p.suallar,
+        TEKLIFLER: { daxil: p.teklifler?.daxil || [], siyahi: (p.teklifler?.siyahi || []).filter((t) => t.gorun).map(({ gorun, ...t }) => t) },
       };
     },
-    /* Bir dəfə, boş bazada işləyir */
+    /* Boş bazaya nümunə məlumat yazır. İşləyən bazaya yalnız sonradan əlavə olunan bölməni yazır, dəyişdirilənə toxunmur */
     async ilkin(d) {
-      if (await s.param('elaqe')) return false;
+      if (await s.param('elaqe')) { for (const k of ['teklifler']) if (d.param[k] && !(await s.param(k))) await s.paramYaz(k, d.param[k]); return false; }
       for (const [k, v] of Object.entries(d.param)) await s.paramYaz(k, v);
       for (const t of d.tedbirler) { const r = await s.tedbirYaz(null, { saat: '', yer: null, hal: 'aciq', ...t }); await db.q('update tedbir set numune=true where id=$1', [r.id]); }
       return true;

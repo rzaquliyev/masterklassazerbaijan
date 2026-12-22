@@ -29,6 +29,7 @@ const SAYT = {
   elaqe: z.object({ whatsapp: z.string().regex(/^\d{8,15}$/), is_saati: metn(120) }),
   reyler: z.array(z.object({ ad: metn(60, 1), rey: metn(400, 1), ulduz: z.number().int().min(1).max(5), reng, gorun: z.boolean() })).max(30),
   suallar: z.array(z.tuple([metn(160, 1), metn(600)])).max(40),
+  teklifler: z.object({ daxil: z.array(metn(80, 1)).max(10), siyahi: z.array(z.object({ ad: metn(60, 2), elave: metn(80), sekil, gorun: z.boolean() })).max(60) }),
   yarisma: z.object({ movzu: metn(80, 1), son: tarix.or(z.literal('')), mukafat: metn(160) }),
   bonus: z.object({ TESDIQ: z.boolean(), ulduz: z.number().int().min(3).max(99), kart: z.object({ gelis: z.number().int().min(3).max(7), hediyye: metn(100, 1), izah: metn(200) }), digerleri: z.array(z.object({ ikon: z.enum(['dost', 'tort', 'qardas']), ad: metn(60, 1), izah: metn(200, 1) })).max(3) }),
 };
@@ -114,7 +115,7 @@ export function panelYollari({ x, db, g, kod, gizle, unut }) {
 
   /* ---------- SAYT VƏ FAYLLAR ---------- */
   r.get('/sayt', a(async () => ({ ...(await x.paramlar()), raziliq: await x.raziliq() })));
-  r.put('/sayt/:bolme', json, a(async (req) => { const b = oxu(z.enum(Object.keys(SAYT)), req.params.bolme), d = oxu(SAYT[b], req.body); await x.paramYaz(b, d); await qeyd(req, 'Saytı dəyişdi', { huquqi: 'Hüquqi məlumat', elaqe: 'Əlaqə', reyler: 'Rəylər', suallar: 'Suallar', yarisma: 'Yarışma', bonus: 'Bonus' }[b]); return d; }));
+  r.put('/sayt/:bolme', json, a(async (req) => { const b = oxu(z.enum(Object.keys(SAYT)), req.params.bolme), d = oxu(SAYT[b], req.body); await x.paramYaz(b, d); await qeyd(req, 'Saytı dəyişdi', { huquqi: 'Hüquqi məlumat', elaqe: 'Əlaqə', reyler: 'Rəylər', suallar: 'Suallar', yarisma: 'Yarışma', bonus: 'Bonus', teklifler: 'Təkliflər' }[b]); return d; }));
   const saxla = async (tip, bayt) => { const i = randomBytes(12).toString('hex'); await db.q('insert into media(id, tip, bayt) values ($1,$2,$3)', [i, tip, bayt]); return `media/${i}`; };
   r.post('/sekil', express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '15mb' }), a(async (req) => {
     if (!sekildir(req.body)) throw new Xeta('Bu şəkil açılmadı. JPG, PNG və ya WebP seçin.');

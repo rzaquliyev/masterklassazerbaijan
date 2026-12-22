@@ -103,6 +103,106 @@
    "unvan": "Bakı, Metropark ƏTM, 7-ci mərtəbə",
    "saxlama_ay": 12,
    "xaric": "ABŞ"
+  },
+  "teklifler": {
+   "daxil": [
+    "Face art ustası",
+    "Animator-aparıcı",
+    "Oyun, əyləncə və şou proqramlar",
+    "Bütün ləvazimat"
+   ],
+   "siyahi": [
+    {
+     "ad": "ART kətan tablo",
+     "elave": "",
+     "sekil": "img/tk-ketan.webp",
+     "gorun": true
+    },
+    {
+     "ad": "Magnoliya stəkan",
+     "elave": "",
+     "sekil": "img/tk-magnoliya.webp",
+     "gorun": true
+    },
+    {
+     "ad": "Bento tort",
+     "elave": "",
+     "sekil": "img/tk-bento.webp",
+     "gorun": true
+    },
+    {
+     "ad": "Akvarium",
+     "elave": "balıq və yemi hədiyyə",
+     "sekil": "img/tk-akvarium.webp",
+     "gorun": true
+    },
+    {
+     "ad": "Güzgü bəzəmə",
+     "elave": "",
+     "sekil": "img/tk-guzgu.webp",
+     "gorun": true
+    },
+    {
+     "ad": "Qələmdan bəzəmə",
+     "elave": "",
+     "sekil": "img/tk-qelemdan.webp",
+     "gorun": true
+    },
+    {
+     "ad": "Qələm qabı bəzəmə",
+     "elave": "",
+     "sekil": "img/tk-qelemqabi.webp",
+     "gorun": true
+    },
+    {
+     "ad": "Eko-çanta rəngləmə",
+     "elave": "",
+     "sekil": "img/tk-ekocanta.webp",
+     "gorun": true
+    },
+    {
+     "ad": "T-shirt rəngləmə",
+     "elave": "",
+     "sekil": "img/tk-tshirt.webp",
+     "gorun": true
+    },
+    {
+     "ad": "Kepka rəngləmə",
+     "elave": "",
+     "sekil": "img/tk-kepka.webp",
+     "gorun": true
+    },
+    {
+     "ad": "Şlyapa rəngləmə",
+     "elave": "",
+     "sekil": "img/tk-slyapa.webp",
+     "gorun": true
+    },
+    {
+     "ad": "Gül dibçəyi",
+     "elave": "gül",
+     "sekil": "img/tk-dibcek.webp",
+     "gorun": true
+    },
+    {
+     "ad": "Quş yuvası rəngləmə",
+     "elave": "",
+     "sekil": "img/tk-yuva.webp",
+     "gorun": true
+    },
+    {
+     "ad": "Gips fiqur rəngləmə",
+     "elave": "",
+     "sekil": "img/tk-gips.webp",
+     "gorun": true
+    },
+    {
+     "ad": "Qəpik-pul qabı rəngləmə",
+     "elave": "",
+     "sekil": "img/tk-qepik.webp",
+     "gorun": true
+    }
+   ]
   }
  },
  "tedbirler": [

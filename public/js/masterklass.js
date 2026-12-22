@@ -34,3 +34,24 @@ $('fan').onclick = (e) => {
 };
 calendar(); show(true);
 }
+
+/* ---------- TƏKLİFLƏR: seç, uşaq sayını və yeri yaz, WhatsApp-da qiymət soruş. Heç nə saxlanmır ---------- */
+if (TEKLIFLER.siyahi.length) {
+  const { $, all, esc, icon, wa, replay } = MK, T = TEKLIFLER.siyahi, sec = new Set(), u = $('tk-u'), say = () => Math.min(500, Math.max(1, parseInt(u.value, 10) || 1));
+  $('teklifler').hidden = false; $('tk-d').innerHTML = TEKLIFLER.daxil.map((d) => `<li>${icon('ok')}${esc(d)}</li>`).join('');
+  $('tk-g').innerHTML = T.map((t, i) => `<button type="button" class="tk" data-t="${i}" aria-pressed="false"><span class="tk-p"><img src="${esc(t.sekil)}" width="840" height="750" loading="lazy" alt=""><i>${icon('ok')}</i></span><b>${esc(t.ad)}</b>${t.elave ? `<small>+ ${esc(t.elave)}</small>` : ''}</button>`).join('');
+  const link = () => { const y = $('tk-y').value.trim(); $('tk-wa').href = wa(`Salam! Bu master-klassların qiymətini öyrənmək istəyirəm:\n${[...sec].map((i) => `• ${T[i].ad}`).join('\n')}\nUşaq sayı: ${say()}${y ? `\nYer: ${y}` : ''}`); };
+  const goster = () => {
+    all('#tk-g .tk').forEach((b) => b.setAttribute('aria-pressed', sec.has(+b.dataset.t))); $('tk-0').hidden = sec.size > 0; $('tk-0').classList.remove('xe');
+    const var_ = new Set(all('#tk-l li').map((l) => +l.dataset.t)); all('#tk-l li').forEach((l) => sec.has(+l.dataset.t) || l.remove());
+    for (const i of sec) if (!var_.has(i)) $('tk-l').insertAdjacentHTML('beforeend', `<li data-t="${i}"><img src="${esc(T[i].sekil)}" alt=""><span>${esc(T[i].ad)}</span><button type="button" aria-label="${esc(T[i].ad)}: çıxar">${icon('x')}</button></li>`);
+    $('tk-ms').textContent = `${sec.size} seçilib`; bax(); link();
+  };
+  let gorunur = false; const bax = () => { $('tk-m').hidden = !sec.size || gorunur; }; new IntersectionObserver(([e]) => { gorunur = e.isIntersecting || e.boundingClientRect.top < 0; bax(); }, { rootMargin: '0px 0px -90px 0px' }).observe($('tk-v'));
+  $('tk-g').onclick = (e) => { const b = e.target.closest('.tk'); if (!b) return; const i = +b.dataset.t; sec.has(i) ? sec.delete(i) : (sec.add(i), replay(b, 'pop')); goster(); };
+  $('tk-l').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; sec.delete(+b.parentElement.dataset.t); goster(); $('tk-g').querySelector(`[data-t="${b.parentElement.dataset.t}"]`)?.focus({ preventScroll: true }); };
+  $('tk-v').addEventListener('click', (e) => { const n = e.target.closest('[data-n]'); if (n) { u.value = Math.min(500, Math.max(1, say() + +n.dataset.n)); link(); } });
+  $('tk-v').oninput = link; u.onblur = () => { u.value = say(); link(); }; $('tk-v').onsubmit = (e) => { e.preventDefault(); $('tk-wa').click(); };
+  $('tk-wa').onclick = (e) => { if (sec.size) return; e.preventDefault(); $('tk-0').textContent = 'Əvvəl ən azı bir master-klass seçin.'; $('tk-0').classList.add('xe'); replay($('tk-0'), 'shake'); };
+  goster(); if (location.hash === '#teklifler') requestAnimationFrame(() => $('teklifler').scrollIntoView({ behavior: 'instant' }));
+}

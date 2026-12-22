@@ -32,7 +32,7 @@ Cədvəllər bazada ayrıca `studiya` sxemində yaranır. Eyni bazadakı köhnə
 | `server/ilkin.json` | Boş bazaya bir dəfə yazılan nümunə məlumat |
 | `tests/` | `npm test` |
 
-Tədbir, bonus, yarışma, rəy, sual, nömrə, şəkil və video paneldən dəyişir.
+Tədbir, təklif, bonus, yarışma, rəy, sual, nömrə, şəkil və video paneldən dəyişir.
 
 **Qalereya:** paneldə `Qalereya` → qovluq (qrupu: Bayramlar və ya Məkanlar) → fotolar. Bir qovluqda 100, cəmi 1000 foto olur (`FOTO_HEDD`, `server/xidmet.js`). Foto yalnız valideyn icazəsi işarələnəndə qəbul olunur, silinəndə bazadan da silinir.
 
