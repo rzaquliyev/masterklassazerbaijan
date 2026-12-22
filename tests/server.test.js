@@ -28,7 +28,7 @@ test('nömrə eyni şəklə düşür', () => {
   assert.equal(telefon('+90 532 111 22 33'), '+905321112233'); for (const n of ['', '123', '05581999', '+994 55 819']) assert.throws(() => telefon(n), n);
 });
 test('admin yolları girişsiz bağlıdır', async () => {
-  for (const y of ['icmal', 'tedbir', 'qeydiyyat', 'musteri', 'musteri/1', 'adgunu', 'sayt', 'tehlukesizlik', 'csv/musteri', 'qalereya', 'qalereya/1']) assert.equal((await c('GET', '/api/' + y)).s, 401, y);
+  for (const y of ['icmal', 'tedbir', 'qeydiyyat', 'musteri', 'musteri/1', 'adgunu', 'sayt', 'tehlukesizlik', 'csv/musteri', 'qalereya', 'qalereya/1', 'statistika']) assert.equal((await c('GET', '/api/' + y)).s, 401, y);
   assert.equal((await c('POST', '/api/tedbir', TD)).s, 401); assert.equal((await c('DELETE', '/api/musteri/1')).s, 401);
 });
 test('panelin ünvanı saytda görünmür, adi ünvanlarda panel yoxdur', async () => {
@@ -129,6 +129,14 @@ test('təkliflər: saytda görünür, gizli qalan düşmür, işləyən bazaya b
   assert.equal((await yaz({ ...p, siyahi: [{ ...p.siyahi[0], gorun: false }, { ...p.siyahi[1], ad: 'Yeni ad' }] })).s, 200); const y = await oxu(); assert.deepEqual(y.siyahi.map((t) => t.ad), ['Yeni ad']); assert.ok(!('gorun' in y.siyahi[0]));
   assert.equal((await yaz({ ...p, siyahi: [{ ...p.siyahi[0], sekil: 'https://x.az/a.png' }] })).s, 400); assert.equal((await yaz({ ...p, siyahi: [{ ...p.siyahi[0], ad: '' }] })).j.sahe, 'ad');
   const d = { param: { teklifler: p, elaqe: {} }, tedbirler: [] }; await xid.ilkin(d); assert.equal((await oxu()).siyahi[0].ad, 'Yeni ad', 'dəyişdirilənə toxunmur'); await db.q("delete from param where ad='teklifler'"); assert.deepEqual((await oxu()).siyahi, []); await xid.ilkin(d); assert.equal((await oxu()).siyahi.length, 15);
+});
+test('statistika: ümumi say yığılır, uydurma ad və robot düşmür, şəxsi məlumat yoxdur', async () => {
+  const UA = 'Mozilla/5.0 (iPhone)', say = (h, o = {}) => fetch(`${U}/api/say`, { method: 'POST', headers: { 'x-mk': '1', 'Content-Type': 'application/json', 'x-real-ip': '10.77.0.1', 'user-agent': UA, ...o }, body: JSON.stringify(h) }).then((r) => r.status), st = async (g = 7) => (await c('GET', `/api/statistika?gun=${g}`, null, { cookie: sahib })).j, e = (await st()).cem;
+  assert.equal(await say([{ nov: 'baxis', ad: 'ana', ilk: true }, { nov: 'menbe', ad: 'instagram' }, { nov: 'cihaz', ad: 'telefon' }]), 200); await say([{ nov: 'baxis', ad: 'elaqe' }]); await say([{ nov: 'wa', ad: 'teklif', ilk: true }, { nov: 'teklif', ad: 'Bento tort' }, { nov: 'teklif', ad: 'Uydurma' }]); await say([{ nov: 'wa', ad: 'elaqe' }]);
+  await say([{ nov: 'wa', ad: '<script>' }, { nov: 'constructor', ad: 'x' }, { nov: 'forma', ad: 'gonderildi' }]); await say([{ nov: 'baxis', ad: 'ana', ilk: true }], { 'user-agent': 'Googlebot/2.1' }); await say({ a: 1 }); assert.equal(await say([{ nov: 'baxis', ad: 'ana' }], { 'x-mk': '' }), 403);
+  const d = await st(); assert.deepEqual([d.cem.ziyaret, d.cem.wa, d.cem.wa_klik, d.cem.gonderildi], [1, 1, 2, e.gonderildi]); assert.ok(e.gonderildi > 0, 'saytdan qeydiyyat da sayılır'); assert.deepEqual(d.teklif, [{ ad: 'Bento tort', say: 1 }]); assert.deepEqual(d.wa.map((x) => x.ad).sort(), ['elaqe', 'teklif']); assert.equal(d.gunler.length, 7); assert.equal(d.gunler.at(-1).gun, bugun()); assert.equal(d.gunler.at(-1).ziyaret, 1); assert.deepEqual(d.evvel.ziyaret, 0);
+  await db.q(`insert into sayac values ($1::date - 8, 'baxis', 'ana', 5, 4), ($1::date - 900, 'baxis', 'ana', 5, 4)`, [bugun()]); assert.equal((await st()).evvel.ziyaret, 4); assert.equal((await st(30)).cem.ziyaret, 5); await xid.vaxtiBitenler(); assert.equal((await db.q('select count(*)::int n from sayac where gun < now() - interval \'2 years\''))[0].n, 0);
+  assert.deepEqual((await db.q(`select column_name c from information_schema.columns where table_name='sayac' and table_schema='studiya' order by 1`)).map((x) => x.c), ['ad', 'gun', 'nefer', 'nov', 'say']); assert.equal((await c('GET', '/api/statistika?gun=9999', null, { cookie: sahib })).s, 400); assert.equal((await xid.icmal()).say.ziyaret, 1);
 });
 test('şəkil yenidən yazılır, məkan məlumatı qalmır; başqa fayl keçmir', async () => {
   const j = await sharp({ create: { width: 2000, height: 1500, channels: 3, background: '#fa0' } }).withExif({ IFD0: { Copyright: 'GIZLI' }, IFD3: { GPSLatitudeRef: 'N' } }).jpeg().toBuffer(), y = (b, t) => c('POST', '/api/sekil', b, { cookie: sahib, xam: true, bas: { 'Content-Type': t } });

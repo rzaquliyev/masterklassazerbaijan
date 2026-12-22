@@ -118,7 +118,7 @@ export function xidmet(db) {
 
     /* Saxlanma müddəti bitəndə: son yazılışdan, son tədbirdən və son ad günündən razılıqdakı qədər vaxt keçibsə, silinir */
     async vaxtiBitenler() {
-      await db.q(`delete from jurnal where vaxt < now() - interval '180 days'`);
+      await db.q(`delete from jurnal where vaxt < now() - interval '180 days'`); await db.q(`delete from sayac where gun < $1::date - 800`, [bugun()]);
       const ay = (await s.param('huquqi')).saxlama_ay, r = await db.q(`select m.id from musteri m where not m.silinib and greatest(m.yaranib,
         (select max(greatest(q.yaranib, t.tarix::timestamptz)) from qeydiyyat q join tedbir t on t.id=q.tedbir_id where q.musteri_id=m.id),
         (select max(greatest(a.yaranib, a.tarix::timestamptz)) from adgunu a where a.musteri_id=m.id)) < now() - make_interval(months => $1::int)`, [ay]);
@@ -147,6 +147,7 @@ export function xidmet(db) {
       const g = bugun(), son = (await db.q(`select vaxt from jurnal where hadise like 'Daxil oldu%' or hadise='Sahib hesabı yaradıldı' order by id desc offset 1 limit 1`))[0]?.vaxt;
       return {
         sehvGiris: (await db.q(`select count(*)::int n from jurnal where hadise='Uğursuz giriş cəhdi' and vaxt > coalesce($1::timestamptz, now() - interval '7 days')`, [son || null]))[0].n,
+        say: (await db.q(`select coalesce(sum(nefer) filter (where nov='baxis'),0)::int ziyaret, coalesce(sum(nefer) filter (where nov='wa'),0)::int wa from sayac where gun=$1`, [g]))[0],
         bugun: g, huquqi: !!(await s.param('huquqi'))?.ad,
         tedbirler: await db.q(`select ${T}, (select count(*)::int from qeydiyyat q where q.tedbir_id=tedbir.id and q.hal='gozleme') gozleme, (select coalesce(sum(say),0)::int from qeydiyyat q where q.tedbir_id=tedbir.id and q.hal='geldi') geldi
           from tedbir where hal='aciq' and tarix >= $1 order by tarix, saat, id limit 8`, [g]),
@@ -156,6 +157,20 @@ export function xidmet(db) {
         adgunu: (await s.adgunleri()).filter((a) => a.hal === 'yeni' || (a.hal !== 'legv' && a.hal !== 'kecirildi' && a.tarix && a.tarix >= g)),
         /* Tədbir keçib, gəliş yazılmayıb */
         yarimciq: await db.q(`select t.id, t.ad, t.tarix::text, count(*)::int say from tedbir t join qeydiyyat q on q.tedbir_id=t.id where t.hal='aciq' and t.tarix < $1 and t.tarix > $1::date - 30 and q.hal in ('yeni','tesdiq') group by t.id order by t.tarix desc`, [g]),
+      };
+    },
+
+    /* ---------- STATİSTİKA: gün, hadisə və say. Kimin etdiyi yazılmır ---------- */
+    /* say: neçə dəfə, nefer: həmin gün bu brauzerdən birinci dəfə */
+    async sayYaz(L) { for (const { nov, ad, ilk } of L) await db.q('insert into sayac(gun, nov, ad, say, nefer) values ($1,$2,$3,1,$4) on conflict (gun, nov, ad) do update set say=sayac.say+1, nefer=sayac.nefer+excluded.nefer', [bugun(), nov, ad, ilk ? 1 : 0]); },
+    async statistika(n) {
+      const g = bugun(), cem = async (a, b) => (await db.q(`select coalesce(sum(nefer) filter (where nov='baxis'),0)::int ziyaret, coalesce(sum(nefer) filter (where nov='wa'),0)::int wa, coalesce(sum(say) filter (where nov='wa'),0)::int wa_klik,
+        coalesce(sum(say) filter (where nov='forma' and ad='acildi'),0)::int acildi, coalesce(sum(say) filter (where nov='forma' and ad='gonderildi'),0)::int gonderildi from sayac where gun > $1::date - $2::int and gun <= $1::date - $3::int`, [g, a, b]))[0];
+      const L = await db.q(`select nov, ad, sum(say)::int say, sum(nefer)::int nefer from sayac where gun > $1::date - $2::int group by nov, ad order by 3 desc, 2`, [g, n]), sec = (k, f = 'say') => L.filter((x) => x.nov === k && x[f]).map((x) => ({ ad: x.ad, say: x[f] }));
+      return {
+        bugun: g, basla: (await db.q('select min(gun)::text g from sayac'))[0].g, cem: await cem(n, 0), evvel: await cem(2 * n, n),
+        gunler: await db.q(`select d::date::text gun, coalesce(sum(s.nefer) filter (where s.nov='baxis'),0)::int ziyaret, coalesce(sum(s.nefer) filter (where s.nov='wa'),0)::int wa from generate_series($1::date - $2::int + 1, $1::date, interval '1 day') d left join sayac s on s.gun=d::date group by d order by d`, [g, n]),
+        wa: sec('wa'), teklif: sec('teklif'), sehife: sec('baxis'), menbe: sec('menbe').sort((a, b) => b.say - a.say), klik: sec('klik'), cihaz: sec('cihaz'),
       };
     },
 

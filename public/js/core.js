@@ -64,5 +64,25 @@ window.MK = (() => {
     let r, d; try { r = await fetch(`/api/${yol}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-mk': '1' }, body: JSON.stringify(govde) }); d = await r.json(); } catch { throw new Error('Sorğu getmədi. İnterneti yoxlayıb yenidən göndərin.'); }
     if (!r.ok) throw Object.assign(new Error(d.xeta), { sahe: d.sahe }); return d;
   };
+  /* STATİSTİKA: yalnız ümumi say gedir (səhifə, basılan düymə). Ad, nömrə, tanıdan nişan göndərilmir.
+     "ilk": bu brauzer bu gün birinci dəfədir; tarix yalnız brauzerin özündə qalır. Paneli açan brauzer sayılmır */
+  const say = (L) => { if (window.MKDEMO || navigator.webdriver || get('sahib', false)) return; try { fetch('/api/say', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'x-mk': '1' }, body: JSON.stringify(L) }).catch(() => {}); } catch { /* sayılmasa da olar */ } };
+  const ilk = (k) => { const g = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baku' }).format(new Date()); if (get(`gun-${k}`) === g) return false; set(`gun-${k}`, g); return true; };
+  const sehife = location.pathname.split('/').pop().replace(/\.html$/, '').replace(/^(index)?$/, 'ana');
+  const menbe = () => {
+    const u = navigator.userAgent, q = (new URLSearchParams(location.search).get('utm_source') || '').toLowerCase(); let h = ''; try { h = new URL(document.referrer).hostname; } catch { /* mənbə yoxdur */ } if (h === location.hostname) h = '';
+    const t = `${q} ${h} ${/Instagram/.test(u) ? 'instagram' : /FBAN|FBAV/.test(u) ? 'facebook' : /musical_ly|TikTok/i.test(u) ? 'tiktok' : ''}`;
+    return ['instagram', 'facebook', 'tiktok', 'whatsapp', 'google'].find((x) => t.includes(x)) || (/yandex|bing|duckduckgo|yahoo/.test(t) ? 'axtaris' : t.trim() ? 'diger' : 'birbasa');
+  };
+  const ac_ = () => { const i = ilk('baxis'); say([{ nov: 'baxis', ad: sehife, ilk: i }, ...(i ? [{ nov: 'menbe', ad: menbe() }, { nov: 'cihaz', ad: matchMedia('(pointer: coarse)').matches ? 'telefon' : 'komputer' }] : [])]); };
+  if (document.visibilityState === 'visible') ac_(); else document.addEventListener('visibilitychange', ac_, { once: true });
+  /* WhatsApp düyməsinin hansı olduğu */
+  const YER = [['#tk-wa', 'teklif'], ['#wa', 'qeydiyyat'], ['#e-form a', 'qeydiyyat-xeta'], ['#bd-wa', 'devetname'], ['#yr-wa', 'yarisma'], ['#s-wa', 'aciqca'], ['#ch-wa', 'sual'], ['.mk-card a, .fan-m a', 'tarix'], ['.q-sil a', 'foto'], ['.ways a', 'elaqe']];
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented) return; if (e.target.closest?.('[data-open]')) return say([{ nov: 'forma', ad: 'acildi' }]);
+    const a = e.target.closest?.('a[href]'); if (!a) return; const h = a.href, k = h.startsWith('tel:') ? 'zeng' : /instagram\.com/.test(h) ? 'instagram' : /google\.[a-z.]+\/maps/.test(h) ? 'xerite' : '';
+    if (h.startsWith('https://wa.me/')) say([{ nov: 'wa', ad: YER.find(([s]) => a.matches(s))?.[1] || 'diger', ilk: ilk('wa') }, ...(a.id === 'tk-wa' ? [...document.querySelectorAll('#tk-g [aria-pressed=true] b')].map((b) => ({ nov: 'teklif', ad: b.textContent })) : [])]);
+    else if (k) say([{ nov: 'klik', ad: k }]);
+  });
   return { post, bilet, $, all, anim, clamp, esc, get, set, replay, tone, sfx, soundBtn, burst, stars, addStars, sum, fullscreen };
 })();

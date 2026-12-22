@@ -72,4 +72,10 @@ create table foto (
   sira int not null default 0, yaranib timestamptz not null default now()
 );
 create index foto_qovluq on foto (qovluq_id, sira, id);
+`, `
+create table sayac (
+  gun date not null, nov text not null, ad text not null,
+  say int not null default 0, nefer int not null default 0,
+  primary key (gun, nov, ad)
+);
 `];

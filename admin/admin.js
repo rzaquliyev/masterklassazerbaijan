@@ -66,6 +66,7 @@ const E = {
     const d = await icmal(), n = d.tedbirler[0], g = new Date().toLocaleString('en-GB', { hour: 'numeric', timeZone: 'Asia/Baku' }), sg = d.bugun;
     const yeni = d.yeni.map((q) => `<li><div><b><a href="#musteri/${q.musteri_id}">${esc(q.ad)}</a></b> <span class="soft">${tel(q.telefon)}</span><p>${esc(q.tedbir)}, ${gun(q.tarix)}. ${usaq(q)}. ${evvel(q.yaranib)}</p></div><div class="duz">${wa(q.telefon, mesaj.tesdiq(q), 'k w', 'Təsdiqlə və yaz', `data-tesdiq="${q.id}"`)}<button class="d k" type="button" data-tesdiq="${q.id}">${ic('ok')}Təsdiqlə</button></div></li>`).join('');
     return `${bas(`${g < 6 ? 'Gecəniz xeyrə' : g < 12 ? 'Sabahınız xeyir' : g < 18 ? 'Salam' : 'Axşamınız xeyir'}, ${esc(men.ad)}`, `${gun(sg)}, ${hefte(sg)}`, `<button class="d" type="button" data-elave>${ic('arti')}Əl ilə yaz</button>`)}
+    <a class="keci" href="#statistika/7" style="margin:-12px 0 20px">Bu gün ${d.say.ziyaret} ziyarətçi, ${d.say.wa} WhatsApp keçidi</a>
     ${d.sehvGiris ? `<p class="sinaq">Əvvəlki girişinizdən bəri ${d.sehvGiris} uğursuz giriş cəhdi olub. <a class="keci" href="#giris">Bax</a></p>` : ''}${d.huquqi === false ? `<p class="sinaq">Razılıq mətnində hüquqi adınız yoxdur. <a class="keci" href="#sayt/huquqi">Yazın</a></p>` : ''}${n ? `<section class="nov"><img src="${esc(n.boyuk)}" alt=""><div><span class="gun"><b>${yaxin(n.tarix)}</b>, ${vaxt(n)}</span><h2>${esc(n.ad)}</h2>${yerler(n)}<a class="d a" href="#tedbir/${n.id}">${qeder(n.tarix) === 0 ? 'Gələnləri qeyd et' : 'Yazılanlara bax'}${ic('irel')}</a></div></section>` : `<section class="bl">${bos('Qarşıda açıq tədbir yoxdur.')}<button class="d a" type="button" data-tedbir="0">Tədbir yarat</button></section>`}
     <div class="iki"><div><section class="bl"><h2>Cavab gözləyənlər ${d.yeni.length ? `<small>${d.yeni.length}</small>` : ''}</h2>${yeni ? `<ul class="sir">${yeni}</ul>` : bos('Hamısına cavab verilib.')}</section>
     ${d.gozleme.length ? `<section class="bl"><h2>Yer açılıb, gözləyən var</h2><ul class="sir">${d.gozleme.map((q) => `<li><div><b>${esc(q.ad)}</b><p>${esc(q.tedbir)}, ${gun(q.tarix)}. ${usaq(q)}</p></div><div class="duz">${wa(q.telefon, mesaj.gozleme(q), 'k', 'Soruş')}<button class="d k" type="button" data-tesdiq="${q.id}">${ic('ok')}Yerə keçir</button></div></li>`).join('')}</ul></section>` : ''}</div>
@@ -96,6 +97,7 @@ const E = {
     const d = await api('GET', 'qalereya'), st = (q) => `<li><a href="#qalereya/${q.id}">${q.uz ? `<img src="${esc(q.uz)}" alt="">` : `<i>${ic('sekil')}</i>`}<b>${esc(q.ad)}</b><p>${[q.tarix ? gun(q.tarix) : '', `${q.say} foto`].filter(Boolean).join(', ')}</p>${q.gorun ? (q.say ? '' : '<span class="h">Boş, saytda görünmür</span>') : '<span class="h qaralama">Gizli</span>'}</a></li>`;
     return `${bas('Qalereya', 'Hər bayram və ya məkan üçün bir qovluq açın, fotoları içinə yükləyin.', `<button class="d a" type="button" data-qov="0">${ic('arti')}Yeni qovluq</button>`)}${Object.entries(QR).map(([k, t]) => { const l = d.filter((q) => q.qrup === k); return `<section class="bl"><h2>${t} ${l.length ? `<small>${l.length}</small>` : ''}</h2>${l.length ? `<ul class="qv">${l.map(st).join('')}</ul>` : bos(k === 'bayram' ? 'Məsələn: Yeni il, Novruz, 8 Mart, Uşaqların Müdafiəsi Günü.' : 'Məsələn: Metropark ƏTM, məktəb, bağça, restoran.')}</section>`; }).join('')}`;
   },
+  async statistika(n) { return statEkran(+n || 30); },
   async sayt(b = 'elaqe') { return saytEkran(b); },
   async giris() {
     const d = await api('GET', 'tehlukesizlik');
@@ -120,6 +122,28 @@ async function tedbirBir(id) {
   ${goz.length ? `<section class="bl"><h2>Gözləmə siyahısı <small>${goz.length}</small></h2><ul class="sir">${goz.map(st).join('')}</ul></section>` : ''}${lg.length ? `<section class="bl"><h2>Ləğv edənlər</h2><ul class="sir">${lg.map(st).join('')}</ul></section>` : ''}
   <div class="duz">${t.hal !== 'legv' && !(t.tarix < bugun()) ? `<button class="d qr" type="button" data-tlegv="${t.id}">Tədbiri ləğv et</button>` : ''}${L.length ? '' : `<button class="d qr" type="button" data-tsil="${t.id}">${ic('sil')}Sil</button>`}</div>`;
 }
+/* ---------- STATİSTİKA ---------- */
+const SD = { 7: '7 gün', 30: '30 gün', 90: '90 gün', 365: '1 il' }, SW = { teklif: 'Təkliflər: "Qiymət soruş"', qeydiyyat: 'Qeydiyyatdan sonra', 'qeydiyyat-xeta': 'Qeydiyyat alınmayanda', devetname: 'Ad günü: "Boş gün soruş"', yarisma: 'Yarışmaya rəsm göndərmək', aciqca: 'Əlaqə: açıqca', sual: 'Haqqımızda: sual', tarix: 'Yeni tarix soruşmaq', elaqe: 'Əlaqə səhifəsi', foto: 'Fotonun silinməsi', diger: 'Digər' };
+const SP = { ana: 'Əsas səhifə', 'master-klasslar': 'Master-klasslar', 'ad-gunu': 'Ad günü', oyunlar: 'Oyun və bonus', yarismalar: 'Yarışmalar', qalereya: 'Qalereya', haqqimizda: 'Haqqımızda', elaqe: 'Əlaqə', mexfilik: 'Məxfilik', 'oyun-xerite': 'Oyun: Çatdırılma xəritəsi', 'oyun-reng': 'Oyun: Rəng dueli', 'oyun-cut': 'Oyun: Cütünü tap' };
+const SM = { birbasa: 'Birbaşa və ya bilinmir', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', whatsapp: 'WhatsApp', google: 'Google', axtaris: 'Başqa axtarış', diger: 'Başqa sayt' }, SK = { zeng: 'Zəng düyməsi', instagram: 'Instagram-a keçid', xerite: 'Xəritədə yol' }, SC = { telefon: 'Telefon və planşet', komputer: 'Kompüter' };
+const eded = (n) => n.toLocaleString('de-DE'), faiz = (a, b) => (b ? `${(a / b * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })}%` : '–');
+/* Bir ölçü, bir qrafik. 45 gündən uzun dövr həftələrə, il isə aylara yığılır */
+function sutun(ad, k, G, reng, n) {
+  const yig = n > 100 ? (d) => d.slice(0, 7) : n > 45 ? (d, i) => Math.floor((G.length - 1 - i) / 7) : null, B = []; G.forEach((g, i) => { const a = yig ? yig(g.gun, i) : i, s = B.at(-1); if (s && s.a === a) { s.v += g[k]; s.son = g.gun; } else B.push({ a, v: g[k], ilk: g.gun, son: g.gun }); });
+  const cem = B.reduce((s, b) => s + b.v, 0), mx = Math.max(...B.map((b) => b.v)), ad_ = (b) => (n > 100 ? `${AY[b.a.slice(5) - 1]} ${b.a.slice(0, 4)}` : b.ilk === b.son ? gun(b.ilk) : `${gun(b.ilk)} – ${gun(b.son)}`), top = mx <= 4 ? 4 : (() => { const p = 10 ** Math.floor(Math.log10(mx)); return [1, 2, 4, 5, 10].map((x) => x * p).find((x) => x >= mx); })();
+  return `<figure class="qr-f"><figcaption><b>${ad}</b><span class="soft">${n > 100 ? 'aylar üzrə' : n > 45 ? 'həftələr üzrə' : 'günlər üzrə'}</span></figcaption>${cem ? `<div class="qr-s" style="--c:${reng}"><i class="x1">${eded(top)}</i><i class="x2">${eded(top / 2)}</i><div class="qr-b">${B.map((b) => `<button type="button" data-ip="${esc(ad_(b))}: ${eded(b.v)} ${k === 'wa' ? 'WhatsApp keçidi' : 'ziyarətçi'}" aria-label="${esc(ad_(b))}: ${b.v}"><i style="height:${b.v ? Math.max(2, b.v / top * 100) : 0}%"></i></button>`).join('')}</div></div><div class="qr-x"><span>${n > 100 ? ad_(B[0]) : gun(B[0].ilk)}</span><span>bu ${n > 100 ? 'ay' : 'gün'}</span></div>` : bos('Bu dövrdə hələ yoxdur.')}</figure>`;
+}
+const siy = (bas_, L, ad, izah = '', bosdu = 'Hələ yoxdur.') => { const mx = Math.max(1, ...L.map((x) => x.say)); return `<section class="bl"><h2>${bas_}</h2>${izah ? `<p class="soft" style="margin:-6px 0 12px">${izah}</p>` : ''}${L.length ? `<ul class="zol">${L.map((x) => `<li><span>${esc(ad ? ad[x.ad] || x.ad : x.ad)}</span><b>${eded(x.say)}</b><i style="width:${x.say / mx * 100}%"></i></li>`).join('')}</ul>` : bos(bosdu)}</section>`; };
+async function statEkran(n) {
+  if (!SD[n]) n = 30; const d = await api('GET', `statistika?gun=${n}`), c = d.cem, e = d.evvel, kohne = d.basla && qeder(d.basla) <= -(2 * n - 1), muq = (k) => (kohne ? `<small>əvvəlki ${SD[n]}: ${eded(e[k])}</small>` : '');
+  return `${bas('Statistika', d.basla ? `${gun(d.basla)} tarixindən sayılır.` : 'Saymağa başladıq. İlk ziyarətdən sonra rəqəmlər burada görünəcək.')}<div class="cip" style="margin-bottom:24px" role="group" aria-label="Dövr">${Object.entries(SD).map(([k, t]) => `<button type="button" data-dovr="${k}" aria-pressed="${+k === n}">${t}</button>`).join('')}</div>
+  <dl class="reqem"><div><dt>Ziyarətçi</dt><dd>${eded(c.ziyaret)}</dd>${muq('ziyaret')}</div><div><dt>WhatsApp-a keçən</dt><dd>${eded(c.wa)}</dd>${muq('wa')}</div><div><dt>Ziyarətçidən WhatsApp-a</dt><dd>${faiz(c.wa, c.ziyaret)}</dd>${kohne ? `<small>əvvəlki ${SD[n]}: ${faiz(e.wa, e.ziyaret)}</small>` : ''}</div><div><dt>Qeydiyyat göndərilib</dt><dd>${eded(c.gonderildi)}</dd><small>forma ${eded(c.acildi)} dəfə açılıb</small></div></dl>
+  <div class="iki2">${sutun('Ziyarətçi', 'ziyaret', d.gunler, '#6B45BC', n)}${sutun('WhatsApp-a keçən', 'wa', d.gunler, '#0E8F5B', n)}</div><p class="qr-i" id="qr-i" role="status"></p>
+  <div class="iki2">${siy('WhatsApp-a hansı düymədən keçirlər', d.wa, SW, `Cəmi ${eded(c.wa_klik)} toxunuş.`)}${siy('Qiyməti soruşulan təkliflər', d.teklif, null, 'Hər sorğuda seçilən master-klasslar.')}${siy('Haradan gəlirlər', d.menbe, SM)}${siy('Açılan səhifələr', d.sehife, SP)}${siy('Digər düymələr', d.klik, SK)}${siy('Cihaz', d.cihaz, SC)}</div>
+  <section class="bl"><details><summary>Günlər cədvəl şəklində</summary><table><thead><tr><th>Gün</th><th>Ziyarətçi</th><th>WhatsApp</th></tr></thead><tbody>${[...d.gunler].reverse().filter((g) => g.ziyaret || g.wa).map((g) => `<tr><td>${gun(g.gun)}</td><td>${eded(g.ziyaret)}</td><td>${eded(g.wa)}</td></tr>`).join('') || '<tr><td colspan="3">Hələ yoxdur.</td></tr>'}</tbody></table></details></section>
+  <section class="bl soft"><h2>Necə sayılır</h2><p>Bir brauzer gündə bir dəfə ziyarətçi sayılır, sabah gəlsə, yenidən sayılır. "WhatsApp-a keçən" düyməyə basandır: mesajı göndərib-göndərmədiyini yalnız WhatsApp-da görürsünüz. Paneli açdığınız brauzerdə sizin öz gəlişləriniz sayılmır. Ad, nömrə və IP yazılmır.</p></section>`;
+}
+
 /* ---------- QALEREYA ---------- */
 const QR = { bayram: 'Bayramlar', mekan: 'Məkanlar' };
 async function qovluqBir(id) {
@@ -289,6 +313,8 @@ $('esas').addEventListener('click', async (e) => {
   if (d.msil) { if (await sorus('Müştərinin məlumatı silinsin?', 'Ad, nömrə, uşaqlar və qeyd bazadan silinəcək. Bunu geri qaytarmaq olmur.', 'Sil')) isle(async () => { await api('DELETE', `musteri/${d.msil}`); xeber('Məlumat silindi.'); location.hash = '#musteri'; }); return; }
   if (d.mdeyis) return musteriPen(); if (d.ag) return agPen(d.ag); if ('telefon' in d) return telefonPen(); if ('parol' in d) return parolPen(); if (d.vereq) return demo ? xeber('Sınaqda çap açılmır. Real paneldə imza üçün vərəq çap olunur.') : isle(() => vereq(d.vereq), b);
   if ('basqa' in d) return isle(async () => { await api('POST', 'basqacihazlar'); xeber('Başqa cihazlardan çıxıldı.'); goster(); }, b);
+  if (d.dovr) { location.hash = `#statistika/${d.dovr}`; return; }
+  if ('ip' in d) { $('qr-i').textContent = d.ip; return; }
   if ('qov' in d) return isle(() => qovluqPen(+d.qov), b);
   if (d.fuz) return isle(async () => { await api('POST', `foto/${d.fuz}/uz`); goster(); }, b);
   if (d.fsil) { if (await sorus('Foto silinsin?', 'Saytdan və bazadan silinəcək. Bunu geri qaytarmaq olmur.', 'Sil')) isle(async () => { await api('DELETE', `foto/${d.fsil}`); xeber('Foto silindi.'); goster(); }); return; }
@@ -307,6 +333,7 @@ $('esas').addEventListener('change', (e) => {
 /* Fotoları qovluqdan sürüşdürüb atmaq olur; başqa yerə düşən fayl səhifəni açıb əvəz etmir */
 for (const h of ['dragover', 'drop']) document.addEventListener(h, (e) => { if (!e.dataTransfer?.types.includes('Files')) return; const y = e.target.closest?.('#yuk'); if (y || h === 'drop' || !e.target.closest?.('[type=file]')) e.preventDefault(); $('yuk')?.classList.toggle('uste', h === 'dragover' && !!y); if (h === 'drop' && y) isle(() => fotoYukle(e.dataTransfer.files)); });
 addEventListener('beforeunload', (e) => { if (fotoYukle.ged) e.preventDefault(); });
+for (const h of ['pointerover', 'focusin']) $('esas').addEventListener(h, (e) => { const b = e.target.closest?.('[data-ip]'); if (!b) return; $('qr-i').textContent = b.dataset.ip; all('.qr-b .sc').forEach((x) => x.classList.remove('sc')); b.classList.add('sc'); });
 let at; $('esas').addEventListener('input', (e) => { if (e.target.id === 'axtar') { clearTimeout(at); at = setTimeout(() => isle(() => siyahi(location.hash.slice(1))), 250); } const x = $('sf')?.querySelector('.xe'); if (x) x.textContent = ''; });
 $('esas').addEventListener('submit', async (e) => {
   e.preventDefault(); const f = e.target, b = f.dataset.b, d = f.querySelector('.saxla .d'); if (!d || d.disabled) return; d.disabled = true;
@@ -348,6 +375,7 @@ $('qapi').addEventListener('click', (e) => { if (e.target.id === 'herf') { const
 function ac() {
   $('qapi').hidden = true; $('qapi').innerHTML = ''; $('app').hidden = false; $('men').textContent = men.ad; 
   if (demo) { $('sinaq').hidden = false; $('sinaq').innerHTML = '<span><b>Sınaq:</b> adlar uydurmadır, dəyişiklik yalnız bu brauzerdə qalır.</span><a class="keci" href="index.html">Sayta bax</a><button type="button" id="sif">Sıfırla</button>'; $('sif').onclick = () => { demo.sifirla(); evvelki = ''; goster(); xeber('Nümunə məlumat qaytarıldı.'); }; }
+  if (!demo) try { localStorage.setItem('mk-sahib', 'true'); } catch { /* yaddaş bağlıdır */ } // sahibin öz gəlişləri statistikaya düşmür
   goster();
 }
 (async () => { try { const r = await api('GET', 'men'); men = r.men; men ? ac() : qapi(r.qurasdir); } catch (e) { qapi(false, e.message); } })();

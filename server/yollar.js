@@ -48,19 +48,34 @@ const qoruma = (req, res, next) => {
   next();
 };
 
-/* ---------- HAMIYA AÇIQ: yalnız qeydiyyat formu ---------- */
+/* Statistikaya yalnız bu adlar düşür: kənardan uydurma ad yazmaq olmur */
+const SAY = {
+  baxis: ['ana', 'master-klasslar', 'ad-gunu', 'oyunlar', 'yarismalar', 'qalereya', 'haqqimizda', 'elaqe', 'mexfilik', 'oyun-xerite', 'oyun-reng', 'oyun-cut'],
+  wa: ['teklif', 'qeydiyyat', 'qeydiyyat-xeta', 'devetname', 'yarisma', 'aciqca', 'sual', 'tarix', 'elaqe', 'foto', 'diger'], klik: ['zeng', 'instagram', 'xerite'], forma: ['acildi'],
+  menbe: ['birbasa', 'instagram', 'facebook', 'tiktok', 'whatsapp', 'google', 'axtaris', 'diger'], cihaz: ['telefon', 'komputer'],
+};
+const hadiseler = z.array(z.object({ nov: z.string().max(20), ad: z.string().max(60), ilk: z.boolean().default(false) })).min(1).max(40);
+
+/* ---------- HAMIYA AÇIQ: qeydiyyat formu və ümumi saylar ---------- */
 export function aciqYollar({ x, gizle }) {
-  const r = express.Router(), yaz = mehdud(8, 10), hami = mehdud(120, 10); r.use(qoruma);
+  const r = express.Router(), yaz = mehdud(8, 10), hami = mehdud(120, 10), sayan = mehdud(200, 10), sayCem = mehdud(6000, 10); r.use(qoruma);
   r.get('/bilet', a(() => ({ bilet: gizle.bilet() })));
+  /* Ünvan və cihaz yazılmır: robotu ayırmaq və həddi yoxlamaq üçün yalnız yaddaşda baxılır */
+  r.post('/say', json, a(async (req) => {
+    const ip = blok(unvan(req)), h = hadiseler.safeParse(req.body); if (!h.success || sayan.dolu(ip) || sayCem.dolu('*') || /bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|python/i.test(req.headers['user-agent'] || 'bot')) return;
+    sayan.artir(ip); sayCem.artir('*'); const tk = h.data.some((x) => x.nov === 'teklif') ? ((await x.param('teklifler'))?.siyahi || []).map((t) => t.ad) : [];
+    await x.sayYaz(h.data.filter((e) => (e.nov === 'teklif' ? tk : Object.hasOwn(SAY, e.nov) ? SAY[e.nov] : []).includes(e.ad)));
+  }));
   r.post('/yazil', json, a(async (req) => {
     const ip = blok(unvan(req)); if (yaz.dolu(ip) || hami.dolu('*')) throw new Xeta('Çox sorğu göndərildi. 10 dəqiqə sonra yenidən yoxlayın və ya WhatsApp-da yazın.', 429);
     const v = oxu(S.yazil, req.body); yaz.artir(ip); hami.artir('*'); if (v.sirket) return { kod: 'MK-00000', hal: 'yeni' }; // gizli xananı yalnız robot doldurur
     const rz = await x.raziliq(); if (v.versiya !== rz.versiya) throw new Xeta('Razılıq mətni yenilənib. Səhifəni təzələyib yenidən göndərin.', 409);
     if (v.nov === 'tedbir' && v.say > 6) throw new Xeta('Saytdan ən çox 6 uşaq yazılır. Böyük qrup üçün WhatsApp-da yazın.', 400, 'say');
     gizle.biletYoxla(v.bilet, v.acar);
+    const saydir = () => x.sayYaz([{ nov: 'forma', ad: 'gonderildi' }]).catch(() => {}); // sayılmasa da qeydiyyat qalır
     const raziliq = { versiya: rz.versiya, metn: rz.bendler.join('\n'), reklam: v.reklam };
-    if (v.nov === 'adgunu') { await x.adgunuYaz({ ...v, raziliq }); return { hal: 'yeni' }; }
-    const { kod: k, hal } = await x.yazil({ ...v, menbe: 'sayt', raziliq }); return { kod: k, hal };
+    if (v.nov === 'adgunu') { await x.adgunuYaz({ ...v, raziliq }); saydir(); return { hal: 'yeni' }; }
+    const { kod: k, hal } = await x.yazil({ ...v, menbe: 'sayt', raziliq }); saydir(); return { kod: k, hal };
   }));
   r.use((req, res, next) => next('router')); return r;
 }
@@ -98,6 +113,7 @@ export function panelYollari({ x, db, g, kod, gizle, unut }) {
   r.post('/basqacihazlar', a(async (req) => { const n = await g.digerleriniBagla(req); await qeyd(req, 'Başqa cihazlardan çıxarıldı', `${n} cihaz`); return { say: n }; }));
   r.get('/tehlukesizlik', a(async (req) => ({ jurnal: await db.q('select hadise, hedef, vaxt from jurnal order by id desc limit 100'), ehtiyat: (await db.q('select jsonb_array_length(ehtiyat) n from admin'))[0].n, cihaz: (await db.q('select count(*)::int n from sessiya where son > now()'))[0].n, subyekt: await x.subyektSayi() })));
   r.get('/icmal', a(() => x.icmal()));
+  r.get('/statistika', a((req) => x.statistika(oxu(z.coerce.number().int().refine((n) => [7, 30, 90, 365].includes(n)), req.query.gun ?? 30))));
   r.get('/tedbir', a(() => x.tedbirler()));
   r.get('/tedbir/:id', a((req) => x.tedbir(no(req))));
   r.post('/tedbir', json, a(async (req) => { const t = await x.tedbirYaz(null, oxu(S.tedbir, req.body)); await qeyd(req, 'Tədbir yaratdı', t.ad); return t; }));
