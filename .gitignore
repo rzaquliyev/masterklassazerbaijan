@@ -1,11 +1,4 @@
 node_modules/
+baza/
 .env
-.pglite-data/
 *.log
-
-# İstifadəçi tərəfindən yüklənən qalereya fotoları — real şəkillər repo-ya düşmür,
-# yalnız qovluq strukturu .gitkeep ilə saxlanılır.
-src/public/uploads/gallery/*
-!src/public/uploads/gallery/.gitkeep
-# Həftənin tapşırığı nümunə/iştirakçı şəkilləri (uşaq işləri) — eyni səbəbdən repo-ya düşmür.
-src/public/uploads/tasks/

@@ -1,80 +1,53 @@
-# Masterklass Azerbaijan — sayt
+# Masterklass Azerbaijan: sayt, admin paneli, müştəri bazası
 
-Bakıda uşaq masterklassları keçirən studiya üçün çoxsəhifəli, real backend-li sayt (ictimai sayt + bron sistemi + admin panel). Konsepsiya: "Plastilin şəhəri" — sayt kiçik bir plastilin şəhəridir, hər səhifə şəhərin bir yeridir. Ətraflı: [`BRIEF.md`](BRIEF.md), [`DESIGN.md`](DESIGN.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+## Kompüterdə açmaq
+1. [Node.js 22](https://nodejs.org) və ya daha yenisini quraşdırın.
+2. Bu qovluqda: `npm install`, sonra `npm start`.
+3. Sayt `http://localhost:3000`, panel `http://localhost:3000/panel-sinaq/`. İlk giriş üçün quraşdırma kodu terminalda yazılır.
 
-## Tələblər
+`DATABASE_URL` yazılmayıbsa, məlumat `baza/` qovluğunda qalır. Bu yalnız sınaq üçündür.
 
-- Node.js 20+ (LTS tövsiyə olunur)
-- Postgres **ixtiyaridir** — yoxdursa, layihə avtomatik PGlite-ə (fayl-əsaslı, yerli) keçir
+## Serverdə (Railway)
+`master` budağına yüklənən kod özü yerləşir. Köhnə sayt `kohne-sayt` budağındadır.
 
-## Quraşdırma və lokal işə salma
+- Dəyişənlər: `DATABASE_URL`, `NODE_ENV=production`, `SAYT` (icazəli domenlər vergüllə, birincisi əsas), `PORT`.
+- `PANEL_YOLU`, `GIZLI_ACAR`, `QURASDIRMA_KODU` yazılmayıbsa, server onları ilk dəfə özü yaradıb **volume** diskində saxlayır. Diski silməyin: açar itsə, telefon kodunu yenidən qurmaq lazım olur. Volume yoxdursa, üçünü də dəyişən kimi yazın (`.env.example`).
+- İlk hesab: Railway → servis → **Deployments → View logs**. Orada panelin ünvanı və quraşdırma kodu yazılır. Hesab yaranandan sonra yazı bir daha çıxmır, ünvan panelin `Təhlükəsizlik` bölməsində görünür.
+- Yoxlama ünvanı: `/saglam`. Yalnız bir nüsxə (replica) işləsin: məhdudiyyətlər yaddaşda sayılır.
 
-```bash
-npm install
-cp .env.example .env
-npm run dev
-```
+Cədvəllər bazada ayrıca `studiya` sxemində yaranır. Eyni bazadakı köhnə cədvəllərə toxunmur, köhnə müştəriləri də özü köçürmür.
 
-Sayt `http://localhost:3000` ünvanında açılır. İlk dəfə boş baza aşkarlansa (yalnız `NODE_ENV=development`-də), avtomatik `SAMPLE` nümunə məlumatla doldurulur — qiymətlər, ünvanlar və s. `SAMPLE` bayrağı ilə işarələnib, real deyil.
-
-### `.env` dəyişənləri
-
-| Dəyişən | Təyinat |
+## Fayllar
+| Yer | Nədir |
 |---|---|
-| `DATABASE_URL` | Boş qalsa, PGlite (yerli, fayl-əsaslı) istifadə olunur — **yalnız development üçün kifayətdir**. Production-da real Postgres bağlantı sətri buraya yazılmalıdır. |
-| `PGLITE_DATA_DIR` | PGlite-in məlumatı harada saxlayacağı qovluq (default: `.pglite-data`). Boş qalsa, yaddaşda saxlanır və server dayananda itir. |
-| `NODE_ENV` | `development` / `production` |
-| `PORT` | Server portu (default: 3000) |
+| `public/` | Saytın səhifələri |
+| `admin/` | Panelin ekranları (yalnız gizli ünvanda açılır) |
+| `server/xidmet.js` | Qaydalar: yer sayı, qeydiyyat, müştəri |
+| `server/yollar.js` | API və yoxlamalar |
+| `server/giris.js`, `server/ikiaddim.js` | Parol, telefon kodu, ehtiyat kodlar |
+| `server/qoruma.js` | Şifrələmə, forma bileti, parol yoxlaması |
+| `server/sirler.js` | Gizli ünvan və açarların özü yaranması |
+| `server/raziliq.js` | Razılıq mətni |
+| `server/sxem.js` | Cədvəllər |
+| `server/ilkin.json` | Boş bazaya bir dəfə yazılan nümunə məlumat |
+| `tests/` | `npm test` |
 
-Miqrasiyalar (`migrations/*.sql`) server hər başlayanda avtomatik tətbiq olunur (`scripts/migrate.js`).
+Tədbir, bonus, yarışma, rəy, sual, nömrə, şəkil və video paneldən dəyişir.
 
-## Admin paneli
+## Məlumatın qorunması
+- Müştəri məlumatı yalnız PostgreSQL-dədir. Yüklənən şəkil və video da oradadır, ona görə bir ehtiyat surəti hamısına çatır.
+- Ehtiyat surəti: `pg_dump "$DATABASE_URL" --schema=studiya -Fc -f ehtiyat.dump`. Qaytarmaq: `pg_restore -d "$DATABASE_URL" --clean --if-exists ehtiyat.dump`.
+- Panelin bir hesabı var, bunu bazanın özü də məcbur edir. Giriş: gizli ünvan + parol + telefondakı 30 saniyəlik kod.
+- Gizli ünvanı heç kimə göndərməyin, saytda, sosial şəbəkədə və ekran şəklində göstərməyin. Bilinsə, `PANEL_YOLU` dəyişənini dəyişin.
+- 5 səhv cəhddən sonra 15 dəqiqə bağlanır. Panel 2 saat toxunulmasa və ya 12 saatdan sonra özü bağlanır. Müştəri siyahısını yükləmək və silmək üçün telefon kodu yenidən soruşulur. Uğursuz cəhdlər `Təhlükəsizlik` bölməsində görünür.
+- Telefon kodunun açarı bazada şifrələnib (`GIZLI_ACAR`), parol və ehtiyat kodlar geri açılmayan şəkildə saxlanır.
+- Qeydiyyat forması: birdəfəlik bilet, robot tələsi, ünvan üzrə məhdudiyyət, saytdan ən çox 6 uşaq.
+- GitHub repo-su **private** olmalıdır.
+- Railway və GitHub hesablarınızda da iki addımlı giriş açın: oraya girən bazaya da çata bilər.
+- "Məlumatını sil" ad, nömrə, uşaq, qeyd və razılığı silir, tədbirin sayı üçün adsız sətir saxlayır.
+- Son yazılışdan və ya gəlişdən sonra razılıqdakı müddət (standart 12 ay) bitəndə müştəri məlumatı hər gün işləyən tapşırıqla özü silinir. Ehtiyat surətləri özünüz silməlisiniz.
+- Razılıq mətni `server/raziliq.js` faylındadır. Dəyişəndə versiyası özü dəyişir, köhnə razılıqlar köhnə mətnlə bazada qalır.
+- Telefon da, ehtiyat kodlar da itibsə: bazada `delete from studiya.admin;` yazın, `QURASDIRMA_KODU` verin və hesabı yenidən qurun. Müştərilərə təsir etmir.
 
-Admin panel `/admin` ünvanındadır (girişsiz görünmür, axtarış motorlarına indekslənmir). **Default parol yoxdur** — ilk `owner` istifadəçisini özünüz yaratmalısınız:
-
-```bash
-ADMIN_EMAIL=siz@nümunə.az ADMIN_PASSWORD="ən azı 10 simvoldan ibarət güclü parol" node scripts/create-admin.js
-```
-
-Bundan sonra `/admin/login` ünvanından daxil olun. `owner` rolu hər şeyə (o cümlədən CSV ixrac, istifadəçi yaratma, audit jurnalı, müştəri anonimləşdirmə) çatır; `owner` paneldən əlavə `staff` istifadəçilər yarada bilər (bronlar/masterklasslar üzərində işləyir, amma ixrac/istifadəçi/jurnal/anonimləşdirmə yoxdur).
-
-Admin panelin nə etdiyi/etmədiyi: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §4. Qalereya fotoları `/admin/qalereya`-dan yüklənir — istənilən adi format (JPEG/PNG/WebP/HEIC/GIF) qəbul olunur, avtomatik WebP-ə çevrilir, EXIF/GPS silinir; yükləndikdən sonra "Dərc et" ilə ictimai saytda göstərilir. **Diqqət:** fotolar yerli diskdə saxlanılır — ephemeral-disk hostingdə server yenidən başlayanda itə bilər (bax `docs/ARCHITECTURE.md` §8).
-
-## Testlər
-
-```bash
-npm test
-```
-
-Node-un daxili test runner-i ilə işləyir (`node --test`), hər test faylı öz təcrid olunmuş PGlite nümunəsini yaradır (paylaşılan vəziyyət yoxdur). Bron/tutum məntiqi (o cümlədən ləğv/keçmiş seansa bron qadağası, admin təsdiqində tutum yoxlaması) və admin autentifikasiyası/icazələri üçün test var (`tests/booking.test.js`, `tests/admin.test.js`).
-
-## Layihə strukturu
-
-```
-src/
-  routes/        → yalnız HTTP (public.js, admin.js)
-  services/       → biznes qaydaları (bron, tutum, kodlar)
-  repositories/   → yalnız SQL
-  schemas/        → Zod validasiya sxemləri
-  middleware/     → admin autentifikasiya/CSRF
-  views/          → Nunjucks şablonları (admin/ ayrı alt-qovluqda)
-  public/         → statik CSS/JS/şrift
-migrations/       → versiyalı SQL miqrasiyalar
-scripts/          → create-admin.js, migrate.js, seed.js, seed-data.js
-tests/            → node:test testləri
-docs/             → ARCHITECTURE.md, PAGES.md, ASSETS.md, CONTENT-TODO.md
-```
-
-## Təhvil qeydi
-
-Layihəni ilk dəfə əlinə alan üçün qısa bələdçi (müştəri məlumatı haradadır, kim görə bilər, bilinən məhdudiyyətlər, növbəti addımlar): [`docs/HANDOVER.md`](docs/HANDOVER.md).
-
-## Hələ görülməli işlər
-
-- [`docs/CONTENT-TODO.md`](docs/CONTENT-TODO.md): real məzmun boşluqları (iş saatları, qiymətlər, say həddləri, real fotolar)
-- Cədvəlli backup snapshot-ları Railway Pro planı tələb edir — PITR artıq aktivdir (bax [`docs/DEPLOY.md`](docs/DEPLOY.md) §8)
-- Hosting hazırda offline-dır (Railway trial bitib) — bax [`docs/HANDOVER.md`](docs/HANDOVER.md) §0
-
-## Deploy
-
-Hosting seçildi: **Railway** (bax [`docs/DEPLOY.md`](docs/DEPLOY.md) — addım-addım quraşdırma, Postgres, persistent volume, ilk admin yaradılması, backup).
+## Hələ yoxdur
+Onlayn ödəniş, avtomatik WhatsApp və ya e-poçt mesajı, CAPTCHA. Paneldəki WhatsApp düymələri hazır mesajı açır, göndərməyi siz basırsınız.

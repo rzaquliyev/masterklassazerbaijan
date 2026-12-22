@@ -1,0 +1,162 @@
+{
+ "param": {
+  "elaqe": {
+   "whatsapp": "994558199901",
+   "is_saati": ""
+  },
+  "reyler": [
+   {
+    "ad": "Valideynin adı",
+    "rey": "Buraya real valideyn rəyi yazılacaq.",
+    "ulduz": 5,
+    "reng": "#F2B66B",
+    "gorun": false
+   },
+   {
+    "ad": "Valideynin adı",
+    "rey": "Buraya real valideyn rəyi yazılacaq.",
+    "ulduz": 5,
+    "reng": "#9FB3C8",
+    "gorun": false
+   },
+   {
+    "ad": "Valideynin adı",
+    "rey": "Buraya real valideyn rəyi yazılacaq.",
+    "ulduz": 5,
+    "reng": "#E59BB0",
+    "gorun": false
+   }
+  ],
+  "bonus": {
+   "TESDIQ": false,
+   "kart": {
+    "gelis": 6,
+    "hediyye": "6-cı gəlişə 50% endirim",
+    "izah": "Hər gəlişdə kartınıza bir möhür vurulur."
+   },
+   "digerleri": [
+    {
+     "ikon": "dost",
+     "ad": "Dostunu gətir",
+     "izah": "Dostunuz ilk dəfə gələndə hər iki uşağa 10% endirim."
+    },
+    {
+     "ikon": "tort",
+     "ad": "Ad günü ayı",
+     "izah": "Uşağın doğulduğu ayda bir master-klasa 20% endirim."
+    },
+    {
+     "ikon": "qardas",
+     "ad": "Bacı və qardaş",
+     "izah": "Eyni gündə gələn ikinci uşağa 15% endirim."
+    }
+   ],
+   "ulduz": 10
+  },
+  "yarisma": {
+   "movzu": "Qış nağılı",
+   "son": "",
+   "mukafat": ""
+  },
+  "suallar": [
+   [
+    "Neçə yaşlı uşaqlar gələ bilər?",
+    "Master-klasslar 4–12 yaş üçündür. Hər tədbirin öz yaş aralığı var, onu tarixin yanında görəcəksiniz."
+   ],
+   [
+    "Özümüzlə nə gətirək?",
+    "Heç nə. Materialları studiya verir."
+   ],
+   [
+    "Uşaq hazırladığını evə apara bilər?",
+    "Bəli, uşaq öz işini evə aparır."
+   ],
+   [
+    "Necə yazılaq?",
+    "Tədbiri seçin, qısa formanı doldurun və hazır mesajı WhatsApp-da göndərin."
+   ],
+   [
+    "Valideyn yanında qala bilər?",
+    ""
+   ],
+   [
+    "Allergiya varsa, nə edək?",
+    ""
+   ],
+   [
+    "Gələ bilməsək, necə ləğv edək?",
+    ""
+   ],
+   [
+    "Bir qrupda neçə uşaq olur?",
+    ""
+   ],
+   [
+    "Master-klass nə qədər çəkir?",
+    ""
+   ]
+  ],
+  "video": null,
+  "huquqi": {
+   "ad": "",
+   "voen": "",
+   "unvan": "Bakı, Metropark ƏTM, 7-ci mərtəbə",
+   "saxlama_ay": 12,
+   "xaric": "ABŞ"
+  }
+ },
+ "tedbirler": [
+  {
+   "ad": "Mini Pizza Masterklası",
+   "tarix": "2026-12-21",
+   "qiymet": 25,
+   "ev": "metbex",
+   "sekil": "img/pizza.webp",
+   "boyuk": "img/ev-metbex.webp",
+   "reng": "#FBB427",
+   "metn": "Uşaq öz mini pizzasını yayır, bəzəyir və bişirir.",
+   "yas_min": 5,
+   "yas_max": 10,
+   "hal": "qaralama"
+  },
+  {
+   "ad": "Gil ilə Fiqurlar",
+   "tarix": "2026-12-27",
+   "qiymet": 20,
+   "ev": "gil",
+   "sekil": "img/gil.webp",
+   "boyuk": "img/foto-gil.webp",
+   "reng": "#FBB427",
+   "metn": "Gildən öz fiqurunu düzəldir və rəngləyir.",
+   "yas_min": 4,
+   "yas_max": 8,
+   "hal": "qaralama"
+  },
+  {
+   "ad": "Rəsm Masterklası",
+   "tarix": "2026-12-28",
+   "qiymet": 20,
+   "ev": "resm",
+   "sekil": "img/resm.webp",
+   "boyuk": "img/foto-resm.webp",
+   "reng": "#E458A8",
+   "metn": "Fırça və boya ilə öz rəsmini çəkir.",
+   "yas_min": 5,
+   "yas_max": 12,
+   "hal": "qaralama"
+  },
+  {
+   "ad": "Peçenye Hazırlığı",
+   "tarix": "2027-01-03",
+   "qiymet": 25,
+   "ev": "metbex",
+   "sekil": "img/pecenye.webp",
+   "boyuk": "img/ev-metbex.webp",
+   "reng": "#FBB427",
+   "metn": "Peçenye bişirir, üstünü rəngli şəkərlə bəzəyir.",
+   "yas_min": 6,
+   "yas_max": 12,
+   "hal": "qaralama"
+  }
+ ]
+}

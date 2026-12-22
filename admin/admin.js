@@ -1,0 +1,309 @@
+/* ADMİN PANELİ: ekranlar #ünvanla açılır, bütün məlumat API-dən gəlir */
+{
+const $ = (id) => document.getElementById(id), all = (q, r = document) => [...r.querySelectorAll(q)], demo = window.MKDEMO;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = (n) => $('ic').content.querySelector(`[data-i="${n}"]`).innerHTML;
+const AY = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'], HG = ['bazar', 'bazar ertəsi', 'çərşənbə axşamı', 'çərşənbə', 'cümə axşamı', 'cümə', 'şənbə'];
+const bugun = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baku' }).format(new Date());
+const gun = (d) => `${+d.slice(8)} ${AY[d.slice(5, 7) - 1]}${d.slice(0, 4) === bugun().slice(0, 4) ? '' : ` ${d.slice(0, 4)}`}`, hefte = (d) => HG[new Date(d + 'T00:00Z').getUTCDay()], qeder = (d) => Math.round((Date.parse(d) - Date.parse(bugun())) / 864e5);
+const yaxin = (d) => ({ 0: 'Bu gün', 1: 'Sabah', '-1': 'Dünən' }[qeder(d)] || (qeder(d) > 0 ? `${qeder(d)} gün sonra` : gun(d)));
+const evvel = (t) => { const m = Math.max(0, (Date.now() - new Date(t)) / 6e4); return m < 1 ? 'indicə' : m < 60 ? `${m | 0} dəqiqə əvvəl` : m < 1440 ? `${m / 60 | 0} saat əvvəl` : m < 43200 ? `${m / 1440 | 0} gün əvvəl` : gun(new Date(t).toISOString().slice(0, 10)); };
+const tel = (t) => String(t || '').replace(/^\+994(\d\d)(\d{3})(\d\d)(\d\d)$/, '0$1 $2 $3 $4');
+const HAL = { yeni: 'Yeni', tesdiq: 'Təsdiqlənib', gozleme: 'Gözləmə', geldi: 'Gəldi', gelmedi: 'Gəlmədi', legv: 'Ləğv' }, TH = { qaralama: 'Qaralama', aciq: 'Saytda', legv: 'Ləğv olunub' }, AH = { yeni: 'Yeni', danisilir: 'Danışılır', tesdiq: 'Təsdiqlənib', kecirildi: 'Keçirilib', legv: 'Ləğv' }, EV = { metbex: 'Mətbəx', gil: 'Gil', resm: 'Rəsm', elm: 'Elm' };
+const MEKAN = 'Metropark ƏTM, 7-ci mərtəbə';
+let men = null, sonIcmal = null, say = 0; // say: köhnə ekranın gec gələn cavabı yenisini əvəz etməsin
+
+/* ---------- SERVER ---------- */
+const kodSorus = () => new Promise((ok, no) => {
+  const s = $('sual'); s.onclick = null; s.innerHTML = `<form class="f" novalidate autocomplete="off"><h2 id="sual-b">Bu, siz olduğunuzu təsdiqləyin</h2><label>Telefondakı kod<input name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7"><small>Müştəri siyahısını yükləmək və silmək üçün soruşulur. 10 dəqiqə etibarlıdır.</small></label><span class="xe" role="alert"></span><div class="duz"><button class="d a" type="submit">Təsdiqlə</button><button class="d" type="button">Geri qayıt</button></div></form>`;
+  let oldu = false; const f = s.querySelector('form'); f.querySelector('[type=button]').onclick = () => s.close();
+  f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector('.a'); if (b.disabled) return; b.disabled = true; try { await api('POST', 'tesdiq', { kod: f.elements.kod.value }); oldu = true; s.close(); } catch (x) { sehv(f, x); } finally { b.disabled = false; } };
+  s.onclose = () => (oldu ? ok() : no(new Error('Təsdiqlənmədi, heç nə dəyişmədi.'))); s.showModal();
+});
+async function api(metod, yol, govde, tekrar) {
+  if (demo) return demo.api(metod, yol, govde);
+  let r, d; const fayl = govde instanceof Blob;
+  try { r = await fetch(`api/${yol}`, { method: metod, headers: { 'x-mk': '1', ...(govde ? { 'Content-Type': fayl ? govde.type : 'application/json' } : {}) }, body: govde ? (fayl ? govde : JSON.stringify(govde)) : undefined }); d = r.ok && yol.startsWith('csv/') ? await r.blob() : await r.json(); } catch { throw new Error('Serverə çatmadı. İnterneti yoxlayıb yenidən basın.'); }
+  if (r.status === 428 && !tekrar) { await kodSorus(); return api(metod, yol, govde, true); }
+  if (r.status === 401 && men) { men = null; qapi(false, 'Vaxt bitib, yenidən daxil olun.'); }
+  if (!r.ok) throw Object.assign(new Error(d.xeta), { sahe: d.sahe }); return d;
+}
+let xt; const xeber = (m, pis) => { $('xeber').innerHTML = `<div class="${pis ? 'p' : ''}">${esc(m)}</div>`; clearTimeout(xt); xt = setTimeout(() => { $('xeber').innerHTML = ''; }, pis ? 6000 : 3200); };
+const isle = async (fn, d) => { if (d) d.disabled = true; try { return await fn(); } catch (e) { xeber(e.message, true); return undefined; } finally { if (d) d.disabled = false; } };
+/* "Əminsiniz?" pəncərəsi */
+const sorus = (bas, metn, ok) => new Promise((h) => { const s = $('sual'); s.innerHTML = `<h2 id="sual-b">${esc(bas)}</h2><p>${esc(metn)}</p><div class="duz"><button class="d a" value="1" type="button">${esc(ok)}</button><button class="d" type="button" autofocus>Geri qayıt</button></div>`; s.onclick = (e) => { const b = e.target.closest('button'); if (b) { s.returnValue = b.value; s.close(b.value); } }; s.onclose = () => h(s.returnValue === '1'); s.returnValue = ''; s.showModal(); });
+/* Forma pəncərəsi: dəyişiklik varsa, bağlamazdan əvvəl soruşur */
+const pen = $('pen'); let kirli = false, penBagla = async () => { if (!kirli || await sorus('Dəyişikliklər saxlanmayıb', 'Pəncərəni bağlasanız, yazdıqlarınız itəcək.', 'Saxlamadan bağla')) { kirli = false; pen.close(); } };
+function penAc(bas, ic_, ok, saxla, { gen = false, sol = '' } = {}) {
+  pen.className = gen ? 'gen' : ''; pen.innerHTML = `<form novalidate autocomplete="off"><div class="pb"><h2 id="pen-b">${esc(bas)}</h2><button class="x" type="button" data-bagla aria-label="Bağla">${ic('x')}</button></div><div class="pg">${ic_}</div><div class="pf"><span class="xe" role="alert"></span>${sol}<button class="d a" type="submit">${esc(ok)}</button></div></form>`;
+  const f = pen.querySelector('form'); kirli = false; f.oninput = (e) => { kirli = true; e.target.removeAttribute('aria-invalid'); f.querySelector('.xe').textContent = ''; };
+  f.onclick = (e) => e.target.closest('[data-bagla]') && penBagla();
+  f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector('.pf .a'); if (b.disabled) return; b.disabled = true; try { await saxla(f); kirli = false; pen.close(); } catch (x) { sehv(f, x); } finally { b.disabled = false; } };
+  pen.showModal(); pen.scrollTop = 0; return f;
+}
+pen.addEventListener('cancel', (e) => { e.preventDefault(); penBagla(); });
+const sehv = (f, x) => { f.querySelector('.xe').textContent = x.message; const el = x.sahe && f.elements[x.sahe]; if (el?.focus) { el.setAttribute('aria-invalid', 'true'); el.focus(); } };
+const deyer = (f, n) => f.elements[n].type === 'checkbox' ? f.elements[n].checked : f.elements[n].value.trim();
+
+/* ---------- WHATSAPP ---------- */
+const mesaj = { tesdiq: (q) => `Salam, ${q.ad}! "${q.tedbir}" üçün yeriniz təsdiqləndi.\n${gun(q.tarix)}${q.saat ? `, saat ${q.saat}` : ''}\n${MEKAN}\nUşaq sayı: ${q.say}\nKodunuz: ${q.kod}`,
+  xatirlat: (q) => `Salam, ${q.ad}! ${yaxin(q.tarix)}${q.saat ? ` saat ${q.saat}-da` : ''} "${q.tedbir}" master-klassında sizi gözləyirik.\n${MEKAN}`,
+  gozleme: (q) => `Salam, ${q.ad}! "${q.tedbir}" (${gun(q.tarix)}) üçün yer açıldı. Gəlmək istəyirsiniz?`,
+  legv: (q) => `Salam, ${q.ad}! Təəssüf ki, "${q.tedbir}" (${gun(q.tarix)}) keçirilməyəcək. Başqa tarix təklif edə bilərik.`, salam: (q) => `Salam, ${q.ad}!` };
+const wa = (t, m, c = 'k', yazi = 'WhatsApp', data = '') => t ? `<a class="d ${c}" href="https://wa.me/${esc(t.replace(/\D/g, ''))}?text=${encodeURIComponent(m)}" target="_blank" rel="noopener" data-wa ${data}>${ic('wa')}${esc(yazi)}</a>` : '';
+document.addEventListener('click', (e) => { if (demo && e.target.closest('[data-wa]')) { e.preventDefault(); xeber('Sınaqda WhatsApp açılmır: buradakı nömrələr uydurmadır.'); } }, true);
+
+/* ---------- ORTAQ HİSSƏLƏR ---------- */
+const hal = (h, m = HAL) => `<span class="h ${h}">${m[h]}</span>`;
+const yerler = (t) => { const c = esc(t.reng); if (t.yer == null) return `<div class="yer"><span style="margin:0">${t.dolu} uşaq yazılıb, yer sayı yoxdur</span></div>`; const y = `<span>${t.dolu} / ${t.yer}${t.dolu >= t.yer ? ', dolub' : ''}${t.gozleme ? `, ${t.gozleme} gözləyir` : ''}</span>`; return `<div class="yer" style="--c:${c};--f:${t.dolu / t.yer * 100}%">${t.yer <= 16 ? [...Array(t.yer)].map((_, i) => `<i class="${i < t.dolu ? 'd1' : ''}"></i>`).join('') : '<div class="dol"></div>'}${y}</div>`; };
+const usaq = (q) => `${q.say} uşaq${q.yas ? `, ${q.yas} yaş` : ''}`, bos = (m) => `<p class="say0">${m}</p>`, vaxt = (t) => `${gun(t.tarix)}, ${hefte(t.tarix)}${t.saat ? `, ${t.saat}` : ''}`;
+const bas = (h, p = '', d = '', geri = '') => `${geri ? `<a class="geri" href="#${geri[0]}">${ic('geri')}${geri[1]}</a>` : ''}<div class="bas"><div><h1>${h}</h1>${p ? `<p>${p}</p>` : ''}</div><div class="duz">${d}</div></div>`;
+const halSec = (q) => `<select class="h ${q.hal}" data-hal="${q.id}" aria-label="${esc(q.ad)}: vəziyyət">${Object.entries(HAL).map(([k, v]) => `<option value="${k}"${k === q.hal ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
+
+/* ---------- EKRANLAR ---------- */
+const E = {
+  async bugun() {
+    const d = await icmal(), n = d.tedbirler[0], g = new Date().toLocaleString('en-GB', { hour: 'numeric', timeZone: 'Asia/Baku' }), sg = d.bugun;
+    const yeni = d.yeni.map((q) => `<li><div><b><a href="#musteri/${q.musteri_id}">${esc(q.ad)}</a></b> <span class="soft">${tel(q.telefon)}</span><p>${esc(q.tedbir)}, ${gun(q.tarix)}. ${usaq(q)}. ${evvel(q.yaranib)}</p></div><div class="duz">${wa(q.telefon, mesaj.tesdiq(q), 'k w', 'Təsdiqlə və yaz', `data-tesdiq="${q.id}"`)}<button class="d k" type="button" data-tesdiq="${q.id}">${ic('ok')}Təsdiqlə</button></div></li>`).join('');
+    return `${bas(`${g < 6 ? 'Gecəniz xeyrə' : g < 12 ? 'Sabahınız xeyir' : g < 18 ? 'Salam' : 'Axşamınız xeyir'}, ${esc(men.ad)}`, `${gun(sg)}, ${hefte(sg)}`, `<button class="d" type="button" data-elave>${ic('arti')}Əl ilə yaz</button>`)}
+    ${d.sehvGiris ? `<p class="sinaq">Əvvəlki girişinizdən bəri ${d.sehvGiris} uğursuz giriş cəhdi olub. <a class="keci" href="#giris">Bax</a></p>` : ''}${d.huquqi === false ? `<p class="sinaq">Razılıq mətnində hüquqi adınız yoxdur. <a class="keci" href="#sayt/huquqi">Yazın</a></p>` : ''}${n ? `<section class="nov"><img src="${esc(n.boyuk)}" alt=""><div><span class="gun"><b>${yaxin(n.tarix)}</b>, ${vaxt(n)}</span><h2>${esc(n.ad)}</h2>${yerler(n)}<a class="d a" href="#tedbir/${n.id}">${qeder(n.tarix) === 0 ? 'Gələnləri qeyd et' : 'Yazılanlara bax'}${ic('irel')}</a></div></section>` : `<section class="bl">${bos('Qarşıda açıq tədbir yoxdur.')}<button class="d a" type="button" data-tedbir="0">Tədbir yarat</button></section>`}
+    <div class="iki"><div><section class="bl"><h2>Cavab gözləyənlər ${d.yeni.length ? `<small>${d.yeni.length}</small>` : ''}</h2>${yeni ? `<ul class="sir">${yeni}</ul>` : bos('Hamısına cavab verilib.')}</section>
+    ${d.gozleme.length ? `<section class="bl"><h2>Yer açılıb, gözləyən var</h2><ul class="sir">${d.gozleme.map((q) => `<li><div><b>${esc(q.ad)}</b><p>${esc(q.tedbir)}, ${gun(q.tarix)}. ${usaq(q)}</p></div><div class="duz">${wa(q.telefon, mesaj.gozleme(q), 'k', 'Soruş')}<button class="d k" type="button" data-tesdiq="${q.id}">${ic('ok')}Yerə keçir</button></div></li>`).join('')}</ul></section>` : ''}</div>
+    <div>${d.yarimciq.length ? `<section class="bl"><h2>Gəlişi yazılmayıb</h2><ul class="sir">${d.yarimciq.map((t) => `<li><div><b><a href="#tedbir/${t.id}">${esc(t.ad)}</a></b><p>${gun(t.tarix)}, ${t.say} yazılış qalıb</p></div></li>`).join('')}</ul></section>` : ''}
+    <section class="bl"><h2>Ad günləri</h2>${d.adgunu.length ? `<ul class="sir">${d.adgunu.map((a) => `<li><div><b><a href="#adgunu">${esc(a.ad)}</a></b><p>${a.tarix ? vaxt(a) : 'Gün seçilməyib'}${a.say ? `, ${a.say} uşaq` : ''}</p></div>${hal(a.hal, AH)}</li>`).join('')}</ul>` : bos('Yeni sorğu yoxdur.')}</section>
+    ${d.tedbirler.length > 1 ? `<section class="bl"><h2>Sonrakı tədbirlər</h2><ul class="sir">${d.tedbirler.slice(1, 5).map((t) => `<li><div><b><a href="#tedbir/${t.id}">${esc(t.ad)}</a></b><p>${vaxt(t)}</p></div><span class="soft">${t.dolu}${t.yer ? ` / ${t.yer}` : ''}</span></li>`).join('')}</ul></section>` : ''}</div></div>`;
+  },
+  async tedbir(id) {
+    if (id) return tedbirBir(id);
+    const d = await api('GET', 'tedbir'), g = bugun(), st = (t) => `<li class="${t.tarix < g ? 'kohne' : ''}"><a href="#tedbir/${t.id}"><img src="${esc(t.sekil)}" alt=""><div><b>${esc(t.ad)}</b><p>${vaxt(t)}${t.hal !== 'aciq' ? ` ${hal(t.hal, TH)}` : ''}${t.numune ? ' <span class="h">Nümunə</span>' : ''}</p></div><div class="yr">${yerler(t)}</div>${ic('irel')}</a></li>`;
+    const q = d.filter((t) => t.tarix >= g), k = d.filter((t) => t.tarix < g).reverse();
+    return `${bas('Tədbirlər', 'Saytdakı təqvim buradan dolur.', `<button class="d a" type="button" data-tedbir="0">${ic('arti')}Yeni tədbir</button>`)}<section class="bl"><h2>Qarşıda</h2>${q.length ? `<ul class="sir ted">${q.map(st).join('')}</ul>` : bos('Hələ tədbir yoxdur. Yeni tədbir yaradanda saytın təqvimində görünəcək.')}</section>${k.length ? `<section class="bl"><h2>Keçirilib</h2><ul class="sir ted">${k.map(st).join('')}</ul></section>` : ''}`;
+  },
+  async yazilan() {
+    return `${bas('Qeydiyyatlar', 'Saytdan gələn və əl ilə yazılan bütün qeydiyyatlar.', `<button class="d" type="button" data-csv="csv/qeydiyyat">${ic('yukle')}Excel üçün yüklə</button><button class="d a" type="button" data-elave>${ic('arti')}Əl ilə yaz</button>`)}
+    <div class="suz"><div class="ax">${ic('axtar')}<input type="search" id="axtar" placeholder="Ad, nömrə və ya kod" aria-label="Qeydiyyat axtar"></div><div class="cip" id="cip" role="group" aria-label="Vəziyyət"><button type="button" data-h="" aria-pressed="true">Hamısı</button>${Object.entries(HAL).map(([k, v]) => `<button type="button" data-h="${k}" aria-pressed="false">${v}</button>`).join('')}</div></div><div id="siy"></div>`;
+  },
+  async musteri(id) {
+    if (id) return musteriBir(id);
+    return `${bas('Müştərilər', 'Saytdan yazılan hər valideyn nömrəsi ilə bir dəfə düşür.', `<button class="d" type="button" data-csv="csv/musteri">${ic('yukle')}Excel üçün yüklə</button>`)}<div class="suz"><div class="ax">${ic('axtar')}<input type="search" id="axtar" placeholder="Valideyn, uşaq və ya nömrə" aria-label="Müştəri axtar"></div></div><div id="siy"></div>`;
+  },
+  async adgunu() {
+    const d = await api('GET', 'adgunu'); E.adgunu.d = d;
+    return `${bas('Ad günləri', 'Saytda "Ad günü tədbiri" seçənlər bura düşür.')}${d.length ? `<ul class="sir">${d.map((a) => `<li><div><b><a href="#musteri/${a.musteri_id}">${esc(a.ad)}</a></b> <span class="soft">${tel(a.telefon)}</span><p>${a.tarix ? vaxt(a) : 'Gün seçilməyib'}${a.say ? `, ${a.say} uşaq` : ''}${a.yas ? `, uşaq ${a.yas} yaşında` : ''}${a.qiymet != null ? `, ${a.qiymet} AZN` : ''}. ${evvel(a.yaranib)}</p>${a.qeyd ? `<p>${esc(a.qeyd)}</p>` : ''}</div><div class="duz">${hal(a.hal, AH)}${wa(a.telefon, mesaj.salam(a) + ' Ad günü tədbiri üçün yazırıq.')}<button class="d k" type="button" data-ag="${a.id}">${ic('qelem')}Dəyiş</button></div></li>`).join('')}</ul>` : bos('Hələ ad günü sorğusu yoxdur.')}`;
+  },
+  async sayt(b = 'elaqe') { return saytEkran(b); },
+  async giris() {
+    const d = await api('GET', 'tehlukesizlik');
+    return `${bas('Təhlükəsizlik', 'Panelə yalnız siz girirsiniz: gizli ünvan, parol və telefondakı kod.')}
+    <section class="bl"><ul class="sir"><li><div><b>Panelin ünvanı</b><p>${demo ? 'Real saytda gizli ünvan burada görünəcək.' : `<code>${esc(location.origin + location.pathname)}</code>`}</p><p>Parol tətbiqində saxlayın, heç kimə göndərməyin.</p></div></li><li><div><b>Parol</b><p>Dəyişəndə başqa cihazlar paneldən çıxır.</p></div><button class="d k" type="button" data-parol>Dəyiş</button></li>
+    <li><div><b>Telefondakı kod tətbiqi</b><p>Telefonu dəyişəndə yenidən qurun.</p></div><button class="d k" type="button" data-telefon>Yenidən qur</button></li>
+    <li><div><b>Ehtiyat kodlar</b><p>${d.ehtiyat} kod qalıb. Telefon itəndə hər biri bir dəfə işləyir.</p></div><button class="d k" type="button" data-telefon>Yenilərini al</button></li>
+    <li><div><b>Açıq cihazlar</b><p>${d.cihaz} cihazda açıqdır. 2 saat toxunulmasa və ya 12 saatdan sonra özü bağlanır.</p></div>${d.cihaz > 1 ? '<button class="d k" type="button" data-basqa>Başqalarından çıx</button>' : ''}</li></ul></section>
+    <section class="bl"><h2>Bazadakı şəxslər</h2><p>${d.subyekt} valideyn və uşaq. ${d.subyekt >= 800 ? '<b>1000-ə çatmamış dövlət qeydiyyatını həll edin.</b>' : 'Dövlət qeydiyyatının sizə lazım olub-olmadığını Milli Kibertəhlükəsizlik Agentliyindən yazılı soruşun, 1000 nəfəri gözləməyin.'}</p></section>
+    <section class="bl"><h2>Son hadisələr</h2>${d.jurnal.length ? `<table><tbody>${d.jurnal.slice(0, 60).map((x) => `<tr><td>${/Uğursuz/.test(x.hadise) ? `<b class="xe">${esc(x.hadise)}</b>` : esc(x.hadise)}${x.hedef ? `<br><span class="soft">${esc(x.hedef)}</span>` : ''}</td><td class="soft">${evvel(x.vaxt)}</td></tr>`).join('')}</tbody></table>` : bos('Hələ qeyd yoxdur.')}</section>`;
+  },
+};
+
+async function tedbirBir(id) {
+  const t = await api('GET', `tedbir/${id}`), kec = t.tarix <= bugun(), L = t.siyahi, akt = L.filter((q) => !['legv', 'gozleme'].includes(q.hal)), goz = L.filter((q) => q.hal === 'gozleme').reverse(), lg = L.filter((q) => q.hal === 'legv'); tedbirBir.t = t;
+  const st = (q) => `<li><div><b><a href="#musteri/${q.musteri_id}">${esc(q.ad)}</a></b> <span class="soft">${tel(q.telefon)}</span><p>${usaq(q)}, ${q.kod}${q.qeyd ? `. ${esc(q.qeyd)}` : ''}</p></div><div class="duz">${kec && !['legv', 'gozleme'].includes(q.hal) && t.hal !== 'legv' ? `<div class="gel" role="group" aria-label="${esc(q.ad)} gəldi?"><button type="button" data-gel="${q.id}" data-v="geldi" aria-pressed="${q.hal === 'geldi'}">Gəldi</button><button type="button" class="yo" data-gel="${q.id}" data-v="gelmedi" aria-pressed="${q.hal === 'gelmedi'}">Gəlmədi</button></div>` : halSec(q)}${wa(q.telefon, t.hal === 'legv' ? mesaj.legv(q) : q.hal === 'gozleme' ? mesaj.gozleme(q) : q.hal === 'yeni' ? mesaj.tesdiq(q) : kec ? mesaj.salam(q) : mesaj.xatirlat(q), 'k', t.hal === 'legv' ? 'Ləğvi yaz' : q.hal === 'yeni' ? 'Təsdiq yaz' : q.hal === 'gozleme' ? 'Soruş' : kec ? 'Yaz' : 'Xatırlat')}</div></li>`;
+  const geldi = akt.filter((q) => q.hal === 'geldi').reduce((s, q) => s + q.say, 0);
+  return `${bas(esc(t.ad), `${vaxt(t)}. ${t.yas_min}–${t.yas_max} yaş, ${t.qiymet} AZN`, `<button class="d" type="button" data-tedbir="${t.id}">${ic('qelem')}Dəyiş</button><button class="d" type="button" data-suret="${t.id}">${ic('suret')}Başqa günə surət</button><button class="d a" type="button" data-elave="${t.id}">${ic('arti')}Uşaq yaz</button>`, ['tedbir', 'Tədbirlər'])}
+  ${t.hal === 'legv' ? '<p class="sinaq">Tədbir ləğv olunub və saytda görünmür. Aşağıdakı düymələrlə valideynlərə xəbər verin.</p>' : t.hal === 'qaralama' ? '<p class="sinaq">Qaralamadır, saytda görünmür. "Dəyiş" düyməsi ilə sayta çıxarın.</p>' : ''}
+  <section class="bl">${yerler({ ...t, gozleme: goz.length })}${kec && akt.length ? `<p class="soft" style="margin-top:8px">${geldi} uşaq gəlib.</p>` : ''}</section>
+  <section class="bl"><h2>Yazılanlar <small>${akt.length}</small></h2>${akt.length ? `<ul class="sir">${akt.map(st).join('')}</ul>` : bos('Hələ yazılan yoxdur.')}</section>
+  ${goz.length ? `<section class="bl"><h2>Gözləmə siyahısı <small>${goz.length}</small></h2><ul class="sir">${goz.map(st).join('')}</ul></section>` : ''}${lg.length ? `<section class="bl"><h2>Ləğv edənlər</h2><ul class="sir">${lg.map(st).join('')}</ul></section>` : ''}
+  <div class="duz">${t.hal !== 'legv' && !(t.tarix < bugun()) ? `<button class="d qr" type="button" data-tlegv="${t.id}">Tədbiri ləğv et</button>` : ''}${L.length ? '' : `<button class="d qr" type="button" data-tsil="${t.id}">${ic('sil')}Sil</button>`}</div>`;
+}
+const BOYA = ['#D4343F', '#2A7DB8', '#A46A00', '#2F8A73', '#7650C6', '#C4561A', '#B8447A'];
+async function musteriBir(id) {
+  const [m, p] = await Promise.all([api('GET', `musteri/${id}`), api('GET', 'sayt')]), G = p.bonus.kart.gelis, dn = m.gelis % G, tam = m.gelis > 0 && dn === 0; musteriBir.m = m;
+  const nov = m.gelis % G === G - 1;
+  return `${bas(esc(m.ad), `${tel(m.telefon)}. ${gun(new Date(m.yaranib).toISOString().slice(0, 10))} tarixindən bazadadır`, `${wa(m.telefon, mesaj.salam(m), 'w')}<button class="d" type="button" data-mdeyis="${m.id}">${ic('qelem')}Dəyiş</button>`, ['musteri', 'Müştərilər'])}
+  <section class="bk"><div class="boya" aria-hidden="true">${[...Array(G)].map((_, i) => `<i class="${i < dn || tam ? 'd1' : ''}" style="--c:${BOYA[i % 7]}">${i === G - 1 ? '%' : i + 1}</i>`).join('')}</div><div><h3>${m.gelis ? `${m.gelis} dəfə gəlib` : "Hələ gəlməyib"}</h3><p>${nov ? `Növbəti gəliş bonusludur: ${esc(p.bonus.kart.hediyye)}` : tam ? 'Kart dolub, növbəti gəlişdən yenidən başlayır.' : `Bonuslu gəlişə ${G - 1 - dn} gəliş qalıb.`}</p></div></section>
+  <div class="iki"><section class="bl"><h2>Tədbirləri</h2>${m.siyahi.length ? `<ul class="sir">${m.siyahi.map((q) => `<li><div><b><a href="#tedbir/${q.tedbir_id}">${esc(q.tedbir)}</a></b><p>${gun(q.tarix)}, ${usaq(q)}, ${q.kod}</p></div>${halSec(q)}</li>`).join('')}</ul>` : bos('Hələ tədbirə yazılmayıb.')}</section>
+  <div><section class="bl"><h2>Uşaqları</h2>${m.usaqlar.length ? `<ul class="sir">${m.usaqlar.map((u) => `<li><div><b>${esc(u.ad)}</b><p>${u.dogum ? `${AY[u.dogum.slice(5) - 1]} ${u.dogum.slice(0, 4)}${+u.dogum.slice(5) === +bugun().slice(5, 7) ? '. Ad günü bu aydadır!' : ''}` : 'Doğum ayı yazılmayıb'}</p></div></li>`).join('')}</ul>` : bos('Uşağın adı yazılmayıb.')}</section>
+  <section class="bl"><h2>Qeyd</h2><p>${m.qeyd ? esc(m.qeyd) : '<span class="soft">Qeyd yoxdur.</span>'}</p><p class="soft" style="margin-top:12px">${m.reklam ? 'Yeni tədbir və endirim mesajına razıdır.' : 'Reklam mesajına razılıq verməyib, yalnız öz qeydiyyatı barədə yazın.'}</p></section>
+  <section class="bl"><h2>Razılıq</h2><p>${m.raziliqlar.length ? `Saytda verib: ${gun(new Date(m.raziliqlar[0].vaxt).toISOString().slice(0, 10))}, mətn ${esc(m.raziliqlar[0].versiya)}.` : '<b>Saytda razılıq verməyib.</b>'} ${m.imza ? `İmzalı vərəq: ${gun(m.imza)}.` : 'İmzalı vərəq yoxdur, gələndə imzalatdırın.'}</p><button class="d k" type="button" data-vereq="${m.id}" style="margin-top:10px">Vərəqi çap et</button></section>
+  <button class="d qr" type="button" data-msil="${m.id}">${ic('sil')}Məlumatını sil</button></div></div>`;
+}
+
+/* ---------- SAYTIN MƏZMUNU ---------- */
+const SB = { elaqe: 'Əlaqə', huquqi: 'Hüquqi məlumat', video: 'Video', bonus: 'Bonuslar', yarisma: 'Yarışma', reyler: 'Rəylər', suallar: 'Suallar' };
+const reyF = (r = { ad: '', rey: '', ulduz: 5, reng: '#F2B66B', gorun: true }) => `<li data-reng="${esc(r.reng)}"><div class="f2"><label>Valideynin adı<input data-n="ad" value="${esc(r.ad)}" maxlength="60"></label><label>Ulduz<select data-n="ulduz">${[5, 4, 3, 2, 1].map((n) => `<option${n === (r.ulduz || 5) ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div><label>Rəy<textarea data-n="rey" maxlength="400">${esc(r.rey)}</textarea></label><div class="duz" style="justify-content:space-between"><label class="tik"><input type="checkbox" data-n="gorun"${r.gorun ? ' checked' : ''}>Saytda görünsün</label><button class="d k qr" type="button" data-setsil>${ic('sil')}Sil</button></div></li>`;
+const sualF = ([s, c] = ['', '']) => `<li><label>Sual<input data-n="s" value="${esc(s)}" maxlength="160"></label><label>Cavab<textarea data-n="c" maxlength="600" placeholder="Cavab yazılana qədər sual saytda görünmür">${esc(c)}</textarea></label><div class="duz" style="justify-content:flex-end"><button class="d k" type="button" data-yuxari>${ic('yuxari')}Yuxarı</button><button class="d k qr" type="button" data-setsil>${ic('sil')}Sil</button></div></li>`;
+async function saytEkran(b) {
+  if (!SB[b]) b = 'elaqe'; const p = await api('GET', 'sayt'); saytEkran.p = p; const v = p[b], B = p.bonus;
+  const ic_ = { elaqe: () => `<label>WhatsApp nömrəsi<input name="whatsapp" inputmode="tel" value="${esc(tel('+' + v.whatsapp))}"><small>Saytdakı bütün WhatsApp və zəng düymələri bu nömrəyə gedir.</small></label><label>İş saatları<input name="is_saati" value="${esc(v.is_saati)}" maxlength="120" placeholder="Şənbə və bazar, 10:00–19:00"><small>Boş qalsa, "Əlaqə" səhifəsində görünmür.</small></label>`,
+    huquqi: () => `<p class="soft">Bu məlumat razılıq mətninə düşür. Qanun razılıqda məlumatı kimin topladığının yazılmasını tələb edir.</p><label>Hüquqi ad və ya sahibkarın tam adı<input name="ad" value="${esc(v.ad)}" maxlength="120"></label><div class="f2"><label>VÖEN<input name="voen" inputmode="numeric" value="${esc(v.voen)}" maxlength="10"></label><label>Məlumat neçə ay saxlanır<input name="saxlama_ay" type="number" min="1" max="36" value="${v.saxlama_ay}"><small>Son gəlişdən sonra. Bitəndə özü silinir.</small></label></div><label>Ünvan<input name="unvan" value="${esc(v.unvan)}" maxlength="160"></label><label>Serverin olduğu ölkə<input name="xaric" value="${esc(v.xaric)}" maxlength="60"><small>Server Azərbaycandadırsa, boş qoyun.</small></label><div class="lb">Valideynin gördüyü mətn<ol class="rm">${p.raziliq.bendler.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><small>Saxlayandan sonra yenilənir.</small></div>`,
+    video: () => `<video class="vid" src="${v?.fayl || 'video/mekan.mp4'}" ${v?.poster || !v ? `poster="${v?.poster || 'img/poster.jpg'}"` : ''} controls muted playsinline preload="metadata"></video><div class="lb">Yeni video<input type="file" id="vfayl" accept="video/mp4" aria-label="Yeni video seç"><small>MP4, üfüqi, 10–20 saniyə, 25 MB-a qədər. Səssiz oynayır.</small></div><p class="soft" id="vhal" role="status">${v ? 'Öz videonuz yüklənib.' : 'Hazırda saytda müvəqqəti video var.'}</p>`,
+    bonus: () => `<div class="f2"><label>Kartda neçə gəliş var<input name="gelis" type="number" min="3" max="7" value="${B.kart.gelis}"></label><label>Diplom üçün oyun ulduzu<input name="ulduz" type="number" min="3" max="99" value="${B.ulduz}"></label></div><label>Hədiyyə<input name="hediyye" value="${esc(B.kart.hediyye)}" maxlength="100"></label><label>Kartın izahı<input name="izah" value="${esc(B.kart.izah)}" maxlength="200"></label>${B.digerleri.map((x, i) => `<div class="f" data-b="${i}"><h3>Əlavə bonus ${i + 1}</h3><label>Adı<input data-n="ad" value="${esc(x.ad)}" maxlength="60"></label><label>İzahı<input data-n="izah" value="${esc(x.izah)}" maxlength="200"></label></div>`).join('')}<label class="tik"><input type="checkbox" name="TESDIQ"${B.TESDIQ ? ' checked' : ''}>Qaydalar təsdiqlənib, "Nümunə qaydalar" yazısını saytdan götür</label>`,
+    yarisma: () => `<label>Ayın mövzusu<input name="movzu" value="${esc(v.movzu)}" maxlength="80"></label><div class="f2"><label>Son tarix<input name="son" type="date" value="${esc(v.son)}"></label><label>Mükafat<input name="mukafat" value="${esc(v.mukafat)}" maxlength="160" placeholder="Boş qalsa, görünmür"></label></div>`,
+    reyler: () => `<p class="soft">Yalnız real valideynin icazə verdiyi rəyi yazın. Görünən rəy yoxdursa, bölmə ana səhifədən gizlənir.</p><ul class="res" id="res">${v.map(reyF).join('')}</ul><button class="d" type="button" data-setart="rey">${ic('arti')}Rəy əlavə et</button>`,
+    suallar: () => `<ul class="res" id="res">${v.map(sualF).join('')}</ul><button class="d" type="button" data-setart="sual">${ic('arti')}Sual əlavə et</button>` }[b]();
+  return `${bas('Saytın məzmunu', 'Saxlayanda sayt dərhal yenilənir.', `<a class="d" href="${demo ? 'index.html' : '/'}" ${demo ? '' : 'target="_blank" rel="noopener"'}>${ic('goz')}Saytı aç</a>`)}<div class="cip" style="margin-bottom:26px">${Object.entries(SB).map(([k, t]) => `<button type="button" data-sb="${k}" aria-pressed="${k === b}">${t}</button>`).join('')}</div><form class="f dar" id="sf" data-b="${b}" novalidate autocomplete="off">${ic_}${b === 'video' ? '' : '<div class="saxla"><button class="d a" type="submit">Saxla</button><span class="xe" role="alert"></span></div>'}</form>`;
+}
+const saytYig = (f, b) => { const n = (r, k) => { const e = r.querySelector(`[data-n="${k}"]`); return e.type === 'checkbox' ? e.checked : e.value.trim(); };
+  if (b === 'elaqe') { let w = deyer(f, 'whatsapp').replace(/\D/g, ''); if (w.length === 10 && w[0] === '0') w = '994' + w.slice(1); return { whatsapp: w, is_saati: deyer(f, 'is_saati') }; }
+  if (b === 'huquqi') return { ad: deyer(f, 'ad'), voen: deyer(f, 'voen'), unvan: deyer(f, 'unvan'), xaric: deyer(f, 'xaric'), saxlama_ay: +deyer(f, 'saxlama_ay') };
+  if (b === 'yarisma') return { movzu: deyer(f, 'movzu'), son: deyer(f, 'son'), mukafat: deyer(f, 'mukafat') };
+  if (b === 'bonus') return { TESDIQ: deyer(f, 'TESDIQ'), ulduz: +deyer(f, 'ulduz'), kart: { gelis: +deyer(f, 'gelis'), hediyye: deyer(f, 'hediyye'), izah: deyer(f, 'izah') }, digerleri: all('[data-b]', f).map((r, i) => ({ ikon: saytEkran.p.bonus.digerleri[i].ikon, ad: n(r, 'ad'), izah: n(r, 'izah') })) };
+  if (b === 'reyler') return all('#res>li').map((r) => ({ ad: n(r, 'ad'), rey: n(r, 'rey'), ulduz: +n(r, 'ulduz'), reng: r.dataset.reng, gorun: n(r, 'gorun') }));
+  return all('#res>li').map((r) => [n(r, 's'), n(r, 'c')]); };
+async function videoYukle(inp) {
+  const f = inp.files[0], h = $('vhal'); if (!f) return; if (demo) return xeber('Sınaq səhifəsində video yüklənmir, real saytda işləyəcək.');
+  if (f.type !== 'video/mp4' || f.size > 25 * 2 ** 20) return xeber(f.type !== 'video/mp4' ? 'MP4 video seçin.' : 'Video 25 MB-dan böyükdür. Qısaldıb yenidən seçin.', true);
+  inp.disabled = true; h.textContent = 'Yüklənir…';
+  try {
+    await api('POST', 'video', f); // ilk kadr video açılana qədər görünən şəkil olur
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(f); await new Promise((ok, no) => { v.onloadeddata = () => { v.currentTime = .1; }; v.onseeked = ok; v.onerror = no; setTimeout(no, 8000); });
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); await api('POST', 'poster', await new Promise((r) => c.toBlob(r, 'image/jpeg', .85)));
+    xeber('Video saytdadır.');
+  } catch (e) { xeber(e?.message || 'Video yükləndi, amma ilk kadr şəkli alınmadı.', true); } goster();
+}
+
+/* ---------- PƏNCƏRƏLƏR ---------- */
+const HAZIR = [['img/pizza.webp', 'img/ev-metbex.webp'], ['img/gil.webp', 'img/foto-gil.webp'], ['img/resm.webp', 'img/foto-resm.webp'], ['img/pecenye.webp', 'img/ev-metbex.webp'], ['img/foto-elm.webp', 'img/foto-elm.webp'], ['img/foto-oyun.webp', 'img/foto-oyun.webp']], RENG = ['#FBB427', '#F98A6E', '#E458A8', '#B79CF0', '#78CAB4', '#7FB9EA'];
+async function sekilYukle(f) {
+  if (!demo) return api('POST', 'sekil', f);
+  const b = await createImageBitmap(f), k = Math.min(1, 900 / b.width), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); const u = c.toDataURL('image/webp', .75); return { sekil: u, boyuk: u };
+}
+async function tedbirPen(id, suret) {
+  const e = id ? await api('GET', `tedbir/${id}`) : { ad: '', tarix: '', saat: '', yas_min: 5, yas_max: 10, qiymet: '', ev: 'metbex', sekil: HAZIR[0][0], boyuk: HAZIR[0][1], reng: RENG[0], metn: '', yer: 10, hal: 'aciq' }, t = suret ? { ...e, tarix: '', hal: 'aciq' } : e, yeni = !id || suret;
+  let S = { sekil: t.sekil, boyuk: t.boyuk, reng: t.reng }; const ek = HAZIR.some((h) => h[0] === t.sekil) ? [] : [[t.sekil, t.boyuk]];
+  const sk = () => `${[...ek, ...HAZIR].map(([a, b]) => `<button type="button" data-s="${esc(a)}" data-b="${esc(b)}" aria-pressed="${a === S.sekil}" aria-label="Hazır şəkil"><img src="${esc(a)}" alt=""></button>`).join('')}<label>${ic('sekil')}Yüklə<input type="file" accept="image/jpeg,image/png,image/webp" id="tsek"></label>`;
+  const f = penAc(suret ? 'Başqa günə surət' : id ? 'Tədbiri dəyiş' : 'Yeni tədbir', `<div class="ed"><div class="f">
+    <label>Adı<input name="ad" value="${esc(t.ad)}" maxlength="80" placeholder="Mini Pizza Masterklası"></label>
+    <div class="f3"><label>Tarix<input name="tarix" type="date" value="${esc(t.tarix)}"></label><label>Saat<input name="saat" type="time" value="${esc(t.saat)}"></label><label>Qiymət, AZN<input name="qiymet" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(t.qiymet)}"></label></div>
+    <div class="f3"><label>Neçə yaşdan<input name="yas_min" type="number" inputmode="numeric" min="1" max="17" value="${t.yas_min}"></label><label>Neçə yaşa<input name="yas_max" type="number" inputmode="numeric" min="1" max="17" value="${t.yas_max}"></label><label>Yer sayı<input name="yer" type="number" inputmode="numeric" min="1" value="${esc(t.yer)}" placeholder="Limitsiz"></label></div>
+    <div class="f2"><label>Növü<select name="ev">${Object.entries(EV).map(([k, v]) => `<option value="${k}"${k === t.ev ? ' selected' : ''}>${v}</option>`).join('')}</select></label><label>Saytda<select name="hal">${Object.entries({ aciq: 'Görünsün', qaralama: 'Hələ gizli qalsın', ...(t.hal === 'legv' ? { legv: 'Ləğv olunub' } : {}) }).map(([k, v]) => `<option value="${k}"${k === t.hal ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
+    <label>Qısa təsvir<textarea name="metn" maxlength="300" placeholder="Uşaq nə edəcək? Bir cümlə kifayətdir.">${esc(t.metn)}</textarea></label>
+    <div class="lb">Şəkil<div class="sk" id="sk">${sk()}</div><small>Uşaq görünən şəkil üçün valideyndən yazılı icazə alın.</small></div>
+    <div class="lb">Tarix nişanının rəngi<div class="rn" id="rn">${RENG.map((c, i) => `<button type="button" data-c="${c}" style="--c:${c}" aria-pressed="${c === S.reng}" aria-label="Rəng ${i + 1}"></button>`).join('')}</div></div>
+  </div><div class="on"><p>Saytda belə görünəcək</p><div class="kart" id="onk"></div></div></div>`, yeni ? 'Yarat' : 'Saxla', async (f) => {
+    const v = { ...S, yer: deyer(f, 'yer') === '' ? null : +deyer(f, 'yer') }; for (const n of ['ad', 'tarix', 'saat', 'ev', 'hal', 'metn']) v[n] = deyer(f, n); for (const n of ['yas_min', 'yas_max']) v[n] = +deyer(f, n);
+    const xx = (m, s) => { throw Object.assign(new Error(m), { sahe: s }); }; if (!v.ad) xx('Adı yazın.', 'ad'); if (!v.tarix) xx('Tarixi seçin.', 'tarix'); if (deyer(f, 'qiymet') === '') xx('Qiyməti yazın. Pulsuzdursa, 0 yazın.', 'qiymet'); v.qiymet = +deyer(f, 'qiymet'); if (v.yas_min > v.yas_max) xx('Son yaş ilk yaşdan kiçik ola bilməz.', 'yas_max');
+    const r = await api(yeni ? 'POST' : 'PUT', `tedbir${yeni ? '' : `/${id}`}`, v); xeber(v.hal === 'aciq' ? 'Saxlandı, saytda görünür.' : 'Saxlandı.'); location.hash === `#tedbir/${r.id}` ? goster() : (location.hash = `#tedbir/${r.id}`);
+  }, { gen: true });
+  const on = () => { const d = deyer(f, 'tarix'); $('onk').innerHTML = `<img src="${esc(S.sekil)}" alt=""><span class="tr" style="--c:${esc(S.reng)}">${ic('cal')}${d ? `${+d.slice(8)} ${AY[d.slice(5, 7) - 1][0].toLocaleUpperCase('az')}${AY[d.slice(5, 7) - 1].slice(1)}` : 'Tarix'}</span><div><h3>${esc(deyer(f, 'ad') || 'Tədbirin adı')}</h3><ul><li>${ic('yas')}${esc(deyer(f, 'yas_min'))}–${esc(deyer(f, 'yas_max'))} yaş</li><li>${ic('qiymet')}${esc(deyer(f, 'qiymet') || '0')} AZN</li></ul></div>`; };
+  f.addEventListener('input', on); on();
+  $('rn').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.reng = b.dataset.c; kirli = true; all('#rn button').forEach((x) => x.setAttribute('aria-pressed', x === b)); on(); };
+  $('sk').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.sekil = b.dataset.s; S.boyuk = b.dataset.b; kirli = true; all('#sk button').forEach((x) => x.setAttribute('aria-pressed', x === b)); on(); };
+  $('sk').onchange = (e) => { const i = e.target; if (!i.files?.[0]) return; const g = f.querySelector('.pf .a'); isle(async () => { xeber('Şəkil yüklənir…'); const r = await sekilYukle(i.files[0]); ek.unshift([r.sekil, r.boyuk]); Object.assign(S, r); $('sk').innerHTML = sk(); on(); xeber('Şəkil hazırdır.'); }, g); };
+}
+async function elavePen(tid) {
+  const g = bugun(), d = (await api('GET', 'tedbir')).filter((t) => t.hal !== 'legv' && (t.tarix >= g || t.id === +tid)), acar = crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+  if (!d.length) return xeber('Əvvəl tədbir yaradın.', true);
+  penAc('Uşaq yaz', `<div class="f"><p class="soft">Zənglə və ya Instagram-da yazılanlar üçün. Razılıq vərəqini gələndə imzalatdırın.</p><label>Tədbir<select name="tedbir_id">${d.map((t) => `<option value="${t.id}"${t.id === +tid ? ' selected' : ''}>${esc(t.ad)}, ${gun(t.tarix)}${t.yer != null ? ` (${Math.max(0, t.yer - t.dolu)} yer)` : ''}</option>`).join('')}</select></label><label>Valideynin adı<input name="ad" maxlength="80"></label><label>WhatsApp nömrəsi<input name="telefon" type="tel" inputmode="tel" placeholder="055 123 45 67"></label><div class="f2"><label>Uşağın yaşı<input name="yas" type="number" inputmode="numeric" min="1" max="17"></label><label>Uşaq sayı<input name="say" type="number" inputmode="numeric" min="1" max="30" value="1"></label></div><label>Qeyd<input name="qeyd" maxlength="500"></label></div>`, 'Yaz', async (f) => {
+    const v = { acar, tedbir_id: +deyer(f, 'tedbir_id') }; for (const n of ['ad', 'telefon', 'yas', 'say', 'qeyd']) v[n] = deyer(f, n); if (v.ad.length < 2) throw Object.assign(new Error('Adı yazın.'), { sahe: 'ad' }); if (!(+v.say >= 1)) throw Object.assign(new Error('Uşaq sayını yazın.'), { sahe: 'say' });
+    const r = await api('POST', 'qeydiyyat', v); xeber(r.hal === 'gozleme' ? 'Yer yoxdur, gözləmə siyahısına yazıldı.' : 'Yazıldı.'); goster();
+  });
+}
+function agPen(id) {
+  const a = E.adgunu.d.find((x) => x.id === +id);
+  penAc(`${a.ad}: ad günü`, `<div class="f"><label>Vəziyyət<select name="hal">${Object.entries(AH).map(([k, v]) => `<option value="${k}"${k === a.hal ? ' selected' : ''}>${v}</option>`).join('')}</select></label><div class="f2"><label>Tarix<input type="date" name="tarix" value="${esc(a.tarix)}"></label><label>Saat<input type="time" name="saat" value="${esc(a.saat)}"></label><label>Uşaq sayı<input type="number" name="say" min="1" value="${esc(a.say)}"></label><label>Qiymət, AZN<input type="number" name="qiymet" min="0" value="${esc(a.qiymet)}"></label></div><label>Qeyd<textarea name="qeyd" maxlength="1000">${esc(a.qeyd)}</textarea></label></div>`, 'Saxla', async (f) => { const r = (n) => (deyer(f, n) === '' ? null : +deyer(f, n)); await api('PUT', `adgunu/${id}`, { hal: deyer(f, 'hal'), tarix: deyer(f, 'tarix') || null, saat: deyer(f, 'saat'), say: r('say'), qiymet: r('qiymet'), qeyd: deyer(f, 'qeyd') }); xeber('Saxlandı.'); goster(); });
+}
+function musteriPen() {
+  const m = musteriBir.m, st = (u = { ad: '', dogum: '' }) => `<div><label>Uşağın adı<input data-u="ad" value="${esc(u.ad)}" maxlength="60"></label><label>Doğum ayı<input type="month" data-u="dogum" value="${esc(u.dogum)}" placeholder="2019-05"></label><button class="x" type="button" data-usil aria-label="Uşağı sil">${ic('x')}</button></div>`;
+  const f = penAc('Müştərini dəyiş', `<div class="f"><div class="f2"><label>Valideynin adı<input name="ad" value="${esc(m.ad)}" maxlength="80"></label><label>Nömrə<input name="telefon" type="tel" value="${esc(tel(m.telefon))}"></label></div><div class="lb">Uşaqları<div class="us" id="us">${m.usaqlar.map(st).join('')}</div><button class="d k" type="button" id="uart" style="justify-self:start">${ic('arti')}Uşaq əlavə et</button><small>Doğum ayı ad günü bonusu üçündür.</small></div><label>Qeyd<textarea name="qeyd" maxlength="1000">${esc(m.qeyd)}</textarea></label><label class="tik"><input type="checkbox" name="reklam"${m.reklam ? ' checked' : ''}>Yeni tədbir və endirim mesajına razıdır</label><label>Razılıq vərəqi nə vaxt imzalanıb<input type="date" name="imza" value="${esc(m.imza)}"><small>Sağlamlıq və allergiya barədə bu panelə yazmayın: qanunda xüsusi kateqoriyadır.</small></label></div>`, 'Saxla', async (f) => {
+    const usaqlar = all('#us>div').map((r) => ({ ad: r.querySelector('[data-u=ad]').value.trim(), dogum: r.querySelector('[data-u=dogum]').value.trim() })).filter((u) => u.ad || u.dogum); if (usaqlar.some((u) => !u.ad)) throw new Error('Uşağın adını yazın.');
+    await api('PUT', `musteri/${m.id}`, { ad: deyer(f, 'ad'), telefon: deyer(f, 'telefon'), qeyd: deyer(f, 'qeyd'), reklam: deyer(f, 'reklam'), imza: deyer(f, 'imza') || null, usaqlar }); xeber('Saxlandı.'); goster();
+  });
+  f.addEventListener('click', (e) => { if (e.target.closest('#uart')) { $('us').insertAdjacentHTML('beforeend', st()); kirli = true; $('us').lastElementChild.querySelector('input').focus(); } const s = e.target.closest('[data-usil]'); if (s) { s.parentElement.remove(); kirli = true; } });
+}
+const PM = 'Ən azı 12 simvol. Başqa yerdə işlətmədiyiniz parol seçin.';
+const parolPen = () => penAc('Parolu dəyiş', `<div class="f"><label>Hazırkı parol<input name="kohne" type="password" autocomplete="current-password"></label><label>Yeni parol<input name="parol" type="password" autocomplete="new-password"><small>${PM}</small></label></div>`, 'Dəyiş', async (f) => { await api('POST', 'parol', { kohne: f.elements.kohne.value, parol: f.elements.parol.value }); xeber('Parol dəyişdi.'); });
+/* QR, açar və 6 rəqəmli kod: həm ilk quraşdırmada, həm telefon dəyişəndə */
+const qrHisse = (d) => `<p>Telefonda Google Authenticator və ya iPhone-un "Parollar" tətbiqini açın, bu şəkli skan edin.</p><div class="qr">${d.qr}</div><p class="soft">Bu telefondasınızsa: <a href="${esc(d.link)}">tətbiqdə aç</a> və ya açarı əl ilə yazın:<br><code>${d.gizli.match(/.{4}/g).join(' ')}</code></p><label>Tətbiqdəki 6 rəqəmli kod<input name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>`;
+const kodlar = (e) => `<p>Bu kodları telefondan kənarda, kağızda və ya parol tətbiqində saxlayın. Telefon itsə, hər kod bir dəfə girişə imkan verir. <b>Bir daha göstərilmir.</b></p><ol class="ek">${e.map((k) => `<li><code>${k}</code></li>`).join('')}</ol>`;
+const kodlarPen = (e) => { penAc('Ehtiyat kodlar', kodlar(e), 'Yazıb saxladım', async () => {}); kirli = true; };
+const telefonPen = () => penAc('Kod tətbiqini yenidən qur', '<div class="f"><p class="soft">Köhnə telefondakı kod və köhnə ehtiyat kodlar işləməyəcək.</p><label>Parolunuz<input name="kohne" type="password" autocomplete="current-password"></label></div>', 'Davam et', async (f) => {
+  const kohne = f.elements.kohne.value, d = await api('POST', 'telefon', { kohne });
+  setTimeout(() => penAc('Tətbiqi qoşun', `<div class="f">${qrHisse(d)}</div>`, 'Təsdiqlə', async (g) => { const r = await api('POST', 'telefon', { kohne, gizli: d.gizli, kod: deyer(g, 'kod') }); goster(); setTimeout(() => kodlarPen(r.ehtiyat)); }));
+});
+/* Gələndə imzalanan kağız razılıq */
+async function vereq(id) {
+  const [m, p] = await Promise.all([api('GET', `musteri/${id}`), api('GET', 'sayt')]);
+  $('vereq').innerHTML = `<h1>Fərdi məlumatların toplanmasına və işlənməsinə razılıq</h1><p>Mən, <b>${esc(m.ad)}</b>, tel. ${tel(m.telefon)}, uşaq: <b>${esc(m.usaqlar.map((u) => u.ad).join(', ')) || '______________________'}</b>, aşağıdakı şərtlərlə razıyam:</p><ol>${p.raziliq.bendler.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><p>Yeni tədbir və endirim barədə mesaj almaq istəyirəm: ☐ bəli ☐ xeyr</p><p class="im"><span>Soyad, ad, ata adı: ______________________________</span><span>Tarix: ____ / ____ / ________</span><span>İmza: __________________</span></p>`; print();
+}
+
+/* ---------- SİYAHI VƏ AXTARIŞ ---------- */
+let sh = '';
+async function siyahi(ek) {
+  const n = ++siyahi.n, a = encodeURIComponent($('axtar').value.trim()), d = await api('GET', ek === 'musteri' ? `musteri?axtar=${a}` : `qeydiyyat?hal=${sh}&axtar=${a}`); if (n !== siyahi.n || !$('siy')) return;
+  $('siy').innerHTML = !d.length ? bos(a || sh ? 'Uyğun nəticə yoxdur.' : ek === 'musteri' ? 'Hələ müştəri yoxdur. İlk qeydiyyatla birlikdə bura düşəcək.' : 'Hələ qeydiyyat yoxdur.') : ek === 'musteri'
+    ? `<ul class="sir">${d.map((m) => `<li><div><b><a href="#musteri/${m.id}">${esc(m.ad)}</a></b> <span class="soft">${tel(m.telefon)}</span><p>${m.usaqlar.length ? `Uşaqları: ${esc(m.usaqlar.map((u) => u.ad).join(', '))}. ` : ''}${m.gelis ? `${m.gelis} dəfə gəlib` : 'Hələ gəlməyib'}</p></div><div class="duz">${wa(m.telefon, mesaj.salam(m))}<a class="d k" href="#musteri/${m.id}">Aç</a></div></li>`).join('')}</ul>`
+    : `<ul class="sir">${d.map((q) => `<li><div><b><a href="#musteri/${q.musteri_id}">${esc(q.ad)}</a></b> <span class="soft">${tel(q.telefon)}</span><p><a href="#tedbir/${q.tedbir_id}">${esc(q.tedbir)}</a>, ${gun(q.tarix)}. ${usaq(q)}. ${q.kod}, ${evvel(q.yaranib)}${q.menbe === 'panel' ? ', əl ilə' : ''}</p></div><div class="duz">${halSec(q)}${wa(q.telefon, q.hal === 'gozleme' ? mesaj.gozleme(q) : ['yeni', 'tesdiq'].includes(q.hal) ? mesaj.tesdiq(q) : mesaj.salam(q))}</div></li>`).join('')}</ul>`;
+}
+siyahi.n = 0;
+
+/* ---------- HADİSƏLƏR ---------- */
+const halYaz = (id, h) => api('PATCH', `qeydiyyat/${id}`, { hal: h });
+$('esas').addEventListener('click', async (e) => {
+  const b = e.target.closest('button,[data-tesdiq],[data-csv]'); if (!b) return; const d = b.dataset;
+  if ('csv' in d && demo) { e.preventDefault(); return xeber('Sınaqda fayl yüklənmir. Real paneldə Excel-də açılan siyahı yüklənəcək.'); }
+  if ('csv' in d) { e.preventDefault(); return isle(async () => { const u = URL.createObjectURL(await api('GET', d.csv)), l = document.createElement('a'); l.href = u; l.download = `${d.csv.slice(4)}.csv`; l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }, b); }
+  if (d.tesdiq) return isle(async () => { await halYaz(d.tesdiq, 'tesdiq'); xeber('Təsdiqləndi.'); goster(); }, b.matches('button') ? b : null);
+  if (d.gel) return isle(async () => { const h = b.getAttribute('aria-pressed') === 'true' ? 'tesdiq' : d.v; await halYaz(d.gel, h); goster(); }, b);
+  if ('elave' in d) return isle(() => elavePen(d.elave), b);
+  if ('tedbir' in d) return isle(() => tedbirPen(+d.tedbir), b);
+  if (d.suret) return isle(() => tedbirPen(+d.suret, true), b);
+  if (d.tlegv) { const t = tedbirBir.t; if (await sorus('Tədbir ləğv edilsin?', `"${t.ad}" saytdan çıxacaq. Yazılan valideynlərə özünüz xəbər verməlisiniz, hazır mesaj siyahıda olacaq.`, 'Ləğv et')) isle(async () => { const { siyahi: _, dolu, id, numune, gozleme, geldi, ...v } = t; await api('PUT', `tedbir/${t.id}`, { ...v, hal: 'legv' }); goster(); }); return; }
+  if (d.tsil) { if (await sorus('Tədbir silinsin?', 'Bu əməliyyatı geri qaytarmaq olmur.', 'Sil')) isle(async () => { await api('DELETE', `tedbir/${d.tsil}`); xeber('Silindi.'); location.hash = '#tedbir'; }); return; }
+  if (d.msil) { if (await sorus('Müştərinin məlumatı silinsin?', 'Ad, nömrə, uşaqlar və qeyd bazadan silinəcək. Bunu geri qaytarmaq olmur.', 'Sil')) isle(async () => { await api('DELETE', `musteri/${d.msil}`); xeber('Məlumat silindi.'); location.hash = '#musteri'; }); return; }
+  if (d.mdeyis) return musteriPen(); if (d.ag) return agPen(d.ag); if ('telefon' in d) return telefonPen(); if ('parol' in d) return parolPen(); if (d.vereq) return demo ? xeber('Sınaqda çap açılmır. Real paneldə imza üçün vərəq çap olunur.') : isle(() => vereq(d.vereq), b);
+  if ('basqa' in d) return isle(async () => { await api('POST', 'basqacihazlar'); xeber('Başqa cihazlardan çıxıldı.'); goster(); }, b);
+  if (d.sb) { location.hash = `#sayt/${d.sb}`; return; }
+  if ('setsil' in d) { b.closest('li').remove(); return; }
+  if ('yuxari' in d) { const l = b.closest('li'); l.previousElementSibling?.before(l); b.focus(); return; }
+  if (d.setart) { $('res').insertAdjacentHTML('beforeend', d.setart === 'rey' ? reyF() : sualF()); $('res').lastElementChild.querySelector('input').focus(); return; }
+  if (d.h !== undefined) { sh = d.h; all('#cip button').forEach((x) => x.setAttribute('aria-pressed', x === b)); isle(() => siyahi('yazilan')); }
+});
+$('esas').addEventListener('change', (e) => {
+  const s = e.target; if (s.dataset.hal) isle(async () => { try { await halYaz(s.dataset.hal, s.value); xeber(`${HAL[s.value]}: saxlandı.`); } finally { goster(); } }); if (s.id === 'vfayl') videoYukle(s);
+});
+let at; $('esas').addEventListener('input', (e) => { if (e.target.id === 'axtar') { clearTimeout(at); at = setTimeout(() => isle(() => siyahi(location.hash.slice(1))), 250); } const x = $('sf')?.querySelector('.xe'); if (x) x.textContent = ''; });
+$('esas').addEventListener('submit', async (e) => {
+  e.preventDefault(); const f = e.target, b = f.dataset.b, d = f.querySelector('.saxla .d'); if (!d || d.disabled) return; d.disabled = true;
+  try { await api('PUT', `sayt/${b}`, saytYig(f, b)); xeber('Saxlandı, sayt yeniləndi.'); if (b === 'huquqi') goster(); } catch (x) { sehv(f, x); } finally { d.disabled = false; }
+});
+$('daha').onclick = () => { const a = $('nav').classList.toggle('ac'); $('daha').setAttribute('aria-expanded', a); };
+$('cixis').onclick = () => { if (demo) return xeber('Sınaq səhifəsində giriş yoxdur. Real paneldə parol və telefondakı kod soruşulacaq.'); isle(async () => { await api('POST', 'cixis'); men = null; qapi(false); }); };
+
+/* ---------- YÖNLƏNDİRMƏ ---------- */
+async function icmal() { const d = sonIcmal = await api('GET', 'icmal'); nisan(d); return d; }
+const nisan = (d) => { for (const [k, n] of [['bugun', d.yeni.length], ['adgunu', d.adgunu.filter((a) => a.hal === 'yeni').length]]) { const b = document.querySelector(`#nav [data-k=${k}] .nis`); b.hidden = !n; b.textContent = n; } const o = $('daha').querySelector('.nis'), n = d.adgunu.filter((a) => a.hal === 'yeni').length; o.hidden = !n; o.textContent = n; document.title = `${d.yeni.length ? `(${d.yeni.length}) ` : ''}Panel | Masterklass Azerbaijan`; };
+let evvelki = '';
+async function goster() {
+  if (!men) return; const h = location.hash.slice(1); if (h === 'esas') return; let [k, id] = h.split('/'); if (!E[k]) { k = 'bugun'; id = ''; }
+  const n = ++say, m = $('esas'), basqa = evvelki !== `${k}/${id || ''}`; $('nav').classList.remove('ac'); $('daha').setAttribute('aria-expanded', false); all('#nav a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.k === k)); all('#nav a[aria-current]').forEach((a) => a.setAttribute('aria-current', 'page'));
+  if (basqa) m.setAttribute('aria-busy', 'true'); const ax = basqa ? '' : $('axtar')?.value;
+  try {
+    const t = await E[k](id); if (n !== say) return; m.innerHTML = t; evvelki = `${k}/${id || ''}`;
+    if ($('axtar')) { if (basqa) sh = ''; $('axtar').value = ax || ''; all('#cip button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.h === sh)); await siyahi(k); }
+    if (basqa) { scrollTo(0, 0); if (goster.oldu) m.focus({ preventScroll: true }); } goster.oldu = true; if (k !== 'bugun') icmal().catch(() => {});
+  } catch (e) { if (n === say && men) { m.innerHTML = `${bas('Açılmadı', esc(e.message))}<button class="d a" type="button" id="yene">Yenidən yoxla</button>`; $('yene').onclick = goster; } } finally { m.removeAttribute('aria-busy'); }
+}
+addEventListener('hashchange', goster);
+/* Panel açıq qalanda yeni qeydiyyat özü görünür */
+setInterval(async () => { if (!men || document.hidden || pen.open || $('sual').open) return; const e = sonIcmal && JSON.stringify([sonIcmal.yeni.map((q) => q.id), sonIcmal.adgunu.length]); try { const d = await icmal(); if (e && JSON.stringify([d.yeni.map((q) => q.id), d.adgunu.length]) !== e) { if (d.yeni.length) xeber('Yeni qeydiyyat var.'); if (/^#?(bugun)?$/.test(location.hash)) goster(); } } catch { /* növbəti dəfə yoxlayacaq */ } }, 45000);
+
+/* ---------- GİRİŞ ---------- */
+function qapi(qur, m = '') {
+  if (pen.open) pen.close(); $('app').hidden = true; const q = $('qapi'); q.hidden = false; $('esas').innerHTML = ''; evvelki = ''; let d = null, v = {};
+  const ciz = (bas_, ic_, ok) => { q.innerHTML = `<form class="f" novalidate autocomplete="off"><div><div class="logo">${ic('logo')}<span><b>Masterklass</b><i>Panel</i></span></div><h1>${bas_}</h1></div>${ic_}<span class="xe" role="alert">${esc(m)}</span><button class="d a" type="submit">${ok}</button></form>`; m = ''; const f = q.querySelector('form'); (f.querySelector('input') || f.querySelector('.d')).focus(); f.oninput = (e) => { e.target.removeAttribute('aria-invalid'); f.querySelector('.xe').textContent = ''; }; return f; };
+  const gonder = (f, fn) => { f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector('.d'); if (b.disabled) return; b.disabled = true; try { await fn(Object.fromEntries(new FormData(f))); } catch (x) { sehv(f, x); } finally { b.disabled = false; } }; };
+  if (!qur) return gonder(ciz('Daxil olun', '<label>Parol<input name="parol" type="password" autocomplete="current-password"></label><label>Telefondakı kod<input name="kod" autocomplete="one-time-code" inputmode="numeric" maxlength="12"><small>Telefon yanınızda deyilsə, ehtiyat kod yazın.</small></label><button class="keci" type="button" id="herf" style="justify-self:start">Ehtiyat kod yazacağam</button>', 'Daxil ol'), async (x) => { men = (await api('POST', 'giris', x)).men; ac(); });
+  gonder(ciz('Panelin sahibi', `<p class="soft">Yalnız bir hesab yaradılır və o sizsiniz.</p><label>Quraşdırma kodu<input name="qkod" autocomplete="off"><small>Serverin QURASDIRMA_KODU dəyişəni.</small></label><label>Adınız<input name="ad" autocomplete="name"></label><label>Parol<input name="parol" type="password" autocomplete="new-password"><small>${PM}</small></label>`, 'Davam et'), async (x) => {
+    v = x; d = await api('POST', 'qurasdir', v);
+    gonder(ciz('Telefonunuzu qoşun', qrHisse(d), 'Təsdiqlə'), async (y) => { const r = await api('POST', 'qurasdir', { ...v, gizli: d.gizli, kod: y.kod }); gonder(ciz('Ehtiyat kodlar', kodlar(r.ehtiyat), 'Yazıb saxladım'), async () => { men = r.men; ac(); }); });
+  });
+}
+$('qapi').addEventListener('click', (e) => { if (e.target.id === 'herf') { const k = $('qapi').querySelector('[name=kod]'); k.inputMode = 'text'; k.focus(); } });
+function ac() {
+  $('qapi').hidden = true; $('qapi').innerHTML = ''; $('app').hidden = false; $('men').textContent = men.ad; 
+  if (demo) { $('sinaq').hidden = false; $('sinaq').innerHTML = '<span><b>Sınaq:</b> adlar uydurmadır, dəyişiklik yalnız bu brauzerdə qalır.</span><a class="keci" href="index.html">Sayta bax</a><button type="button" id="sif">Sıfırla</button>'; $('sif').onclick = () => { demo.sifirla(); evvelki = ''; goster(); xeber('Nümunə məlumat qaytarıldı.'); }; }
+  goster();
+}
+(async () => { try { const r = await api('GET', 'men'); men = r.men; men ? ac() : qapi(r.qurasdir); } catch (e) { qapi(false, e.message); } })();
+}

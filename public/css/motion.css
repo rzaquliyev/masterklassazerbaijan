@@ -1,0 +1,114 @@
+/* HƏRƏKƏT. Bütün effektlər buradadır. "Hərəkəti azalt" seçilibsə, .anim sinfi əlavə olunmur və səhifə sakit qalır. */
+:root{--out:cubic-bezier(.2,.8,.2,1);--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}
+
+/* --- Kiçik toxunuşlar --- */
+.btn{position:relative;overflow:hidden;isolation:isolate;transition:scale .15s var(--out),transform .25s var(--out),box-shadow .25s var(--out),color .2s}
+.btn:active,.reg:active,.arrows button:active,.burger:active,.close:active{scale:.95}
+.btn:before{content:"";position:absolute;z-index:-1;left:var(--x,50%);top:var(--y,50%);width:26rem;aspect-ratio:1;margin:-13rem 0 0 -13rem;border-radius:44% 56% 52% 48%/54% 46% 56% 44%;background:var(--fill,#FFD766);transform:scale(0);opacity:0;transition:transform .5s var(--out),opacity .3s}
+@media(hover:hover){.btn:hover:before{transform:none;opacity:1}}
+.coral{--fill:#B02E0E}.violet{--fill:#573399}.white{--fill:#FFE08A}
+.arrows button{transition:scale .15s var(--out),transform .2s var(--out)}.arrows .ic{transition:transform .3s var(--spring)}
+.arrows [data-next]:hover .ic{transform:translateX(3px)}.arrows [data-prev]:hover .ic{transform:translateX(-3px)}
+.modal .close .ic{transition:rotate .35s var(--out)}.modal .close:hover .ic{rotate:90deg}
+.modal input,.modal select{transition:border-color .2s}.modal :is(input,select):focus{border-color:#1F6FB2}
+
+/* Yuxarı panel */
+.bar{transition:translate .35s var(--out)}.bar.away{translate:0 -130%}
+.logo,.nav,.reg-bg,.burger{transition:box-shadow .3s}.bar.off :is(.logo,.nav,.burger){box-shadow:0 .5rem 1.8rem rgba(60,40,30,.16)}
+.nav-on{clip-path:inset(0 var(--r,100%) 0 var(--l,0) round 9rem);transition:clip-path .45s var(--out)}
+.logo-mark{transition:rotate .6s var(--spring)}.logo:hover .logo-mark{rotate:-24deg}
+.reg.ding:before{animation:ring 1.5s var(--out) 2}.reg.ding .reg-bg:after{animation:shine 1.4s .3s ease-in-out both}.reg.ding .reg-cal{animation:wiggle 1s .2s ease-in-out}
+@keyframes ring{from{opacity:.75}to{transform:scale(1.16,1.5);opacity:0}}
+@keyframes shine{from{left:-40%}to{left:120%}}
+@keyframes wiggle{20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+
+/* Pəncərələr */
+.modal,.modal::backdrop{transition:opacity .2s,translate .3s var(--out),scale .3s var(--out),overlay .3s allow-discrete,display .3s allow-discrete;opacity:0}
+.modal{translate:0 10px;scale:.98}.modal[open]{translate:none;scale:1}.modal[open],.modal[open]::backdrop{opacity:1}
+@starting-style{.modal[open]{opacity:0;translate:0 28px;scale:.94}.modal[open]::backdrop{opacity:0}}
+.modal .shake{animation:shake .35s}@keyframes shake{25%{translate:-6px}50%{translate:5px}75%{translate:-3px}}
+
+/* Telefon menyusu düymədən açılır */
+@media(max-width:1180px){.nav{display:flex;visibility:hidden;clip-path:circle(0 at calc(100% - 24px) -30px);transition:clip-path .3s var(--out),visibility .3s}.nav.open{visibility:visible;clip-path:circle(150% at calc(100% - 24px) -30px);transition-duration:.5s}
+.nav a{transition:opacity .3s,translate .4s var(--out);opacity:0;translate:0 -10px}.nav.open a{opacity:1;translate:none;transition-delay:calc(var(--i)*40ms + 80ms)}}
+
+/* --- Boya dalğaları: səhifə videonun üstünə axır --- */
+.pour{position:absolute;z-index:-1;left:0;width:100%;height:26vh;bottom:calc(100% - 1px);translate:0 100%;display:block}.p1{height:19vh}.p2{height:12.5vh}.p3{height:7vh}
+.trail{display:none}
+.anim .video-text i{display:inline-block;font-style:normal;animation:rise .9s var(--out) both;animation-delay:calc(var(--i,0)*90ms + 250ms)}
+.w{display:inline-block;overflow:hidden;padding:.12em .04em .2em;margin:-.12em -.04em -.2em}.w i{font-style:normal}
+@keyframes rise{from{transform:translateY(110%) rotate(6deg)}}
+.anim .top>*{animation:drop .7s var(--out) backwards}.anim .top>:nth-child(2){animation-delay:80ms}.anim .top>:nth-child(n+3){animation-delay:160ms}
+@keyframes drop{from{translate:0 -90px}}
+
+/* --- Fırça izi --- */
+.anim .trail{display:block;position:absolute;left:0;top:0;z-index:0;overflow:visible;pointer-events:none}
+.trail path{fill:none}.trail .t1{stroke:url(#tg);stroke-linecap:round;stroke-linejoin:round}.trail .t2{stroke:#fff;stroke-opacity:.45;stroke-linecap:round}
+.trail .tip path:nth-child(1){fill:var(--tip,#F9765A)}.trail .tip path:nth-child(2){fill:#C9CED9}.trail .tip path:nth-child(3){fill:#FFC23A}
+main>section,.end{z-index:1}
+
+/* --- Bölmələr görünəndə. Başlanğıc vəziyyət yalnız .anim olanda gizlidir --- */
+.anim .lines .l{display:block;overflow:hidden;padding:.1em .1em .18em;margin:-.1em -.1em -.18em}.anim .lines .l>span{display:block;transition:transform .8s var(--out) calc(var(--i)*90ms),opacity .15s calc(var(--i)*90ms)}
+.anim [data-in]:not(.in) .l>span{transform:translateY(125%) rotate(3deg);opacity:0}
+.anim .brush{clip-path:inset(-40% -5% -40% -5%);transition:clip-path .7s cubic-bezier(.6,0,.2,1) .35s}.anim [data-in]:not(.in) .brush{clip-path:inset(-40% 105% -40% -5%)}
+.anim [data-in]>:is(p,.btn,.stats),.anim .party-text>:is(p,.btn){transition:opacity .5s var(--out) var(--d,.3s),translate .6s var(--out) var(--d,.3s),scale .15s var(--out),transform .25s var(--out),box-shadow .25s}
+.anim [data-in]>:is(.btn,.stats),.anim .party-text>.btn{--d:.42s}
+.anim [data-in]:not(.in)>:is(p,.btn,.stats),.anim [data-in]:not(.in) .party-text>:is(p,.btn){opacity:0;translate:0 14px}
+
+/* Cizgilər çəkilir */
+.anim .doodle path{stroke-dasharray:1 1;transition:stroke-dashoffset 1s cubic-bezier(.5,0,.2,1) calc(var(--i,0)*130ms + .4s),opacity .1s calc(var(--i,0)*130ms + .4s)}
+.anim .wait .doodle path,.anim [data-in]:not(.in) .doodle path{stroke-dashoffset:1;opacity:0}
+
+/* Şəkil fırça ilə boyanır */
+.anim .hero-img:not(.dry) img{opacity:0}.anim .hero-img:not(.dry) .paint-in{display:block}
+.paint-in mask path{stroke-dasharray:1 1;stroke-dashoffset:1}.in .paint-in mask path{animation:paint 1.5s cubic-bezier(.45,.05,.3,1) forwards}@keyframes paint{to{stroke-dashoffset:0}}
+.stat-ic svg{transition:rotate .7s var(--spring),scale .7s var(--spring)}.stats li:hover .stat-ic svg{rotate:-14deg;scale:1.12}
+
+/* Kartlar kart dəsti kimi paylanır, siçanın altında əyilir */
+.card{transition:transform .25s var(--out),translate .8s var(--out) calc(var(--i)*90ms),rotate .8s var(--out) calc(var(--i)*90ms),opacity .3s calc(var(--i)*90ms),box-shadow .25s;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.anim [data-in]:not(.in) .card{opacity:0;translate:calc(var(--i)*-40% - 20%) 60px;rotate:calc(var(--i)*3deg - 9deg)}
+.card .ph{overflow:hidden;border-radius:1.9rem 1.9rem 0 0}.card img{transition:scale .6s var(--out)}.date{transition:rotate .5s var(--spring)}.go .ic{transition:transform .3s var(--out)}
+@media(hover:hover){.card:not(.past):hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-.6rem);box-shadow:0 1.6rem 2.8rem rgba(90,60,40,.18)}.card:not(.past):hover img{scale:1.07}.card:not(.past):hover .date{rotate:-4deg}.card:hover .go .ic{transform:translateX(3px)}}
+
+/* Hər ikonun öz hərəkəti var */
+.benefits li span{transform-origin:50% 60%}
+.benefits li.hop span{animation:hop .8s var(--out)}.b-palette.hop span{animation-name:roll!important}.b-cake.hop span{animation-name:jelly!important;transform-origin:50% 100%!important}.b-users-three.hop span{animation-name:wave!important}.b-heart.hop span{animation-name:beat!important}
+@keyframes hop{30%{transform:translateY(-.32em) rotate(-8deg)}60%{transform:translateY(0) rotate(4deg)}80%{transform:translateY(-.1em)}}
+@keyframes roll{40%{transform:rotate(-28deg)}75%{transform:rotate(12deg)}}
+@keyframes jelly{25%{transform:scale(1.14,.82)}50%{transform:scale(.9,1.14)}75%{transform:scale(1.05,.96)}}
+@keyframes wave{25%{transform:translateX(-.1em) rotate(-6deg)}50%{transform:translateX(.1em) rotate(6deg)}75%{transform:translateX(-.05em) rotate(-3deg)}}
+@keyframes beat{20%,60%{transform:scale(1.18)}40%,80%{transform:none}}
+.benefits li{transition:none}.benefits li:hover{transform:none}
+.anim .benefits ul{transition:clip-path .9s var(--out)}.anim .benefits:not(.in) ul{clip-path:inset(0 46% 0 46% round 2.2rem);opacity:0}
+.anim .benefits li{transition:opacity .4s calc(var(--i)*80ms + .25s)}.anim .benefits:not(.in) li{opacity:0}
+
+/* Fotolar bir yığından açılır */
+.gallery img{transition:transform .35s var(--out),translate .9s var(--out) calc(var(--i)*70ms),rotate .9s var(--out) calc(var(--i)*70ms),opacity .3s calc(var(--i)*40ms)}
+.anim .gallery:not(.in) img{opacity:0;translate:var(--fx,0) var(--fy,30px);rotate:calc(var(--i)*7deg - 10deg)}
+@media(hover:hover){.gallery img:hover{transform:scale(1.07) rotate(var(--un,0deg))}}.gallery img:nth-child(1){--un:5deg}.gallery img:nth-child(2){--un:-4deg}.gallery img:nth-child(3){--un:-2deg}.gallery img:nth-child(4){--un:-4deg}
+.big-heart{transition:scale .6s var(--spring) .7s}.anim .gallery:not(.in) .big-heart{scale:0}.gallery.in .big-heart{animation:beat 1.1s 1.4s 2}
+
+/* Ad günü lenti */
+.anim .party-bg{transition:clip-path 1.1s var(--out)}.anim .party:not(.in) .party-bg{clip-path:inset(0 100% 0 0)}
+.anim .chk{transition:scale .6s var(--spring) calc(var(--i)*120ms + .5s)}.anim .checks li{transition:opacity .4s calc(var(--i)*120ms + .45s),translate .5s var(--out) calc(var(--i)*120ms + .45s)}.anim .party:not(.in) .chk{scale:0}.anim .party:not(.in) .checks li{opacity:0;translate:16px 0}
+.gift{transition:scale .3s var(--spring)}.gift:active{scale:.9}@media(hover:hover){.gift:hover{scale:1.08}}.gift.open>.ic{animation:jelly .7s var(--out);transform-origin:50% 100%}
+.anim .party.in .gift>.ic{animation:hop .9s 1s var(--out) 2}.anim .party.in .gift.open>.ic{animation:jelly .7s var(--out)}
+
+/* Rəylər söhbət balonu kimi çıxır */
+.anim .quote{transform-origin:0 100%;transition:scale .7s var(--spring) calc(var(--i)*110ms),opacity .25s calc(var(--i)*110ms)}.anim [data-in]:not(.in) .quote{scale:.8;opacity:0}
+
+/* Son: təpələr qalxır, palitra yuvarlanır, təyyarə uçur */
+.anim .end-bg path{transition:translate 1s var(--out) calc(var(--i)*110ms)}.anim .end:not(.in) .end-bg path{translate:0 70px}
+.anim .palette{transition:translate 1s var(--out) .3s,rotate 1s var(--out) .3s}.anim .end:not(.in) .palette{translate:-110% 20%;rotate:-60deg}
+.plane{transition:translate 1.9s cubic-bezier(.3,.1,.2,1) .4s}.plane path{transition:translate 1.9s cubic-bezier(.5,-1.4,.4,1) .4s!important;stroke-dashoffset:0!important}.anim .end:not(.in) .plane{translate:-64rem 0}.anim .end:not(.in) .plane path{translate:0 46px;opacity:1}
+.palette button{transition:scale .3s var(--spring)}.palette button:hover{scale:1.12}
+@media(max-width:1180px){.anim .end:not(.in) .palette{translate:110% 20%;rotate:60deg}}
+.anim .modal .btn,.anim .modal p{transition-delay:0s}
+.gold:hover{color:var(--ink)}
+.modal .btn:before{width:1100px;margin:-550px 0 0 -550px}
+/* Səhifədən səhifəyə: yenisi aşağıdan boya kimi qalxır */
+@view-transition{navigation:auto}
+.bar{view-transition-name:bar}
+::view-transition-old(root){animation:vt-old .45s var(--out) both}::view-transition-new(root){animation:vt-new .6s var(--out) both}
+@keyframes vt-old{to{opacity:.6;translate:0 -5vh}}@keyframes vt-new{from{clip-path:ellipse(75% 0% at 50% 100%)}to{clip-path:ellipse(150% 150% at 50% 100%)}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
