@@ -7,7 +7,7 @@ const tarix = (d) => (d ? `${+d.slice(8)} ${AY[d.slice(5, 7) - 1]} ${d.slice(0, 
 const F = QALEREYA.flatMap((q) => q.foto.map((f) => ({ ...f, q }))), say = (k) => F.filter((f) => f.q.qrup === k).length, qrup = Object.keys(QRUP).filter(say);
 
 /* Yuxarı hissə */
-$('q-p').textContent = F.length ? 'Bayramı və ya məkanı seçin, yalnız o günün fotoları qalsın.' : 'İlk fotolar tezliklə burada olacaq. O vaxta qədər Instagram səhifəmizə baxın.';
+$('q-p').textContent = QALEREYA.length > 1 ? 'Bayramı və ya məkanı seçin, yalnız o günün fotoları qalsın.' : F.length ? 'Fotoya toxunun, böyük açılsın.' : 'İlk fotolar tezliklə burada olacaq. O vaxta qədər Instagram səhifəmizə baxın.';
 if (!F.length) $('q-k').innerHTML = '<a class="btn coral" href="https://instagram.com/masterklassazerbaijan" target="_blank" rel="noopener">Instagram-a bax</a>';
 {
   const u = [...new Map([...QALEREYA.map((q) => q.foto[0]), ...F].map((f) => [f.b, f])).values()].slice(0, 3);
