@@ -1,7 +1,7 @@
 /* AD GÜNÜ: dəvətnamə. Şəkil ziyarətçinin öz cihazında yaranır, ad heç yerə göndərilmir. */
 {
 const { _, kok, AYG: AY, $, all, wa, clamp } = MK, cv = $('kart'), g = cv.getContext('2d'), W = 1080, H = 1350, F = 'Quicksand, sans-serif';
-const T = [{ ad: _('Tort'), img: kok + 'img/tort.webp', c: ['#F3E9FE', '#FFE3EA'], x: .43 }, { ad: _('Pizza'), img: kok + 'img/ev-metbex.webp', c: ['#FFF0E2', '#FFDFD6'], x: .5 }, { ad: _('Gil'), img: kok + 'img/ev-gil.webp', c: ['#FFF7DC', '#DDF3EB'], x: .5 }, { ad: _('Rəsm'), img: kok + 'img/ev-resm.webp', c: ['#E4F0FE', '#FFE4EE'], x: .5 }];
+const T = [{ ad: _('Tort'), img: kok + 'img/tort-foto.webp', c: ['#F3E9FE', '#FFE3EA'], x: .345 }, { ad: _('Pizza'), img: kok + 'img/ev-metbex.webp', c: ['#FFF0E2', '#FFDFD6'], x: .5 }, { ad: _('Gil'), img: kok + 'img/ev-gil.webp', c: ['#FFF7DC', '#DDF3EB'], x: .5 }, { ad: _('Rəsm'), img: kok + 'img/ev-resm.webp', c: ['#E4F0FE', '#FFE4EE'], x: .5 }];
 const S = { t: 0, yas: 7 }, pics = T.map((t) => { const i = new Image(); i.onload = () => draw(); i.src = t.img; return i; });
 $('themes').innerHTML = T.map((t, i) => `<button type="button" data-t="${i}" aria-pressed="${!i}"><img src="${t.img}" width="200" height="120" alt="">${t.ad}</button>`).join('');
 const star = (x, y, r, c, a = 0, w = 0) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); for (let i = 0; i < 10; i++) { const q = -Math.PI / 2 + i * Math.PI / 5, R = i % 2 ? r * .52 : r; g.lineTo(Math.cos(q) * R, Math.sin(q) * R); } g.closePath(); g.lineJoin = 'round'; if (w) { g.lineWidth = w; g.strokeStyle = c; g.stroke(); } else { g.fillStyle = c; g.fill(); } g.restore(); };
