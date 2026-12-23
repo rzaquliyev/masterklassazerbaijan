@@ -2,6 +2,7 @@
 import { randomInt, randomBytes, createHash } from 'node:crypto';
 import { raziliqMetni } from './raziliq.js';
 import { metnler, saytTercume, qalereyaTercume } from './tercume.js';
+import { unvanlar } from './axtaris.js';
 
 export class Xeta extends Error { constructor(mesaj, status = 400, sahe) { super(mesaj); this.status = status; this.sahe = sahe; } }
 /* Bazanın diski dolmasın deyə hədd var. Bir foto iki ölçüdə təxminən 300 KB-dır */
@@ -298,12 +299,16 @@ export function xidmet(db) {
         WHATSAPP: p.elaqe.whatsapp, HUQUQI: p.huquqi, RAZILIQ: { ...rz, sorgu: razilasma(p, true, dil) }, IS_SAATI: p.elaqe.is_saati, EVLER: { metbex: 'Mətbəx', gil: 'Gil', resm: 'Rəsm', elm: 'Elm' },
         TEDBIRLER: t.map((x) => ({ id: x.id, ad: x.ad, tarix: x.tarix, saat: x.saat, yas: [x.yas_min, x.yas_max], qiymet: x.qiymet, ev: x.ev, sekil: x.sekil, boyuk: x.boyuk, reng: x.reng, metn: x.metn, qalan: x.yer == null ? null : x.yer - x.dolu })),
         REYLER: p.reyler.filter((r) => r.gorun).map(({ gorun, ...r }) => r), BONUS: p.bonus, YARISMA: p.yarisma, SUALLAR: p.suallar,
-        TEKLIFLER: { daxil: p.teklifler?.daxil || [], siyahi: (p.teklifler?.siyahi || []).filter((t) => t.gorun).map(({ gorun, ...t }) => t) },
+        TEKLIFLER: { daxil: p.teklifler?.daxil || [], siyahi: unvanlar((p.teklifler?.siyahi || []).filter((t) => t.gorun)).map(({ gorun, ...t }) => t) },
       }, p.tercume, dil);
     },
     /* Boş bazaya nümunə məlumat yazır. İşləyən bazaya yalnız sonradan əlavə olunan bölməni yazır, dəyişdirilənə toxunmur */
     async ilkin(d) {
-      if (await s.param('elaqe')) { for (const k of ['teklifler', 'tebrik', 'tercume']) if (d.param[k] && !(await s.param(k))) await s.paramYaz(k, d.param[k]); return false; }
+      if (await s.param('elaqe')) { for (const k of ['teklifler', 'tebrik', 'tercume']) if (d.param[k] && !(await s.param(k))) await s.paramYaz(k, d.param[k]);
+        /* Təklifin "metn" sahəsi sonradan əlavə olunub: yalnız bu sahəsi heç olmayan təklifə hazır təsvir yazılır */
+        const tk = await s.param('teklifler'), N = new Map((d.param.teklifler?.siyahi || []).map((t) => [t.ad, t.metn])), yeni = (tk?.siyahi || []).filter((t) => t.metn === undefined);
+        if (yeni.length) { for (const t of yeni) t.metn = N.get(t.ad) || ''; await s.paramYaz('teklifler', tk); const H = d.param.tercume || {}, C = (await s.param('tercume')) || {}; for (const { metn: m } of yeni) if (H[m] && !C[m]) C[m] = H[m]; await s.paramYaz('tercume', C); }
+        return false; }
       for (const [k, v] of Object.entries(d.param)) await s.paramYaz(k, v);
       for (const t of d.tedbirler) { const r = await s.tedbirYaz(null, { saat: '', yer: null, hal: 'aciq', ...t }); await db.q('update tedbir set numune=true where id=$1', [r.id]); }
       return true;

@@ -37,7 +37,7 @@ calendar(); show(true);
 if (TEKLIFLER.siyahi.length) {
   const { _, dil, $, all, esc, icon, wa, replay } = MK, T = TEKLIFLER.siyahi, sec = new Set(), u = $('tk-u'), say = () => Math.min(500, Math.max(1, parseInt(u.value, 10) || 1));
   $('teklifler').hidden = false; $('tk-d').innerHTML = TEKLIFLER.daxil.map((d) => `<li>${icon('ok')}${esc(d)}</li>`).join('');
-  $('tk-g').innerHTML = T.map((t, i) => `<button type="button" class="tk" data-t="${i}" aria-pressed="false"><span class="tk-p"><img src="${esc(t.sekil)}" width="840" height="750" loading="lazy" alt=""><i>${icon('ok')}</i></span><b${t.az ? ` data-az="${esc(t.az)}"` : ''}>${esc(t.ad)}</b>${t.elave ? `<small>+ ${esc(t.elave)}</small>` : ''}</button>`).join('');
+  $('tk-g').innerHTML = T.map((t, i) => `<div class="tk-w"><button type="button" class="tk" data-t="${i}" aria-pressed="false"><span class="tk-p"><img src="${esc(t.sekil)}" width="840" height="750" loading="lazy" alt=""><i>${icon('ok')}</i></span><b${t.az ? ` data-az="${esc(t.az)}"` : ''}>${esc(t.ad)}</b>${t.elave ? `<small>+ ${esc(t.elave)}</small>` : ''}</button>${t.yol ? `<a class="tk-a" href="master-klass/${esc(t.yol)}" aria-label="${esc(_('{0}: ətraflı', t.ad))}">${_('Ətraflı')}</a>` : ''}</div>`).join('');
   let acar = MK.uuid(), bilet = null, alindi = 0;
   const link = () => { const y = $('tk-y').value.trim(); $('sr-kec').href = $('sr-wa').href = wa(`${_('Salam! Bu master-klassların qiymətini öyrənmək istəyirəm:')}\n${[...sec].map((i) => `• ${T[i].ad}`).join('\n')}\n${_('Uşaq sayı')}: ${say()}${y ? `\n${_('Yer')}: ${y}` : ''}`); };
   const goster = () => {
@@ -73,5 +73,7 @@ if (TEKLIFLER.siyahi.length) {
       if (S[x.sahe]) { xeta(S[x.sahe], x.message); S[x.sahe].focus(); } else $('sr-e').textContent = x.message;
     } finally { go.disabled = false; go.classList.remove('gozle'); }
   };
+  /* Təklifin öz səhifəsindən gələndə o, artıq seçilmiş olur */
+  { const y = new URLSearchParams(location.search).get('sec'), i = T.findIndex((t) => t.yol && t.yol === y); if (i >= 0) sec.add(i); }
   goster(); if (location.hash === '#teklifler') requestAnimationFrame(() => $('teklifler').scrollIntoView({ behavior: 'instant' }));
 }

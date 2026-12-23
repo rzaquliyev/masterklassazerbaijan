@@ -52,6 +52,13 @@ Tədbir, təklif, bonus, yarışma, rəy, sual, nömrə, şəkil və video panel
 
 **Qalereya:** paneldə `Qalereya` → qovluq (qrupu: Bayramlar və ya Məkanlar) → fotolar. Bir qovluqda 100, cəmi 1000 foto olur (`FOTO_HEDD`, `server/xidmet.js`). Foto yalnız valideyn icazəsi işarələnəndə qəbul olunur, silinəndə bazadan da silinir.
 
+## Google axtarışı
+
+- `server/axtaris.js` sitemap (`/sitemap.xml`), `/robots.txt`, hər səhifənin əsas ünvanını və Google üçün işarələri yaradır.
+- Səhifələrin ünvanı `.html`-sizdir: `/ad-gunu`. Köhnə `/ad-gunu.html` ora yönlənir.
+- Hər təklifin öz səhifəsi var: `/master-klass/t-shirt-rengleme`, `/ru/…`, `/en/…`. Ünvan təklifin adından düzəlir, ona görə ad dəyişəndə ünvan da dəyişir. Mətn paneldə "Saytın məzmunu → Təkliflər → Qısa təsvir" xanasındadır, tərcüməsi "Tərcümələr" bölməsində.
+- **Sayt `….up.railway.app` ünvanında olanda axtarışa düşmür** (`noindex`), çünki bu ünvan müvəqqətidir. `SAYT` dəyişənində öz domeni birinci yazılanda (`SAYT=masterklas.az,….up.railway.app`) qadağa özü götürülür və Railway ünvanındakı səhifələr öz domeninə yönlənir. Domenin işlədiyini yoxlamadan onu birinci yazmayın.
+
 ## Məlumatın qorunması
 - Müştəri məlumatı yalnız PostgreSQL-dədir. Yüklənən şəkil və video da oradadır, ona görə bir ehtiyat surəti hamısına çatır.
 - Ehtiyat surəti: `pg_dump "$DATABASE_URL" --schema=studiya -Fc -f ehtiyat.dump`. Qaytarmaq: `pg_restore -d "$DATABASE_URL" --clean --if-exists ehtiyat.dump`.

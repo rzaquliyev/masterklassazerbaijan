@@ -115,90 +115,105 @@
     {
      "ad": "ART kətan tablo",
      "elave": "",
+     "metn": "Uşaq kətanın üstündə boya və fırça ilə öz tablosunu çəkir. Hazır işini evə aparıb divardan asa bilər.",
      "sekil": "img/tk-ketan.webp",
      "gorun": true
     },
     {
      "ad": "Magnoliya stəkan",
      "elave": "",
+     "metn": "Biskvit, krem və giləmeyvə stəkana qat-qat yığılır. Üstünü necə bəzəyəcəyinə uşaq özü qərar verir.",
      "sekil": "img/tk-magnoliya.webp",
      "gorun": true
     },
     {
      "ad": "Bento tort",
      "elave": "",
+     "metn": "Bento tort bir nəfərlik kiçik tortdur. Uşaq onu kremlə örtür və rəngli şəkərlə bəzəyir.",
      "sekil": "img/tk-bento.webp",
      "gorun": true
     },
     {
      "ad": "Akvarium",
      "elave": "balıq və yemi hədiyyə",
+     "metn": "Uşaq şüşə akvariumun üstünə balıqlar və dəniz naxışları çəkir. Balıq və yemi studiyanın hədiyyəsidir.",
      "sekil": "img/tk-akvarium.webp",
      "gorun": true
     },
     {
      "ad": "Güzgü bəzəmə",
      "elave": "",
+     "metn": "Güzgünün çərçivəsi rəngli güllər və kiçik fiqurlarla bəzədilir. Hər uşağın güzgüsü başqa cür alınır.",
      "sekil": "img/tk-guzgu.webp",
      "gorun": true
     },
     {
      "ad": "Qələmdan bəzəmə",
      "elave": "",
+     "metn": "Parça qələmdanın üstündəki şəkli uşaq öz rəngləri ilə boyayır. Sonra karandaşlarını ora yığa bilər.",
      "sekil": "img/tk-qelemdan.webp",
      "gorun": true
     },
     {
      "ad": "Qələm qabı bəzəmə",
      "elave": "",
+     "metn": "Sadə qələm qabı rəngli pazl hissələri ilə örtülür. Uşaq rəngləri özü düzür, işi yazı masasının üstündə qalır.",
      "sekil": "img/tk-qelemqabi.webp",
      "gorun": true
     },
     {
      "ad": "Eko-çanta rəngləmə",
      "elave": "",
+     "metn": "Uşaq ağ parça çantanın üstünə sevdiyi qəhrəmanı və ya naxışı çəkib boyayır. Çantanı sonra gəzməyə götürmək olur.",
      "sekil": "img/tk-ekocanta.webp",
      "gorun": true
     },
     {
      "ad": "T-shirt rəngləmə",
      "elave": "",
+     "metn": "Ağ köynəyin üstündə əvvəl qələmlə eskiz çəkilir, sonra boya ilə rənglənir. Uşaq öz çəkdiyi köynəyi geyinir.",
      "sekil": "img/tk-tshirt.webp",
      "gorun": true
     },
     {
      "ad": "Kepka rəngləmə",
      "elave": "",
+     "metn": "Ağ kepkanın üstünə ürək, göy qurşağı, çiçək və ya söz: uşaq nə istəsə, onu çəkir.",
      "sekil": "img/tk-kepka.webp",
      "gorun": true
     },
     {
      "ad": "Şlyapa rəngləmə",
      "elave": "",
+     "metn": "Hörmə yay şlyapası fırça və boya ilə bəzədilir. Uşaq əvvəl naxışı qələmlə cızır, sonra rəngləyir.",
      "sekil": "img/tk-slyapa.webp",
      "gorun": true
     },
     {
      "ad": "Gül dibçəyi",
      "elave": "gül",
+     "metn": "Uşaq dibçəyin üstünü bəzəyir, içindəki gül də onun olur. Evdə onu özü sulayır.",
      "sekil": "img/tk-dibcek.webp",
      "gorun": true
     },
     {
      "ad": "Quş yuvası rəngləmə",
      "elave": "",
+     "metn": "Taxta quş evciyinin damı və divarları ayrı-ayrı rənglərə boyanır. Hazır yuvanı bağdan və ya balkondan asmaq olar.",
      "sekil": "img/tk-yuva.webp",
      "gorun": true
     },
     {
      "ad": "Gips fiqur rəngləmə",
      "elave": "",
+     "metn": "Ağ gips fiqurlar, məsələn dondurma və ya tort, fırça ilə rənglənir. Uşaq rəngləri özü seçir.",
      "sekil": "img/tk-gips.webp",
      "gorun": true
     },
     {
      "ad": "Qəpik-pul qabı rəngləmə",
      "elave": "",
+     "metn": "Uşaq fiqur formalı pul qabını rəngləyir. Sonra qəpiklərini orada yığa bilər.",
      "sekil": "img/tk-qepik.webp",
      "gorun": true
     }
@@ -419,6 +434,66 @@
    "Salam, {valideyn}! Bu gün {uşaq} üçün xüsusi gündür. Ad günü mübarək! Ona sağlamlıq, sevinc və bol-bol rəng arzulayırıq.\nMasterklass Azerbaijan": {
     "ru": "Здравствуйте, {valideyn}! {uşaq}, с днём рождения! Желаем здоровья, радости и много ярких красок.\nMasterklass Azerbaijan",
     "en": "Hello, {valideyn}! Today is a special day for {uşaq}. Happy birthday! We wish you health, joy and lots of colour.\nMasterklass Azerbaijan"
+   },
+   "Uşaq kətanın üstündə boya və fırça ilə öz tablosunu çəkir. Hazır işini evə aparıb divardan asa bilər.": {
+    "ru": "Ребёнок рисует на холсте свою картину кистью и красками. Готовую работу можно забрать домой и повесить на стену.",
+    "en": "Children paint their own picture on canvas with brush and colours. The finished piece goes home with them, ready to hang."
+   },
+   "Biskvit, krem və giləmeyvə stəkana qat-qat yığılır. Üstünü necə bəzəyəcəyinə uşaq özü qərar verir.": {
+    "ru": "Бисквит, крем и ягоды укладываются в стакан слоями. Как украсить верх, ребёнок решает сам.",
+    "en": "Sponge, cream and berries go into the cup in layers. Children decide for themselves how to decorate the top."
+   },
+   "Bento tort bir nəfərlik kiçik tortdur. Uşaq onu kremlə örtür və rəngli şəkərlə bəzəyir.": {
+    "ru": "Бенто-торт — это маленький торт на одного. Ребёнок покрывает его кремом и украшает цветной посыпкой.",
+    "en": "A bento cake is a small cake for one. Children cover it with cream and decorate it with coloured sprinkles."
+   },
+   "Uşaq şüşə akvariumun üstünə balıqlar və dəniz naxışları çəkir. Balıq və yemi studiyanın hədiyyəsidir.": {
+    "ru": "Ребёнок расписывает стеклянный аквариум рыбками и морскими узорами. Рыбку и корм дарит студия.",
+    "en": "Children paint fish and sea patterns on a glass bowl. The fish and its food are a gift from the studio."
+   },
+   "Güzgünün çərçivəsi rəngli güllər və kiçik fiqurlarla bəzədilir. Hər uşağın güzgüsü başqa cür alınır.": {
+    "ru": "Рама зеркала украшается яркими цветами и маленькими фигурками. У каждого ребёнка зеркало получается своим.",
+    "en": "The mirror frame is decorated with bright flowers and little figures. No two mirrors turn out the same."
+   },
+   "Parça qələmdanın üstündəki şəkli uşaq öz rəngləri ilə boyayır. Sonra karandaşlarını ora yığa bilər.": {
+    "ru": "Ребёнок раскрашивает рисунок на тканевом пенале в свои цвета. Потом в него можно сложить карандаши.",
+    "en": "Children colour the drawing on a fabric pencil case in their own shades. Afterwards it is ready to hold their pencils."
+   },
+   "Sadə qələm qabı rəngli pazl hissələri ilə örtülür. Uşaq rəngləri özü düzür, işi yazı masasının üstündə qalır.": {
+    "ru": "Простая подставка для карандашей покрывается цветными деталями пазла. Ребёнок сам подбирает цвета, а готовая вещь стоит у него на столе.",
+    "en": "A plain pencil holder is covered with colourful puzzle pieces. Children arrange the colours, and the result lives on their desk."
+   },
+   "Uşaq ağ parça çantanın üstünə sevdiyi qəhrəmanı və ya naxışı çəkib boyayır. Çantanı sonra gəzməyə götürmək olur.": {
+    "ru": "На белой тканевой сумке ребёнок рисует и раскрашивает любимого героя или узор. С этой сумкой потом можно ходить гулять.",
+    "en": "Children draw and paint a favourite character or pattern on a white fabric bag, then take it out and about."
+   },
+   "Ağ köynəyin üstündə əvvəl qələmlə eskiz çəkilir, sonra boya ilə rənglənir. Uşaq öz çəkdiyi köynəyi geyinir.": {
+    "ru": "Сначала на белой футболке делают эскиз карандашом, потом раскрашивают его красками. Ребёнок носит футболку, которую расписал сам.",
+    "en": "First comes a pencil sketch on a white T-shirt, then the paint. Children get to wear a shirt they designed themselves."
+   },
+   "Ağ kepkanın üstünə ürək, göy qurşağı, çiçək və ya söz: uşaq nə istəsə, onu çəkir.": {
+    "ru": "Сердце, радуга, цветок или слово: на белой кепке ребёнок рисует всё, что захочет.",
+    "en": "A heart, a rainbow, a flower or a word: children paint whatever they like on a white cap."
+   },
+   "Hörmə yay şlyapası fırça və boya ilə bəzədilir. Uşaq əvvəl naxışı qələmlə cızır, sonra rəngləyir.": {
+    "ru": "Плетёную летнюю шляпу украшают кистью и красками. Сначала ребёнок намечает узор карандашом, потом раскрашивает.",
+    "en": "A woven summer hat is decorated with brush and paint. Children sketch the pattern in pencil first, then colour it in."
+   },
+   "Uşaq dibçəyin üstünü bəzəyir, içindəki gül də onun olur. Evdə onu özü sulayır.": {
+    "ru": "Ребёнок украшает горшок, а цветок в нём остаётся ему. Дома он сам его поливает.",
+    "en": "Children decorate the pot and keep the flower growing in it. Watering it at home is their job."
+   },
+   "Taxta quş evciyinin damı və divarları ayrı-ayrı rənglərə boyanır. Hazır yuvanı bağdan və ya balkondan asmaq olar.": {
+    "ru": "Крышу и стены деревянного домика для птиц раскрашивают в разные цвета. Готовый домик можно повесить в саду или на балконе.",
+    "en": "The roof and walls of a wooden birdhouse are painted in different colours. The finished house can hang in a garden or on a balcony."
+   },
+   "Ağ gips fiqurlar, məsələn dondurma və ya tort, fırça ilə rənglənir. Uşaq rəngləri özü seçir.": {
+    "ru": "Белые гипсовые фигурки, например мороженое или торт, раскрашивают кистью. Цвета ребёнок выбирает сам.",
+    "en": "White plaster figures, such as an ice cream or a cake, are painted with a brush. Children choose the colours."
+   },
+   "Uşaq fiqur formalı pul qabını rəngləyir. Sonra qəpiklərini orada yığa bilər.": {
+    "ru": "Ребёнок раскрашивает копилку-фигурку. Потом в неё можно складывать монетки.",
+    "en": "Children paint a figure-shaped money box, then use it to save up their coins."
    }
   }
  },

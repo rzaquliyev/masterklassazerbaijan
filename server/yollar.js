@@ -39,7 +39,7 @@ const SAYT = {
   elaqe: z.object({ whatsapp: z.string().regex(/^\d{8,15}$/), is_saati: metn(120) }),
   reyler: z.array(z.object({ ad: metn(60, 1), rey: metn(400, 1), ulduz: z.number().int().min(1).max(5), reng, gorun: z.boolean() })).max(30),
   suallar: z.array(z.tuple([metn(160, 1), metn(600)])).max(40),
-  teklifler: z.object({ daxil: z.array(metn(80, 1)).max(10), siyahi: z.array(z.object({ ad: metn(60, 2), elave: metn(80), sekil, gorun: z.boolean() })).max(60) }),
+  teklifler: z.object({ daxil: z.array(metn(80, 1)).max(10), siyahi: z.array(z.object({ ad: metn(60, 2), elave: metn(80), metn: metn(300).default(''), sekil, gorun: z.boolean() })).max(60) }),
   tebrik: z.object({ metn: metn(600, 10) }),
   yarisma: z.object({ movzu: metn(80, 1), son: tarix.or(z.literal('')), mukafat: metn(160) }),
   bonus: z.object({ TESDIQ: z.boolean(), ulduz: z.number().int().min(3).max(99), kart: z.object({ gelis: z.number().int().min(3).max(7), hediyye: metn(100, 1), izah: metn(200) }), digerleri: z.array(z.object({ ikon: z.enum(['dost', 'tort', 'qardas']), ad: metn(60, 1), izah: metn(200, 1) })).max(3) }),
@@ -61,7 +61,7 @@ const qoruma = (req, res, next) => {
 
 /* Statistikaya yalnız bu adlar düşür: kənardan uydurma ad yazmaq olmur */
 const SAY = {
-  baxis: ['ana', 'master-klasslar', 'ad-gunu', 'oyunlar', 'yarismalar', 'qalereya', 'haqqimizda', 'elaqe', 'mexfilik', 'oyun-xerite', 'oyun-reng', 'oyun-cut'],
+  baxis: ['ana', 'master-klasslar', 'ad-gunu', 'oyunlar', 'yarismalar', 'qalereya', 'haqqimizda', 'elaqe', 'mexfilik', 'teklif', 'oyun-xerite', 'oyun-reng', 'oyun-cut'],
   wa: ['teklif', 'qeydiyyat', 'qeydiyyat-xeta', 'devetname', 'yarisma', 'aciqca', 'sual', 'tarix', 'elaqe', 'foto', 'diger'], klik: ['zeng', 'instagram', 'xerite'], forma: ['acildi'],
   dil: DILLER, menbe: ['birbasa', 'instagram', 'facebook', 'tiktok', 'whatsapp', 'google', 'axtaris', 'diger'], cihaz: ['telefon', 'komputer'],
 };

@@ -31,6 +31,8 @@ return {
 "Pizza": "Pizza",
 "Tort": "Cake",
 "Ağ": "White",
+"{0}: ətraflı": "{0}: details",
+"Ətraflı": "Details",
 "Səsi söndür": "Turn sound off",
 "Səsi aç": "Turn sound on",
 "Sorğu getmədi. İnterneti yoxlayıb yenidən göndərin.": "Couldn’t send. Check your connection and try again.",

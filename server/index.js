@@ -7,6 +7,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { bazaAc } from './db.js';
 import { DILLER } from './tercume.js';
+import { axtaris } from './axtaris.js';
 import { xidmet, Xeta } from './xidmet.js';
 import { giris } from './giris.js';
 import { acarlar } from './qoruma.js';
@@ -81,11 +82,23 @@ export async function server({ db, prod = process.env.NODE_ENV === 'production',
 
   /* WhatsApp və Instagram paylaşma şəklini yalnız tam ünvanla oxuyur, ona görə domen səhifəyə burada yazılır */
   /* Səhifələr üç qovluqdadır: / (az), /ru/, /en/ */
-  const KOKU = prod ? `https://${domen[0]}` : '', SEHIFE = new Map(['', 'ru/', 'en/'].filter((q) => fs.existsSync(path.join(PUBLIC, q))).flatMap((q) => fs.readdirSync(path.join(PUBLIC, q)).filter((f) => f.endsWith('.html')).map((f) => [q + f, fs.readFileSync(path.join(PUBLIC, q, f), 'utf8').replace(/(<meta property="og:image" content="|<link rel="alternate" hreflang="[a-z-]+" href=")\//g, `$1${KOKU}/`)])));
+  const KOKU = prod ? `https://${domen[0]}` : '', oxu = (f) => fs.readFileSync(f, 'utf8'), axt = axtaris({ KOKU, x, sablon: Object.fromEntries(DILLER.map((d) => [d, oxu(path.join(KOK, `server/sablon/teklif-${d}.html`)).replace(/(<meta property="og:image" content=")\//, `$1${KOKU}/`)])) });
+  const SEHIFE = new Map(['', 'ru/', 'en/'].filter((q) => fs.existsSync(path.join(PUBLIC, q))).flatMap((q) => fs.readdirSync(path.join(PUBLIC, q)).filter((f) => f.endsWith('.html')).map((f) => [q + f, axt.sehife(oxu(path.join(PUBLIC, q, f)), q.slice(0, 2) || 'az', f.replace('.html', '').replace('index', '')).replace(/(<meta property="og:image" content=")\//, `$1${KOKU}/`)])));
   let yazi = true; const anaSehife = async (h) => { try { yazi = (await x.param('video_qeyd')) !== false; } catch { /* baza cavab vermir: son hal qalır */ } return yazi ? h : h.replace(/ *<span class="video-q">[^<]*<\/span>\n?/, ''); };
+  let tel = '994558199901'; const isareli = async (h, dil, y) => { try { tel = (await x.param('elaqe'))?.whatsapp || tel; } catch { /* son nömrə qalır */ } return axt.isare(h, dil, y, tel); };
+  /* Müvəqqəti Railway ünvanı axtarışa düşmür. SAYT-da masterklas.az birinci yazılan kimi bu qadağa özü götürülür */
+  const axtarisda = prod && !/\.up\.railway\.app$/.test(domen[0]), ver = (res, h) => { if (!axtarisda) res.set('X-Robots-Tag', 'noindex'); res.set('Cache-Control', 'no-cache').type('html').send(h); };
+  app.get('/robots.txt', (req, res) => res.set('Cache-Control', 'public, max-age=3600').type('txt').send(axt.robots()));
+  app.get('/sitemap.xml', async (req, res) => res.set('Cache-Control', 'public, max-age=3600').type('xml').send(await axt.sitemap()));
   app.use(async (req, res, next) => {
-    if (!['GET', 'HEAD'].includes(req.method)) return next(); if (/^\/(ru|en)$/.test(req.path)) return res.redirect(301, `${req.path}/`);
-    const f = req.path.slice(1).replace(/^(ru\/|en\/)?$/, '$1index').replace(/\.html$/, '') + '.html'; if (!SEHIFE.has(f) || f.endsWith('404.html')) return next(); res.set('Cache-Control', 'no-cache').type('html').send(f.endsWith('index.html') ? await anaSehife(SEHIFE.get(f)) : SEHIFE.get(f));
+    if (!['GET', 'HEAD'].includes(req.method)) return next(); const m = req.path.match(/^\/(?:(ru|en)(?:\/|$))?(.*)$/); if (!m) return next();
+    const dil = m[1] || 'az', q = m[1] ? `${m[1]}/` : '', son = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '', tk = m[2].match(/^master-klass\/([a-z0-9-]{1,80})$/), f = m[2].replace(/\.html$/, '') || 'index';
+    if (!tk && (!SEHIFE.has(`${q}${f}.html`) || f === '404')) return next();
+    /* Hər səhifənin bir ünvanı var: .html, /ru və köhnə domen ora yönlənir */
+    const y = tk ? m[2] : f === 'index' ? '' : f, dogru = `/${q}${y}`;
+    if (req.path !== dogru || (prod && String(req.headers.host).toLowerCase() !== domen[0])) return res.redirect(301, `${KOKU}${dogru}${son}`);
+    if (tk) { const h = await axt.teklif(dil, tk[1]); return h ? ver(res, h) : next(); }
+    const h = SEHIFE.get(`${q}${f}.html`); ver(res, f === 'index' ? await isareli(await anaSehife(h), dil, '') : f === 'elaqe' ? await isareli(h, dil, 'elaqe') : h);
   });
   app.use(fayllar);
   app.use((req, res) => res.status(404).type('html').send(SEHIFE.get(`${req.path.match(/^\/((ru|en)\/)/)?.[1] || ''}404.html`)));
